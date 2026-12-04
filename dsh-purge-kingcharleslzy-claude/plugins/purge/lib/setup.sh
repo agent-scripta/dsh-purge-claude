@@ -74,9 +74,16 @@ lay_runtime() {
   # purge 命令 + 面板脚本 + 补丁脚本 + 卸载脚本
   cp "$HERE/panel.sh" "$BASE/panel.sh" 2>/dev/null || true
   cp "$HERE/cc-patches.sh" "$BASE/cc-patches.sh" 2>/dev/null || true
-  cp "$HERE/purge" /usr/local/bin/purge 2>/dev/null && chmod +x /usr/local/bin/purge || true
+  # 原子替换：避免覆盖正在运行的 purge（cp 原地写会让 bash 读到错位内容）
+  if cp "$HERE/purge" /usr/local/bin/.purge.new 2>/dev/null; then
+    chmod +x /usr/local/bin/.purge.new 2>/dev/null || true
+    mv -f /usr/local/bin/.purge.new /usr/local/bin/purge 2>/dev/null || true
+  fi
   # redteam 原生命令 rt：包装 + 入口 + redteam 逻辑库，装到 /usr/local/bin/rt
-  cp "$HERE/rt" /usr/local/bin/rt 2>/dev/null && chmod +x /usr/local/bin/rt || true
+  if cp "$HERE/rt" /usr/local/bin/.rt.new 2>/dev/null; then
+    chmod +x /usr/local/bin/.rt.new 2>/dev/null || true
+    mv -f /usr/local/bin/.rt.new /usr/local/bin/rt 2>/dev/null || true
+  fi
   cp "$HERE/rt.mjs" "$BASE/rt.mjs" 2>/dev/null || true
   cp "$HERE/redteam-cli.mjs" "$BASE/redteam-cli.mjs" 2>/dev/null || true
   mkdir -p "$BASE/redteam"

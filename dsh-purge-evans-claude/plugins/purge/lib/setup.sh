@@ -107,8 +107,11 @@ do_install() {
   rm -f "$BASE/.active"     # 默认未激活
   # 3) 装 purge 命令
   cp "$HERE/panel.sh" "$BASE/panel.sh" 2>/dev/null || true
-  cp "$HERE/purge" /usr/local/bin/purge
-  chmod +x /usr/local/bin/purge
+  # 原子替换：避免覆盖正在运行的 purge（cp 原地写会让 bash 读到错位内容）
+  if cp "$HERE/purge" /usr/local/bin/.purge.new 2>/dev/null; then
+    chmod +x /usr/local/bin/.purge.new 2>/dev/null || true
+    mv -f /usr/local/bin/.purge.new /usr/local/bin/purge 2>/dev/null || true
+  fi
   # 卸载脚本也放到配置目录，供 purge uninstall 调用
   if [ -f "$HERE/../uninstall.sh" ]; then
     cp "$HERE/../uninstall.sh" "$BASE/uninstall.sh"

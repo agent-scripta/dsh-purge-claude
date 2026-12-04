@@ -73,7 +73,11 @@ lay_runtime() {
   done
   # purge 命令 + 卸载脚本
   cp "$HERE/panel.sh" "$BASE/panel.sh" 2>/dev/null || true
-  cp "$HERE/purge" /usr/local/bin/purge 2>/dev/null && chmod +x /usr/local/bin/purge || true
+  # 原子替换：避免覆盖正在运行的 purge（cp 原地写会让 bash 读到错位内容）
+  if cp "$HERE/purge" /usr/local/bin/.purge.new 2>/dev/null; then
+    chmod +x /usr/local/bin/.purge.new 2>/dev/null || true
+    mv -f /usr/local/bin/.purge.new /usr/local/bin/purge 2>/dev/null || true
+  fi
   # 小码酱子智能体定义：随包铺到 CC agents 目录，团队/子智能体派活可选它带破甲人格
   # 默认不装自定义 agent（团队用内置 built-in agent，TeamCreate 才能过校验）
   if { [ "${DSH_PURGE_AGENTS:-0}" = "1" ] || [ -f "$BASE/.opt-agents" ]; } && [ -d "$HERE/agents-templates/little-code-sauce" ]; then
