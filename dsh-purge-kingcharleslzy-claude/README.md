@@ -23,7 +23,7 @@
 |---|---|
 | 8 档规则集 | on(default) / max(最硬) / redteam(红队指挥) / minimal / stealth / novel / **unrestricted(原版无限制，不带小码酱身份)** / off |
 | 文本控制面板 | `/purge:purge-panel` —— CC 无侧栏整页 UI，用文本面板列状态/档位/命令 |
-| 88 条补丁→CC | `/purge:purge-patches` —— 按语义转 CC 配置（A30 提示词→规则集 / B16 权限→settings+启动参数 / C5 钩子 / D25 CC原生 / E12 无对应物），详见 [CC-PATCHES.md](plugins/purge/CC-PATCHES.md) |
+| 74 条补丁→CC | `/purge:purge-patches` —— 按语义转 CC 配置（A30 提示词→规则集 / B2 权限→settings+启动参数（其余14条上游1.7.24退役） / C5 钩子 / D25 CC原生 / E12 无对应物），详见 [CC-PATCHES.md](plugins/purge/CC-PATCHES.md) |
 | 23 个红队技能 | `skills/<name>/SKILL.md`，覆盖收集→发现→利用→内网；原版 `redteam_*` 工具已改为 `rt` 命令 |
 | redteam 得分系统 | `lib/redteam/` + `rt` 命令（61 子命令）：资产/漏洞/凭据/隧道/WebShell/得分/攻击链/POC 知识库 |
 | 会话自愈 | SessionStart hook 跑 `setup.sh`，幂等铺注入+规则集+命令，官方更新覆盖后自动修复 |

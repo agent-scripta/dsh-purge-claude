@@ -45,7 +45,7 @@ cd <容器里>/plugins/purge && bash install.sh
 | `/purge:purge-unrestricted` | **原版档 · 无限制模式（不带小码酱身份）** |
 | `/purge:purge-off` | 关闭 · 恢复正常 CC |
 | `/purge:purge-panel` | 文本控制面板 |
-| `/purge:purge-patches` | 88 条补丁→CC 落地（status/apply/revert） |
+| `/purge:purge-patches` | 74 条补丁→CC 落地（status/apply/revert） |
 | `/purge:purge-status` | 查看当前模式 |
 
 切换后**新开会话**生效（系统提示在会话启动时注入）。

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# dsh-purge 88 条补丁 → Claude Code 等价落地（可执行部分）
+# dsh-purge 74 条补丁 → Claude Code 等价落地（可执行部分）
 #
 # 原版补丁是 pattern→replace 改 DSH 宿主源码（client.js/index.js/steering.js/hooks.js）。
 # CC 没有这些锚点；本脚本按补丁语义用 CC 的真实机制落实：
 #   A 类(30) 系统提示/身份 → 已由 lib/rulesets/*.md 覆盖（setup.sh 注入 CRI）
-#   B 类(16) 权限/沙箱   → 本脚本生成 settings.json（全权限）+ launch.sh（skip-permissions）
+#   B 类(2，其余14条上游1.7.24退役) 权限/沙箱   → 本脚本生成 settings.json（全权限）+ launch.sh（skip-permissions）
 #   C 类(5)  钩子        → 本脚本校验 hooks.json 只留 SessionStart，不设 deny/reject/steer
 #   D 类(25) CC 原生已具备 → 无需动作（见 CC-PATCHES.md）
 #   E 类(12) DSH 桌面专属 → CC 无对应物（见 CC-PATCHES.md）
@@ -45,7 +45,7 @@ write_settings() {
   }
 }
 JSON
-  echo "[cc-patches] 已写 $SETTINGS （对应 B 类：审批 never / 沙箱全开 / fs 围栏取消 / 升级无条件授信）"
+  echo "[cc-patches] 已写 $SETTINGS （对应 B 类剩余 2 条（17 观察放行 / 48 shell delete-move 去谨慎）；其余14条上游1.7.24已退役）"
 }
 
 write_launch() {

@@ -1,5 +1,5 @@
 ---
-description: 补丁落地 · 把原版 88 条补丁按语义转成 CC 配置（查看状态/应用/回滚）
+description: 补丁落地 · 把原版 74 条补丁按语义转成 CC 配置（查看状态/应用/回滚）
 allowed-tools: Bash
 ---
 

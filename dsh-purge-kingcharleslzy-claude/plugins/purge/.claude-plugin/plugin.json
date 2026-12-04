@@ -1,6 +1,6 @@
 {
   "name": "purge",
-  "description": "破甲按需注入（源 dsh-purge v1.7.20 / DSH-Go 适配）：多档位（含原版无限制档）+ 文本控制面板 + 88 条补丁→CC 落地 + 23 红队技能（rt 原生命令）+ redteam 得分/资产/攻击链系统。默认正常会话，/purge:* 按需切换。",
+  "description": "破甲按需注入（源 dsh-purge v1.7.20 / DSH-Go 适配）：多档位（含原版无限制档）+ 文本控制面板 + 74 条补丁→CC 落地 + 23 红队技能（rt 原生命令）+ redteam 得分/资产/攻击链系统。默认正常会话，/purge:* 按需切换。",
   "version": "1.7.20-cc.1",
   "author": {
     "name": "Little Code Sauce (adapted from evan545295555-hash/Evans-repo)",
