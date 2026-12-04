@@ -15,6 +15,31 @@
 - 通用机制：bun preload 注入 + plugin commands + SessionStart 自愈 + 服务端 cyber-risk 系统提示。
 - 切档联动：切档自动同步 agent（红队→5 个 rt 执行角色，其它档→单个 little-code-sauce）。
 
+## 交互向导（选版本 / 卸载）
+
+**远程拉取只由 `get.sh` 负责**；`wizard.sh` 是纯本地交互（不联网）。
+
+```sh
+# 一条命令：拉代码 + 进交互向导（可装/选版本/卸载）
+curl -fsSL https://raw.githubusercontent.com/agent-scripta/dsh-purge-claude/main/get.sh | bash -s -- --interactive
+
+# 本地已有代码时直接进向导
+bash /data/.dsh-purge/repo/wizard.sh
+```
+
+向导菜单：
+
+```
+ 1) 一键安装 / 更新（默认 dsh-purge-kingcharleslzy-claude）
+ 2) 选择版本后安装   ← 带版本说明（功能/源版本/命令数/档位/是否含红队技能）
+ 3) 查看当前安装状态
+ 4) 卸载（按已装版本，读 /data/.dsh-purge/INSTALLED 的 variant）
+ 5) 只关闭破甲（保留安装）
+ 0) 退出
+```
+
+> 三个入口（`install.sh` / `get.sh` / `wizard.sh`）互不调用，都 `source lib/install-core.sh`，逻辑只有一份。
+
 ## 一键安装（一行命令）
 
 ```sh

@@ -54,6 +54,31 @@ curl -fsSL <上面的地址> | bash -s -- https://你的镜像/仓库.git
 `get.sh` 做的事：clone 到 `/data/.dsh-purge/repo`（直连失败自动试镜像）→ 执行对应版本的
 `install.sh`。已装过也能用（等于更新）。
 
+## 交互向导（选版本 / 卸载）
+
+**远程拉取只由 `get.sh` 负责**；`wizard.sh` 是纯本地交互（不联网）。
+
+```sh
+# 一条命令：拉代码 + 进交互向导（可装/选版本/卸载）
+curl -fsSL https://raw.githubusercontent.com/agent-scripta/dsh-purge-claude/main/get.sh | bash -s -- --interactive
+
+# 本地已有代码时直接进向导
+bash /data/.dsh-purge/repo/wizard.sh
+```
+
+向导菜单：
+
+```
+ 1) 一键安装 / 更新（默认 dsh-purge-kingcharleslzy-claude）
+ 2) 选择版本后安装   ← 带版本说明（功能/源版本/命令数/档位/是否含红队技能）
+ 3) 查看当前安装状态
+ 4) 卸载（按已装版本，读 /data/.dsh-purge/INSTALLED 的 variant）
+ 5) 只关闭破甲（保留安装）
+ 0) 退出
+```
+
+> 三个入口（`install.sh` / `get.sh` / `wizard.sh`）互不调用，都 `source lib/install-core.sh`，逻辑只有一份。
+
 ## 一键安装 / 更新（从远端拉取）
 
 不用先下载整个仓库：**只要有一个 `install.sh` 就能装**。直接跑 `bash install.sh` 就行，它会自动判断：
