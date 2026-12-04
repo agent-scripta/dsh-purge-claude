@@ -25,6 +25,28 @@ vget() {  # $1=版本 id, $2=字段名
 ver()   { tr -d ' \r\n\t' < "$DST/$1/VERSION" 2>/dev/null; }
 desc()  { vget "$1" desc; }
 label() { vget "$1" desc; }
+# 载入某版本的核心库并导出它需要的变量（source 后即可用 pc_* 函数）
+load_core() {
+  local v="$1" src
+  [ -n "$v" ] || { echo "!! 未指定版本" >&2; return 1; }
+  src="$DST/$v/plugins/purge"
+  if [ ! -f "$src/lib/install-core.sh" ]; then
+    echo "!! 缺少 $src/lib/install-core.sh（先 bash get.sh 拉取）" >&2
+    return 1
+  fi
+  HERE="$src"
+  REPO_ROOT="$(cd "$src/../.." && pwd)"
+  BUN="${BUN_BIN:-/root/.bun/bin/bun}"
+  CLI_DIR=/app
+  DEST="${CC_SKILLS_DIR:-/data/.claude/skills}/purge"
+  PC_VERSION="$(ver "$v")"
+  PC_LABEL="$(desc "$v")"
+  # shellcheck disable=SC1090
+  source "$src/lib/purge-root.sh"
+  # shellcheck disable=SC1090
+  source "$src/lib/install-core.sh"
+  return 0
+}
 DEFAULT_VARIANT="${PURGE_VARIANT:-dsh-purge-kingcharleslzy-claude}"
 
 ask_components() {
