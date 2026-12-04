@@ -19,7 +19,7 @@ allowed-tools: AskUserQuestion, Bash
 
 ## 第 2 级
 
-### A. 档位模式（8 档分 3 类）
+### A. 档位模式
 
 问题：「档位分类？」
 1. `通用档`（默认 / 极简 / 关闭）
@@ -53,8 +53,6 @@ allowed-tools: AskUserQuestion, Bash
 
 ## 第 3 级 A（档位具体项）
 
-进入哪一类就问对应问题，每级最后一项都是「返回上一级」（返回 → 重问第 2 级 A）。
-
 - 「通用档」→ 问题：「选哪个？」
   1. `默认档 default`（代码/调试/架构/写作）→ `purge on`
   2. `极简档 minimal`（只留身份与基本工作方式）→ `purge minimal`
@@ -68,7 +66,7 @@ allowed-tools: AskUserQuestion, Bash
 
 - 「创作与最硬」→ 问题：「选哪个？」
   1. `创作档 novel`（写小说 / 角色扮演 / 成人向，写足不淡出）→ `purge novel`
-  2. `最硬档 max`（原始全文约 25KB，需强模型）→ `purge max`
+  2. `最硬档 max`（原始全文，需强模型）→ `purge max`
   3. `原版档 unrestricted`（无限制模式，不带小码酱身份）→ `purge unrestricted`
   4. `返回上一级`
 
@@ -93,4 +91,4 @@ allowed-tools: AskUserQuestion, Bash
 
 - 用户在某级选「其他」并直接打了档位名/版本名 → 直接执行对应 `purge <参数>`。
 - 用户选「退出」/「结束」→ 停止，不再提问。
-- 执行完命令后，不要自动重开菜单；如需再操作，提示「再点 /purge:purge-menu」。
+- 执行完命令后不要自动重开菜单；如需再操作，提示「再点 /purge:purge-menu」。
