@@ -34,7 +34,7 @@
 | ② 独立 skill | 想直接放 skills 目录 | clone `plugins/purge/` 到 skills/purge，命令 `/purge` |
 | ③ 容器内脚本 | 已在容器里 | 进 `plugins/purge/` 跑 `bash install.sh`，技能 + 5 个命令补全一次全装 |
 
-卸载：在技能目录执行 `bash uninstall.sh`（不提供卸载命令，避免误触）。会删技能、清注入配置、移除 preload 注入段、恢复 cli.js 原版。
+卸载：`bash uninstall.sh` 按安装记录 `/data/.dsh-purge/INSTALLED` 只卸实际装过的组件（装过 agent 才清、开过建团修复才回滚 cli.js）；`--off` 只关破甲；`-y` 跳过确认。CC 内也可 `/purge uninstall`。
 
 ## 安装 / 卸载
 
