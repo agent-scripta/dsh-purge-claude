@@ -92,6 +92,7 @@ case "$ARG" in
       echo "[purge] 拉取最新代码到 $REPO"
       git -C "$REPO" fetch --depth 1 origin 2>&1 | tail -2 || true
       git -C "$REPO" reset --hard origin/HEAD 2>&1 | tail -1 || git -C "$REPO" reset --hard origin/main 2>&1 | tail -1 || true
+      git -C "$REPO" clean -fd 2>&1 | tail -2 || true
     else
       echo "[purge] 本地没有 repo，重新拉取到 $REPO"
       mkdir -p "$PURGE_ROOT" 2>/dev/null || true
