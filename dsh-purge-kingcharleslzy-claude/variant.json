@@ -1,0 +1,10 @@
+{
+  "id": "dsh-purge-kingcharleslzy-claude",
+  "short": "kingcharleslzy",
+  "version": "1.7.26-cc.1",
+  "source": "dsh-purge v1.7.26",
+  "tiers": 7,
+  "hasPatches": true,
+  "hasSkills": true,
+  "desc": "功能最全：12 命令 · 7 档(含 unrestricted) · 23 红队技能 · redteam 得分系统 · 74 补丁→CC"
+}

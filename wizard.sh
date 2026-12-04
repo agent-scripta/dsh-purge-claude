@@ -11,39 +11,17 @@ ROOT="${DSH_PURGE_ROOT:-/data/.dsh-purge}"
 DST="$ROOT/repo"
 MAN="$ROOT/INSTALLED"
 DEFAULT_VARIANT="dsh-purge-kingcharleslzy-claude"
-VARIANTS="dsh-purge-kingcharleslzy-claude dsh-purge-share-claude dsh-purge-evans-claude"
-
-ver() { case "$1" in
-  dsh-purge-kingcharleslzy-claude) echo "1.7.26-cc.1";;
-  dsh-purge-share-claude) echo "1.1.93-cc.1";;
-  dsh-purge-evans-claude) echo "1.1.72-cc.1";; *) echo "?";; esac; }
-label() { case "$1" in
-  dsh-purge-kingcharleslzy-claude) echo "23 技能 / 红队系统";;
-  dsh-purge-share-claude|dsh-purge-evans-claude) echo "6 档规则集";; *) echo "";; esac; }
-desc() { case "$1" in
-  dsh-purge-kingcharleslzy-claude) echo "功能最全 · 源 dsh-purge v1.7.26 · 12 命令 · 7 档(含 unrestricted) · 23 个红队技能 · redteam 得分系统 · 74 补丁落地";;
-  dsh-purge-share-claude) echo "轻量 · 源 dsh-purge v1.1.93 · 10 命令 · 6 档 · 无红队技能";;
-  dsh-purge-evans-claude) echo "轻量 · 源 Evans-repo v1.1.72 · 10 命令 · 6 档 · 无红队技能";; *) echo "";; esac; }
-norm() { case "$1" in */) printf '%s' "$1";; *) printf '%s/' "$1";; esac; }
-
-# 载入某版本的核心库并导出它需要的变量（source 后即可用 pc_* 函数）
-load_core() {
-  local v="$1" src
-  src="$DST/$v/plugins/purge"
-  [ -f "$src/lib/install-core.sh" ] || { echo "!! 缺少 $src/lib/install-core.sh" >&2; return 1; }
-  HERE="$src"
-  REPO_ROOT="$(cd "$src/../.." && pwd)"
-  BUN="${BUN_BIN:-/root/.bun/bin/bun}"
-  CLI_DIR=/app
-  DEST="${CC_SKILLS_DIR:-/data/.claude/skills}/purge"
-  PC_VERSION="$(ver "$v")"
-  PC_LABEL="$(label "$v")"
-  # shellcheck disable=SC1090
-  source "$src/lib/purge-root.sh"
-  # shellcheck disable=SC1090
-  source "$src/lib/install-core.sh"
-  return 0
+# 版本元数据全部来自各版本目录的 variant.json（加版本只需放目录，不用改本脚本）
+vlist() { for d in "$DST"/dsh-purge-*; do [ -f "$d/variant.json" ] && basename "$d"; done; }
+vget() {  # $1=版本 id, $2=字段名
+  local f="$DST/$1/variant.json"
+  [ -f "$f" ] || { echo ""; return; }
+  sed -n "s/.*\"$2\"[[:space:]]*:[[:space:]]*\"\{0,1\}\([^\",}]*\)\"\{0,1\}.*/\1/p" "$f" 2>/dev/null | head -1
 }
+ver()   { vget "$1" version; }
+desc()  { vget "$1" desc; }
+label() { vget "$1" desc; }
+DEFAULT_VARIANT="${PURGE_VARIANT:-dsh-purge-kingcharleslzy-claude}"
 
 ask_components() {
   {
@@ -164,25 +142,33 @@ show_state() {
 }
 
 pick_variant() {
+  local list n i v
+  list="$(vlist)"; n="$(printf '%s\n' "$list" | grep -c . || true)"
   {
     echo ""
     echo "  ── 选择版本 ─────────────────────────────────"
-    printf "   1) %-32s %s   %s\n" "dsh-purge-kingcharleslzy-claude" "1.7.26" "★ 默认"
-    echo "        功能最全：12 命令 · 7 档 · 23 红队技能 · redteam 得分系统"
-    printf "   2) %-32s %s\n" "dsh-purge-share-claude" "1.1.93"
-    echo "        轻量：10 命令 · 6 档 · 无红队技能"
-    printf "   3) %-32s %s\n" "dsh-purge-evans-claude" "1.1.72"
-    echo "        轻量：10 命令 · 6 档 · 无红队技能"
+    if [ "$n" -le 3 ]; then
+      i=1
+      for v in $list; do
+        printf "   %d) %-32s %s\n" "$i" "$v" "$(ver "$v")"
+        printf "        %s\n" "$(desc "$v")"
+        [ "$v" = "$DEFAULT_VARIANT" ] && echo "        ← 默认"
+        i=$((i+1))
+      done
+    else
+      echo "   版本较多（$n 个），可直接输入版本名："
+      for v in $list; do printf "     - %-32s %s\n" "$v" "$(ver "$v")"; done
+    fi
     echo "   0) 返回上一级"
     echo "  ─────────────────────────────────────────────"
-    printf "  请输入编号 [回车=1]："
+    printf "  请输入编号或版本名 [回车=1]："
   } >&2
   local c=""; read -r c || true
   case "${c:-1}" in
-    0) printf '' ;;                       # 空串 = 返回
-    2) echo dsh-purge-share-claude;;
-    3) echo dsh-purge-evans-claude;;
-    *) echo "$DEFAULT_VARIANT";;
+    0) printf ''; return;;
+    1|2|3) printf '%s\n' "$list" | sed -n "${c}p";;
+    *) if printf '%s\n' "$list" | grep -qx "$c"; then echo "$c"
+       else echo "$DEFAULT_VARIANT"; fi;;
   esac
 }
 while true; do

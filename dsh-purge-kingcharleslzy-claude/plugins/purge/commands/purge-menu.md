@@ -66,13 +66,13 @@ allowed-tools: AskUserQuestion, Bash
   3. `原版档 unrestricted`（无限制模式，不带小码酱身份）→ `purge unrestricted`
   4. `返回上一级`
 
-### B. 切换版本（4 项）
+### B. 切换版本（动态取版本列表）
 
-问题：「切换到哪个版本？」
-1. `kingcharleslzy 1.7.26`（功能最全）→ `purge switch dsh-purge-kingcharleslzy-claude`
-2. `share 1.1.93`（轻量）→ `purge switch dsh-purge-share-claude`
-3. `evans 1.1.72`（轻量）→ `purge switch dsh-purge-evans-claude`
-4. `返回上一级`
+先执行 `/usr/local/bin/purge switch`（会打印本地所有可用版本，标注当前），
+再据此用 AskUserQuestion 问「切换到哪个版本？」：
+- 选项取该列表里的版本（最多 3 个）+ `返回上一级`
+- 若列表超过 3 个，选项用前 3 个 + `更多版本（用 purge switch <版本名>）`，或提示用户直接在「其他」里输入版本名
+- 选中后执行：`/usr/local/bin/purge switch <版本名>`
 
 ### C1. 查看状态
 

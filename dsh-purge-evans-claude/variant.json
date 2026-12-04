@@ -1,0 +1,10 @@
+{
+  "id": "dsh-purge-evans-claude",
+  "short": "evans",
+  "version": "1.1.72-cc.1",
+  "source": "Evans-repo v1.1.72",
+  "tiers": 6,
+  "hasPatches": false,
+  "hasSkills": false,
+  "desc": "轻量：10 命令 · 6 档 · 无红队技能"
+}

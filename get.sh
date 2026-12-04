@@ -144,12 +144,10 @@ REPO_ROOT="$(cd "$SRC/../.." && pwd)"
 BUN="${BUN_BIN:-/root/.bun/bin/bun}"
 CLI_DIR=/app
 DEST="${CC_SKILLS_DIR:-/data/.claude/skills}/purge"
-case "$VARIANT" in
-  dsh-purge-kingcharleslzy-claude) PC_VERSION="1.7.26-cc.1"; PC_LABEL="23 技能 / 红队系统";;
-  dsh-purge-share-claude)         PC_VERSION="1.1.93-cc.1"; PC_LABEL="6 档规则集";;
-  dsh-purge-evans-claude)         PC_VERSION="1.1.72-cc.1"; PC_LABEL="6 档规则集";;
-  *) PC_VERSION="unknown"; PC_LABEL="";;
-esac
+_vf="$DST/$VARIANT/variant.json"
+_vget() { sed -n "s/.*\"$1\"[[:space:]]*:[[:space:]]*\"\{0,1\}\([^\",}]*\)\"\{0,1\}.*/\1/p" "$_vf" 2>/dev/null | head -1; }
+PC_VERSION="$(_vget version)"; [ -n "$PC_VERSION" ] || PC_VERSION="unknown"
+PC_LABEL="$(_vget desc)"
 # shellcheck disable=SC1090
 source "$SRC/lib/purge-root.sh"
 # shellcheck disable=SC1090
