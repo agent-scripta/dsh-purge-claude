@@ -14,6 +14,25 @@ CLI_DIR=/app
 echo "==> 源目录: $HERE"
 echo "==> marketplace 根: $REPO_ROOT"
 
+# ── 0) 可选功能询问（默认都不装；直接回车=跳过）────────────
+# 非交互/自动化可用环境变量预设：DSH_PURGE_AGENTS=1  DSH_PURGE_TEAMS_FIX=1
+if [ -t 0 ] && [ "${PURGE_NO_PROMPT:-0}" != "1" ] && [ -z "${DSH_PURGE_AGENTS:-}${DSH_PURGE_TEAMS_FIX:-}" ]; then
+  echo ""
+  echo "──────────────────────────────────────────────"
+  echo " 可选功能（默认都不装，直接回车跳过）"
+  echo "  [1] 自定义 agent：子代理套小码酱 / 红队执行角色人格"
+  echo "      ⚠ 会被 CC 建团校验拒绝 → 团队将无法创建"
+  echo "  [2] 建团修复：修 TeamCreate 的 no-verifiable-source bug"
+  echo "      ⚠ 会改 cli.js 并关闭镜像签名校验(unsealed)，需重启生效"
+  echo "──────────────────────────────────────────────"
+  _a1=""; read -r -p "启用 [1] 自定义 agent ? [y/N] " _a1 || true
+  case "$_a1" in y|Y|yes|YES) export DSH_PURGE_AGENTS=1;; esac
+  _a2=""; read -r -p "启用 [2] 建团修复 ? [y/N] " _a2 || true
+  case "$_a2" in y|Y|yes|YES) export DSH_PURGE_TEAMS_FIX=1;; esac
+  echo ""
+fi
+
+
 # ── 1) 独立技能 ────────────────────────────────────────────
 mkdir -p "$(dirname "$DEST")"
 if [ -d "$DEST" ]; then
@@ -117,6 +136,12 @@ TEAMS_HOOK_EOF
   chmod +x "$AUTOSTART"/10-purge.sh "$AUTOSTART"/20-teams-fix.sh 2>/dev/null || true
   echo "==> 自启钩子已写入 $AUTOSTART（容器重建后自动恢复注入/CRI；建团修复默认关闭）"
 fi
+
+
+# ── 4) 持久化可选功能选择（供重启/自愈时 setup 与自启钩子复用）──
+_B=/data/dsh-purge-patch
+if [ "${DSH_PURGE_AGENTS:-0}" = "1" ]; then mkdir -p "$_B"; touch "$_B/.opt-agents"; echo "==> 已启用：自定义 agent（注意：会破坏建团）"; fi
+if [ "${DSH_PURGE_TEAMS_FIX:-0}" = "1" ]; then mkdir -p "$_B"; touch "$_B/.teams-fix"; [ -f /data/php/autostart.d/20-teams-fix.sh ] && bash /data/php/autostart.d/20-teams-fix.sh >/dev/null 2>&1 || true; echo "==> 已启用：建团修复（需重启容器使 unsealed 生效）"; fi
 
 echo "==> 全部完成。"
 echo "    - 技能页: purge（/purge panel|on|max|redteam|minimal|stealth|novel|unrestricted|off|status）"

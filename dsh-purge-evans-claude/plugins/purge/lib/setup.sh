@@ -23,7 +23,7 @@ sync_cyberrisk() {
 # 同步小码酱子智能体定义到 CC agents 目录（团队/子智能体派活可选它带破甲人格）
 sync_agent() {
   # 默认不装自定义 agent（团队用内置 built-in agent）
-  [ "${DSH_PURGE_AGENTS:-0}" = "1" ] || return 0
+  [ "${DSH_PURGE_AGENTS:-0}" = "1" ] || [ -f "$BASE/.opt-agents" ] || return 0
   if [ -d "$HERE/agents-templates/little-code-sauce" ]; then
     local dest="${CLAUDE_AGENTS_DIR:-$HOME/.claude/agents}/little-code-sauce"
     mkdir -p "$dest" 2>/dev/null || true
@@ -79,7 +79,7 @@ ensure_teams_patch() {
   # 【默认关闭】破甲只是替换提示词，不改 cli.js。
   # 建团(TeamCreate)修复需要改 cli.js，而新镜像对 cli.js 有签名校验，会连带 unsealed。
   # 所以默认不碰；确实要修建团时显式开：DSH_PURGE_TEAMS_FIX=1
-  [ "${DSH_PURGE_TEAMS_FIX:-0}" = "1" ] || return 0
+  [ "${DSH_PURGE_TEAMS_FIX:-0}" = "1" ] || [ -f "$BASE/.teams-fix" ] || return 0
   # 新镜像对 cli.js 做【签名】完整性校验，改了 cli.js 必须同时 unsealed（移除签名清单），
   # 否则 WS 预启动报 "Bundled resource failed integrity check: cli.js"。下次容器重启后生效。
   local FI=/app/desktop/dist/frontend-integrity.json
