@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# dsh-purge(CC 适配版) 交互向导：安装 / 选版本安装 / 卸载（按已装版本）
-# 用法：bash wizard.sh        （交互，需终端）
+# dsh-purge(CC 适配版) 交互向导
+#   · 装机/卸装的核心逻辑与 install.sh 共用 lib/install-core.sh（不互相调用，各自 source）
+# 用法：bash wizard.sh
 #       bash <(curl -fsSL <raw>/wizard.sh)
 set -uo pipefail
 
@@ -12,26 +13,17 @@ MAN="$ROOT/INSTALLED"
 DEFAULT_VARIANT="dsh-purge-kingcharleslzy-claude"
 VARIANTS="dsh-purge-kingcharleslzy-claude dsh-purge-share-claude dsh-purge-evans-claude"
 
-desc() {
-  case "$1" in
-    dsh-purge-kingcharleslzy-claude)
-      echo "功能最全 · 源 dsh-purge v1.7.26 · 12 命令 · 7 档(含 unrestricted) · 23 个红队技能 · redteam 得分系统 · 74 补丁落地" ;;
-    dsh-purge-share-claude)
-      echo "轻量 · 源 dsh-purge v1.1.93 · 10 命令 · 6 档 · 无红队技能" ;;
-    dsh-purge-evans-claude)
-      echo "轻量 · 源 Evans-repo v1.1.72 · 10 命令 · 6 档 · 无红队技能" ;;
-    *) echo "" ;;
-  esac
-}
-ver() {
-  case "$1" in
-    dsh-purge-kingcharleslzy-claude) echo "1.7.26-cc.1" ;;
-    dsh-purge-share-claude) echo "1.1.93-cc.1" ;;
-    dsh-purge-evans-claude) echo "1.1.72-cc.1" ;;
-    *) echo "?" ;;
-  esac
-}
-
+ver() { case "$1" in
+  dsh-purge-kingcharleslzy-claude) echo "1.7.26-cc.1";;
+  dsh-purge-share-claude) echo "1.1.93-cc.1";;
+  dsh-purge-evans-claude) echo "1.1.72-cc.1";; *) echo "?";; esac; }
+label() { case "$1" in
+  dsh-purge-kingcharleslzy-claude) echo "23 技能 / 红队系统";;
+  dsh-purge-share-claude|dsh-purge-evans-claude) echo "6 档规则集";; *) echo "";; esac; }
+desc() { case "$1" in
+  dsh-purge-kingcharleslzy-claude) echo "功能最全 · 源 dsh-purge v1.7.26 · 12 命令 · 7 档(含 unrestricted) · 23 个红队技能 · redteam 得分系统 · 74 补丁落地";;
+  dsh-purge-share-claude) echo "轻量 · 源 dsh-purge v1.1.93 · 10 命令 · 6 档 · 无红队技能";;
+  dsh-purge-evans-claude) echo "轻量 · 源 Evans-repo v1.1.72 · 10 命令 · 6 档 · 无红队技能";; *) echo "";; esac; }
 norm() { case "$1" in */) printf '%s' "$1";; *) printf '%s/' "$1";; esac; }
 
 fetch_repo() {
@@ -50,7 +42,7 @@ fetch_repo() {
       fi
     else
       rm -rf "$DST"
-      if git clone --depth 1 "$u" "$DST" >/dev/null 2>&1; then ok=1; break; fi
+      git clone --depth 1 "$u" "$DST" >/dev/null 2>&1 && ok=1 && break
     fi
     echo "   （失败，换下一个）"
   done
@@ -58,11 +50,29 @@ fetch_repo() {
     printf "   请输入可用镜像前缀或仓库地址（回车放弃）："; local i=""; read -r i || true
     if [ -n "$i" ]; then
       case "$i" in *://*.git|*git@*) u="$i";; *) u="$(norm "$i")$REPO";; esac
-      echo "   重试: $u"
-      rm -rf "$DST"; git clone --depth 1 "$u" "$DST" >/dev/null 2>&1 && ok=1
+      echo "   重试: $u"; rm -rf "$DST"; git clone --depth 1 "$u" "$DST" >/dev/null 2>&1 && ok=1
     fi
   fi
   [ "$ok" = "1" ] || { echo "!! 拉取失败" >&2; return 1; }
+  return 0
+}
+
+# 载入某版本的核心库并导出它需要的变量（source 后即可用 pc_* 函数）
+load_core() {
+  local v="$1" src
+  src="$DST/$v/plugins/purge"
+  [ -f "$src/lib/install-core.sh" ] || { echo "!! 缺少 $src/lib/install-core.sh" >&2; return 1; }
+  HERE="$src"
+  REPO_ROOT="$(cd "$src/../.." && pwd)"
+  BUN="${BUN_BIN:-/root/.bun/bin/bun}"
+  CLI_DIR=/app
+  DEST="${CC_SKILLS_DIR:-/data/.claude/skills}/purge"
+  PC_VERSION="$(ver "$v")"
+  PC_LABEL="$(label "$v")"
+  # shellcheck disable=SC1090
+  source "$src/lib/purge-root.sh"
+  # shellcheck disable=SC1090
+  source "$src/lib/install-core.sh"
   return 0
 }
 
@@ -71,30 +81,14 @@ do_install() {
   echo ""
   echo "==> 安装版本: $v ($(ver "$v"))"
   fetch_repo || return 1
-  local inst="$DST/$v/plugins/purge/install.sh"
-  [ -f "$inst" ] || { echo "!! 找不到 $inst" >&2; return 1; }
-  # PURGE_NO_PROMPT=1：跳过 install.sh 自己的菜单（避免和向导菜单打架，默认只装核心）
-  PURGE_NO_PROMPT=1 _DSH_PURGE_BOOTSTRAPPED=1 bash "$inst"
-}
-
-show_state() {
-  echo ""
-  if [ -f "$MAN" ]; then
-    echo "--- 当前安装 ---"
-    sed 's/^/   /' "$MAN"
-    local base="$ROOT/runtime"
-    [ -f "$base/.active" ] && echo "   破甲状态: 已激活 ($(cat "$base/.active-ruleset" 2>/dev/null))" || echo "   破甲状态: 未激活"
-    [ -x /usr/local/bin/purge ] && echo "   purge 命令: 有" || echo "   purge 命令: 无"
-  else
-    echo "--- 未检测到安装（$MAN 不存在）---"
-  fi
+  load_core "$v" || return 1
+  PURGE_NO_PROMPT="${PURGE_NO_PROMPT:-1}" pc_install_all
 }
 
 do_uninstall() {
   echo ""
   if [ ! -f "$MAN" ]; then
     echo "!! 没有安装记录（$MAN），无法按版本卸载"
-    echo "   如确认要清掉残留，可手动：rm -rf $ROOT && rm -f /usr/local/bin/purge /usr/local/bin/rt"
     return 1
   fi
   local v tier agents teams
@@ -109,24 +103,37 @@ do_uninstall() {
   printf "确认卸载这个版本？[y/N] "
   local a=""; read -r a || true
   case "$a" in y|Y|yes|YES) ;; *) echo "已取消"; return 0;; esac
-  # 优先用该版本自己的 uninstall.sh，其次用运行态里的
-  local u="$ROOT/repo/${v}/plugins/purge/uninstall.sh"
-  [ -f "$u" ] || u="$ROOT/source/plugins/purge/uninstall.sh"
-  [ -f "$u" ] || u="$ROOT/runtime/uninstall.sh"
-  if [ -f "$u" ]; then
-    echo "==> 执行 $u"
-    bash "$u" -y
+  # 该版本的核心库；本地没有就先拉
+  if [ ! -f "$DST/${v:-x}/plugins/purge/lib/install-core.sh" ]; then
+    echo "==> 本地没有 $v 的代码，先拉取..."
+    fetch_repo || {
+      echo "!! 拉取失败，回退为直接清理运行态"
+      rm -rf "$ROOT" /usr/local/bin/purge /usr/local/bin/rt /usr/local/bin/dsh-purge-root.conf 2>/dev/null || true
+      rm -f /data/php/autostart.d/10-dsh-purge.sh /data/php/autostart.d/20-dsh-purge-teams-fix.sh /data/php/autostart.d/dsh-purge-root.conf 2>/dev/null || true
+      echo "   已清理运行态（备份未动：$ROOT/backup 若存在请自行处理）"
+      return 0
+    }
+  fi
+  load_core "${v:-$DEFAULT_VARIANT}" || return 1
+  pc_uninstall -y
+}
+
+show_state() {
+  echo ""
+  if [ -f "$MAN" ]; then
+    echo "--- 当前安装 ---"
+    sed 's/^/   /' "$MAN"
+    local rt="$ROOT/runtime"
+    if [ -f "$rt/.active" ]; then echo "   破甲状态: 已激活 ($(cat "$rt/.active-ruleset" 2>/dev/null))"; else echo "   破甲状态: 未激活"; fi
+    if [ -x /usr/local/bin/purge ]; then echo "   purge 命令: 有"; else echo "   purge 命令: 无"; fi
+    echo "   自启文件: $(ls -1 /data/php/autostart.d 2>/dev/null | grep dsh-purge | tr '\n' ' ')"
   else
-    echo "!! 找不到 uninstall.sh（repo 可能已删）。清理运行态："
-    rm -rf "$ROOT" /usr/local/bin/purge /usr/local/bin/rt /usr/local/bin/dsh-purge-root.conf 2>/dev/null || true
-    rm -f /data/php/autostart.d/10-dsh-purge.sh /data/php/autostart.d/20-dsh-purge-teams-fix.sh /data/php/autostart.d/dsh-purge-root.conf 2>/dev/null || true
-    echo "   已清理"
+    echo "--- 未检测到安装（$MAN 不存在）---"
   fi
 }
 
 pick_variant() {
-  local i=1 v n
-  n="$(echo $VARIANTS | wc -w)"
+  local i=1 v n; n="$(echo $VARIANTS | wc -w)"
   {
     echo ""
     echo "--- 可选版本 ---"
@@ -146,7 +153,6 @@ pick_variant() {
   esac
 }
 
-# ── 主菜单 ──
 while true; do
   echo ""
   echo "══════════════════════════════════════════════"

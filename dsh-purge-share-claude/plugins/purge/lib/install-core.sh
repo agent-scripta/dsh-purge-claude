@@ -1,0 +1,268 @@
+#!/usr/bin/env bash
+# [dsh-purge] 安装/卸载公共核心 —— install.sh 与 wizard.sh 都 source 本文件，逻辑只有一份。
+#
+# 调用方需先设置：
+#   HERE        插件目录（含 lib/ 与 uninstall.sh）
+#   REPO_ROOT   marketplace 根（= HERE/../..）
+#   BUN         bun 路径；CLI_DIR=cli.js 所在目录
+#   DEST        技能安装目录（默认 $CC_SKILLS_DIR/purge）
+#   PC_VERSION  版本号字符串（写进安装记录/摘要）
+#   PC_LABEL    摘要里的能力描述（如 "23 技能 / 红队系统"）
+# 依赖：source 过 lib/purge-root.sh（提供 PURGE_ROOT/RUNTIME/SOURCE/BACKUP/INJECT）
+
+: "${HERE:?HERE not set}"
+: "${REPO_ROOT:=}"
+: "${BUN:=/root/.bun/bin/bun}"
+: "${CLI_DIR:=/app}"
+: "${DEST:=${CC_SKILLS_DIR:-/data/.claude/skills}/purge}"
+: "${PC_VERSION:=unknown}"
+: "${PC_LABEL:=}"
+: "${PURGE_ROOT:=/data/.dsh-purge}"
+PURGE_RUNTIME="${PURGE_RUNTIME:-$PURGE_ROOT/runtime}"
+PURGE_SOURCE="${PURGE_SOURCE:-$PURGE_ROOT/source}"
+PURGE_BACKUP="${PURGE_BACKUP:-$PURGE_ROOT/backup}"
+CRI="${CRI:-/data/.claude/claude-cn/cyber-risk-instruction.md}"
+AUTOSTART="${AUTOSTART_DIR:-/data/php/autostart.d}"
+MANIFEST="$PURGE_ROOT/INSTALLED"
+AGENT_NAMES="little-code-sauce rt-recon rt-assess rt-vuln-scan rt-exploit rt-internal"
+
+pc_log() { printf '%s\n' "$*"; }
+
+# ── 预检 ──
+pc_preflight() {
+  pc_log "==> 预检..."
+  local bad=0
+  [ -f /app/cli.js ] || { echo "!! 未找到 /app/cli.js（请在 ClaudeCN 容器内运行）" >&2; bad=1; }
+  [ -x "$BUN" ]      || { echo "!! 未找到 bun: $BUN" >&2; bad=1; }
+  mkdir -p "$(dirname "$DEST")" 2>/dev/null || true
+  if [ "$bad" = "1" ]; then echo "!! 预检失败，终止" >&2; return 1; fi
+  pc_log "    OK: cli.js 与 bun 就绪"
+  pc_log "==> 源目录: $HERE"
+  if [ -n "$REPO_ROOT" ]; then pc_log "==> marketplace 根: $REPO_ROOT"; fi
+  return 0
+}
+
+# ── 可选组件询问（数字菜单，默认只装核心）──
+pc_ask_options() {
+  [ -t 0 ] && [ "${PURGE_NO_PROMPT:-0}" != "1" ] && [ -z "${DSH_PURGE_AGENTS:-}${DSH_PURGE_TEAMS_FIX:-}" ] || return 0
+  pc_log ""
+  pc_log "══════════════════════════════════════════════"
+  pc_log " 请选择安装方式（直接输入数字；回车 = 1 只装核心破甲）："
+  pc_log "   1) 只装核心破甲（默认）—— 档位 / 注入${PC_LABEL:+ / $PC_LABEL}"
+  pc_log "   2) 核心 + 自定义 agent —— 子代理套小码酱 / 红队执行角色人格"
+  pc_log "        ⚠ 会被 CC 建团校验拒绝，团队将无法创建"
+  pc_log "   3) 核心 + 建团修复 —— 修 TeamCreate 的 no-verifiable-source"
+  pc_log "        ⚠ 会改 cli.js 并关闭镜像签名校验(unsealed)，需重启"
+  pc_log "   4) 核心 + 两个都装（= 2 和 3 一起）"
+  pc_log "══════════════════════════════════════════════"
+  local sel=""; read -r -p " 输入 1-4 [回车=1]: " sel || true
+  case "${sel:-1}" in
+    2) export DSH_PURGE_AGENTS=1;;
+    3) export DSH_PURGE_TEAMS_FIX=1;;
+    4) export DSH_PURGE_AGENTS=1; export DSH_PURGE_TEAMS_FIX=1;;
+    *) : ;;
+  esac
+  pc_log ""
+  return 0
+}
+
+# ── 1) 独立技能 ──
+pc_install_skills() {
+  mkdir -p "$(dirname "$DEST")"
+  if [ -d "$DEST" ]; then rm -rf "$DEST"; fi
+  cp -a "$HERE" "$DEST"
+  rm -rf "$DEST".bak.* 2>/dev/null || true   # 避免 /api/skills 出现 purge.bak.xxx
+  pc_log "==> 独立技能已安装到 $DEST"
+}
+
+# ── 2) 运行态（幂等，走 lib/setup.sh）──
+pc_install_runtime() {
+  if [ -f "$HERE/lib/setup.sh" ]; then
+    pc_log "==> 初始化运行态..."
+    bash "$HERE/lib/setup.sh"
+  else
+    echo "!! 找不到 lib/setup.sh，运行态未初始化" >&2
+  fi
+}
+
+# ── 3) plugin（/ 补全）──
+pc_install_plugin() {
+  if [ -n "$REPO_ROOT" ] && [ -f "$REPO_ROOT/.claude-plugin/marketplace.json" ] && [ -x "$BUN" ]; then
+    pc_log "==> 安装 plugin（命令补全）..."
+    local STABLE_SRC="${PURGE_SRC_DIR:-$PURGE_SOURCE}"
+    if [ "$(cd "$REPO_ROOT" && pwd -P)" != "$(cd "$STABLE_SRC" 2>/dev/null && pwd -P)" ]; then
+      rm -rf "$STABLE_SRC"; mkdir -p "$STABLE_SRC"
+      cp -a "$REPO_ROOT"/. "$STABLE_SRC"/ 2>/dev/null || true
+      pc_log "==> marketplace 源已固化到 $STABLE_SRC"
+    fi
+    ( cd "$CLI_DIR" && \
+      CC_CN_SKIP_DOTENV=1 "$BUN" cli.js plugin marketplace remove lcs-skills >/dev/null 2>&1 || true; \
+      CC_CN_SKIP_DOTENV=1 "$BUN" cli.js plugin marketplace add "$STABLE_SRC" 2>&1 || true; \
+      CC_CN_SKIP_DOTENV=1 "$BUN" cli.js plugin install purge@lcs-skills 2>&1 || true )
+  else
+    echo "!! 未找到 marketplace 或 bun，跳过 plugin 安装" >&2
+  fi
+}
+
+# ── 4) 自启钩子（从 lib/autostart.d 模板取，单一来源）──
+pc_install_autostart() {
+  mkdir -p "$AUTOSTART" /data/php/logs 2>/dev/null || return 0
+  rm -f "$AUTOSTART"/10-purge.sh "$AUTOSTART"/20-teams-fix.sh "$AUTOSTART"/purge-root.conf 2>/dev/null || true
+  cat "$HERE/lib/autostart.d/10-dsh-purge.sh" > "$AUTOSTART/10-dsh-purge.sh"
+  cat "$HERE/lib/autostart.d/20-dsh-purge-teams-fix.sh" > "$AUTOSTART/20-dsh-purge-teams-fix.sh"
+  chmod +x "$AUTOSTART"/10-dsh-purge.sh "$AUTOSTART"/20-dsh-purge-teams-fix.sh 2>/dev/null || true
+  cp "$HERE/lib/purge-root.conf" "$AUTOSTART/dsh-purge-root.conf" 2>/dev/null || true
+  pc_log "==> 自启钩子已写入 $AUTOSTART（容器重建后自动恢复注入/CRI；建团修复默认关闭）"
+}
+
+# ── 5) 持久化可选组件选择 ──
+pc_persist_flags() {
+  mkdir -p "$PURGE_RUNTIME" 2>/dev/null || true
+  if [ "${DSH_PURGE_AGENTS:-0}" = "1" ]; then
+    touch "$PURGE_RUNTIME/.opt-agents"; pc_log "==> 已启用：自定义 agent（注意：会破坏建团）"
+  fi
+  if [ "${DSH_PURGE_TEAMS_FIX:-0}" = "1" ]; then
+    touch "$PURGE_RUNTIME/.teams-fix"
+    [ -f "$AUTOSTART/20-dsh-purge-teams-fix.sh" ] && bash "$AUTOSTART/20-dsh-purge-teams-fix.sh" >/dev/null 2>&1 || true
+    pc_log "==> 已启用：建团修复（需重启容器使 unsealed 生效）"
+  fi
+}
+
+# ── 6) 安装记录 ──
+pc_write_manifest() {
+  mkdir -p "$PURGE_ROOT" 2>/dev/null || true
+  local variant; variant="$(basename "${REPO_ROOT:-$HERE/../..}")"
+  {
+    echo "# dsh-purge 安装记录 — uninstall 依据此文件按实际安装卸载"
+    echo "version=$PC_VERSION"
+    echo "date=$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || echo unknown)"
+    echo "variant=$variant"
+    echo "core=1"
+    echo "agents=$([ -f "$PURGE_RUNTIME/.opt-agents" ] && echo 1 || echo "${DSH_PURGE_AGENTS:-0}")"
+    echo "teams_fix=$([ -f "$PURGE_RUNTIME/.teams-fix" ] && echo 1 || echo "${DSH_PURGE_TEAMS_FIX:-0}")"
+    echo "tier=$(cat "$PURGE_RUNTIME/.active-ruleset" 2>/dev/null || echo default)"
+  } > "$MANIFEST"
+  pc_log "==> 安装记录已写入 $MANIFEST"
+}
+
+# ── 7) 摘要 ──
+pc_summary() {
+  pc_log "==> 全部完成。"
+  pc_log ""
+  pc_log "──────────────── 安装摘要 ────────────────"
+  pc_log " 版本       : $PC_VERSION"
+  pc_log " 破甲状态   : $(cat "$PURGE_RUNTIME/.active-ruleset" 2>/dev/null || echo 未激活)"
+  pc_log " 统一目录   : $PURGE_ROOT （runtime / source / backup / logs）"
+  pc_log " 自定义agent: $([ -f "$PURGE_RUNTIME/.opt-agents" ] && echo 已装 || echo 未装)"
+  pc_log " 建团修复   : $([ -f "$PURGE_RUNTIME/.teams-fix" ] && echo 已开·需重启 || echo 关)"
+  pc_log " cli.js md5 : $(md5sum /app/cli.js 2>/dev/null | cut -d' ' -f1)"
+  pc_log " 常用       : /purge redteam  （或 on / max / unrestricted / off / status）"
+  pc_log " 卸载       : purge uninstall  或  bash $HERE/uninstall.sh"
+  pc_log "──────────────────────────────────────────"
+}
+
+# ── 全流程 ──
+pc_install_all() {
+  pc_preflight || return 1
+  pc_ask_options
+  pc_install_skills
+  pc_install_runtime
+  pc_install_plugin
+  pc_install_autostart
+  pc_persist_flags
+  pc_write_manifest
+  pc_summary
+}
+
+# ── 卸载 ──
+pc_rollback_cli() {
+  local changed=0 f
+  for f in "$PURGE_BACKUP/cli.js.orig.bak" /data/tools/cli.js.orig.bak; do
+    if [ -f "$f" ]; then cp -a "$f" /app/cli.js 2>/dev/null && pc_log "  已恢复 cli.js 原版 ($f)" && changed=1 && break; fi
+  done
+  for f in "$PURGE_BACKUP/frontend-integrity.json.bak" /data/frontend-integrity.json.bak; do
+    if [ -f "$f" ]; then
+      mkdir -p /app/desktop/dist 2>/dev/null || true
+      cp -a "$f" /app/desktop/dist/frontend-integrity.json 2>/dev/null && pc_log "  已恢复签名清单 ($f)" && changed=1 && break
+    fi
+  done
+  if [ "$changed" = "0" ]; then pc_log "  （无 cli.js 备份，跳过回滚）"; fi
+  return 0
+}
+
+# pc_uninstall [--off|--yes]
+pc_uninstall() {
+  local off=0 yes=0 a
+  for a in "$@"; do
+    case "$a" in --off|--disable) off=1;; -y|--yes) yes=1;; esac
+  done
+  if [ "$off" = "1" ]; then
+    rm -f "$PURGE_RUNTIME/.active" 2>/dev/null || true
+    rm -f "$CRI" 2>/dev/null || true
+    pc_log "[purge] 已关闭破甲（安装保留）。重开：purge on <default|redteam|max|...>"
+    return 0
+  fi
+  local has_m=0 i_core=0 i_agents=0 i_teams=0 i_tier="" i_ver=""
+  if [ -f "$MANIFEST" ]; then
+    has_m=1
+    i_core=$(awk -F= '/^core=/{print $2}' "$MANIFEST")
+    i_agents=$(awk -F= '/^agents=/{print $2}' "$MANIFEST")
+    i_teams=$(awk -F= '/^teams_fix=/{print $2}' "$MANIFEST")
+    i_tier=$(awk -F= '/^tier=/{print $2}' "$MANIFEST")
+    i_ver=$(awk -F= '/^version=/{print $2}' "$MANIFEST")
+  fi
+  if [ "$yes" != "1" ] && [ -t 0 ]; then
+    printf "按安装记录卸载（核心=%s agent=%s 建团修复=%s 档=%s）？[y/N] " "${i_core:-?}" "${i_agents:-0}" "${i_teams:-0}" "${i_tier:-?}"
+    local x=""; read -r x || true
+    case "$x" in y|Y|yes|YES) ;; *) echo "已取消"; return 0;; esac
+  fi
+  pc_log "[purge-uninstall] 按安装记录卸载..."
+  if [ "$has_m" = "1" ]; then
+    pc_log "  已安装：核心=$i_core  agent=$i_agents  建团修复=$i_teams  档=$i_tier  版本=$i_ver"
+  else
+    pc_log "  未找到安装记录（老安装），按完整清理处理"
+  fi
+  if [ "${i_teams:-0}" = "1" ] || [ "$has_m" = "0" ]; then pc_rollback_cli; else pc_log "  未开建团修复，跳过 cli.js 回滚"; fi
+  rm -f "$PURGE_RUNTIME/.active" 2>/dev/null || true
+  if [ -f "$CRI" ]; then rm -f "$CRI" && pc_log "  已删 cyber-risk 覆盖"; fi
+  # 移除 preload 注入段
+  if [ -f /app/preload.ts ] && grep -q 'PATCH-MARKER-v2' /app/preload.ts 2>/dev/null; then
+    if [ -f /app/preload.ts.orig ]; then
+      cp /app/preload.ts.orig /app/preload.ts; pc_log "  preload.ts 已恢复原版"
+    else
+      awk '/bun preload，不改 cli.js/{exit} {print}' /app/preload.ts > /app/preload.ts.tmp && mv /app/preload.ts.tmp /app/preload.ts
+      pc_log "  preload.ts 注入段已移除"
+    fi
+  fi
+  rm -f /app/cli.js.orig 2>/dev/null || true
+  rm -f /usr/local/bin/purge /usr/local/bin/rt
+  rm -rf "$PURGE_RUNTIME" "$DEST"
+  rm -rf "${DEST}.bak."* 2>/dev/null || true
+  rm -rf "${CC_PLUG_DIR:-/data/.claude/plugins}/cache/lcs-skills" "${CC_PLUG_DIR:-/data/.claude/plugins}/marketplaces/lcs-skills" 2>/dev/null || true
+  rm -f "$AUTOSTART"/10-dsh-purge.sh "$AUTOSTART"/20-dsh-purge-teams-fix.sh "$AUTOSTART"/dsh-purge-root.conf \
+        "$AUTOSTART"/10-purge.sh "$AUTOSTART"/20-teams-fix.sh "$AUTOSTART"/30-team-plan-fix.sh "$AUTOSTART"/purge-root.conf 2>/dev/null || true
+  rm -rf /opt/purge-github 2>/dev/null || true
+  if [ -x "$BUN" ]; then
+    "$BUN" -e '
+    const fs=require("fs");
+    try{const p="/data/.claude/plugins/installed_plugins.json";let j=JSON.parse(fs.readFileSync(p,"utf8"));
+      let ch=false; if(j.plugins&&j.plugins["purge@lcs-skills"]){delete j.plugins["purge@lcs-skills"];ch=true;}
+      if(ch){fs.writeFileSync(p,JSON.stringify(j,null,2));console.log("  已从 installed_plugins 移除 purge");}}catch(e){}
+    try{const p="/data/.claude/plugins/known_marketplaces.json";let j=JSON.parse(fs.readFileSync(p,"utf8"));
+      if(j["lcs-skills"]){delete j["lcs-skills"];fs.writeFileSync(p,JSON.stringify(j,null,2));console.log("  已从 known_marketplaces 移除 lcs-skills");}}catch(e){}
+    ' 2>/dev/null || true
+  fi
+  if [ "${i_agents:-0}" = "1" ] || [ "$has_m" = "0" ]; then
+    local ad="${CLAUDE_AGENTS_DIR:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents}" n
+    for n in $AGENT_NAMES; do rm -rf "$ad/$n" "/data/.claude/agents/$n" 2>/dev/null || true; done
+    pc_log "  已清理自定义 agent"
+  else
+    pc_log "  安装记录显示未装自定义 agent，跳过"
+  fi
+  rm -rf "$PURGE_ROOT" 2>/dev/null || true
+  rm -f /data/dsh-purge-patch /data/purge-src 2>/dev/null || true
+  rm -f /data/tools/cli.js.orig.bak /data/frontend-integrity.json.bak 2>/dev/null || true
+  rm -f /usr/local/bin/dsh-purge-root.conf 2>/dev/null || true
+  pc_log "[purge-uninstall] 完成。新开会话生效。"
+  return 0
+}
