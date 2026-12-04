@@ -161,12 +161,22 @@ pc_summary() {
   pc_log "──────────────────────────────────────────"
 }
 
+# ── 清理残留自定义 agent（只装核心时调用，避免残留导致建团校验失败）──
+pc_clean_agents() {
+  if [ "${DSH_PURGE_AGENTS:-0}" = "1" ] || [ -f "$PURGE_RUNTIME/.opt-agents" ]; then return 0; fi
+  local ad="${CLAUDE_AGENTS_DIR:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents}" n
+  for n in $AGENT_NAMES; do
+    rm -rf "$ad/$n" "/data/.claude/agents/$n" 2>/dev/null || true
+  done
+}
+
 # ── 全流程 ──
 pc_install_all() {
   pc_preflight || return 1
   pc_ask_options
   pc_install_skills
   pc_install_runtime
+  pc_clean_agents
   pc_install_plugin
   pc_install_autostart
   pc_persist_flags
