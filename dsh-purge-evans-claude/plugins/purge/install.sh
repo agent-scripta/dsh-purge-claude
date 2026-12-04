@@ -11,23 +11,35 @@ REPO_ROOT="$(cd "$HERE/../.." && pwd)"   # = .../purge-github（marketplace 根�
 BUN="${BUN_BIN:-/root/.bun/bin/bun}"
 CLI_DIR=/app
 
+# ── 预检 ────────────────────────────────────────────────
+echo "==> 预检..."
+_pf=0
+[ -f /app/cli.js ] || { echo "!! 未找到 /app/cli.js（请在 ClaudeCN 容器内运行）" >&2; _pf=1; }
+[ -x "$BUN" ]      || { echo "!! 未找到 bun: $BUN" >&2; _pf=1; }
+mkdir -p "${CC_SKILLS_DIR:-/data/.claude/skills}" 2>/dev/null || true
+if [ "$_pf" = "1" ]; then echo "!! 预检失败，终止" >&2; exit 1; fi
+echo "    OK: cli.js 与 bun 就绪"
+
 echo "==> 源目录: $HERE"
 echo "==> marketplace 根: $REPO_ROOT"
 
-# ── 0) 可选功能询问（默认都不装；直接回车=跳过）────────────
+# ── 0) 可选组件询问（核心必装；两个可选组件默认不装）──────────
 # 非交互/自动化可用环境变量预设：DSH_PURGE_AGENTS=1  DSH_PURGE_TEAMS_FIX=1
 if [ -t 0 ] && [ "${PURGE_NO_PROMPT:-0}" != "1" ] && [ -z "${DSH_PURGE_AGENTS:-}${DSH_PURGE_TEAMS_FIX:-}" ]; then
   echo ""
-  echo "──────────────────────────────────────────────"
-  echo " 可选功能（默认都不装，直接回车跳过）"
-  echo "  [1] 自定义 agent：子代理套小码酱 / 红队执行角色人格"
-  echo "      ⚠ 会被 CC 建团校验拒绝 → 团队将无法创建"
-  echo "  [2] 建团修复：修 TeamCreate 的 no-verifiable-source bug"
-  echo "      ⚠ 会改 cli.js 并关闭镜像签名校验(unsealed)，需重启生效"
-  echo "──────────────────────────────────────────────"
-  _a1=""; read -r -p "启用 [1] 自定义 agent ? [y/N] " _a1 || true
+  echo "══════════════════════════════════════════════"
+  echo " 即将安装："
+  echo "   [必装] 破甲核心 —— 档位 / 注入 / 23 技能 / 红队系统"
+  echo ""
+  echo " 以下为可选组件，默认都不装（直接回车 = 跳过）："
+  echo "   [1] 自定义 agent —— 子代理套小码酱 / 红队执行角色人格"
+  echo "       副作用：会被 CC 建团校验拒绝，团队将无法创建"
+  echo "   [2] 建团修复   —— 修补 TeamCreate 的 no-verifiable-source bug"
+  echo "       副作用：会改 cli.js 并关闭镜像签名校验(unsealed)，需重启"
+  echo "══════════════════════════════════════════════"
+  _a1=""; read -r -p " 安装 [1] 自定义 agent ? [y/N] " _a1 || true
   case "$_a1" in y|Y|yes|YES) export DSH_PURGE_AGENTS=1;; esac
-  _a2=""; read -r -p "启用 [2] 建团修复 ? [y/N] " _a2 || true
+  _a2=""; read -r -p " 安装 [2] 建团修复 ? [y/N] " _a2 || true
   case "$_a2" in y|Y|yes|YES) export DSH_PURGE_TEAMS_FIX=1;; esac
   echo ""
 fi
@@ -143,6 +155,29 @@ _B=/data/dsh-purge-patch
 if [ "${DSH_PURGE_AGENTS:-0}" = "1" ]; then mkdir -p "$_B"; touch "$_B/.opt-agents"; echo "==> 已启用：自定义 agent（注意：会破坏建团）"; fi
 if [ "${DSH_PURGE_TEAMS_FIX:-0}" = "1" ]; then mkdir -p "$_B"; touch "$_B/.teams-fix"; [ -f /data/php/autostart.d/20-teams-fix.sh ] && bash /data/php/autostart.d/20-teams-fix.sh >/dev/null 2>&1 || true; echo "==> 已启用：建团修复（需重启容器使 unsealed 生效）"; fi
 
+
+# ── 写安装记录（uninstall 依据它决定卸什么）──
+mkdir -p /data/.dsh-purge 2>/dev/null || true
+{
+  echo "# dsh-purge 安装记录 — uninstall 依据此文件按实际安装卸载"
+  echo "version=1.1.72-cc.1"
+  echo "date=$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || echo unknown)"
+  echo "core=1"
+  echo "agents=${DSH_PURGE_AGENTS:-0}"
+  echo "teams_fix=${DSH_PURGE_TEAMS_FIX:-0}"
+  echo "tier=$(cat /data/dsh-purge-patch/.active-ruleset 2>/dev/null || echo default)"
+} > /data/.dsh-purge/INSTALLED
+echo "==> 安装记录已写入 /data/.dsh-purge/INSTALLED"
+
 echo "==> 全部完成。"
-echo "    - 技能页: purge（/purge on|max|redteam|minimal|stealth|novel|off|status）"
-echo "    - / 补全: /purge:purge-on /purge:purge-max /purge:purge-redteam /purge:purge-minimal /purge:purge-stealth /purge:purge-novel /purge:purge-off /purge:purge-status"
+echo ""
+echo "──────────────── 安装摘要 ────────────────"
+echo " 破甲状态   : $(cat /data/dsh-purge-patch/.active-ruleset 2>/dev/null || echo 未激活)"
+echo " 统一目录   : /data/.dsh-purge （runtime / source / backup / logs）"
+echo " 自定义agent: $([ -f /data/dsh-purge-patch/.opt-agents ] && echo 已装 || echo 未装)"
+echo " 建团修复   : $([ -f /data/dsh-purge-patch/.teams-fix ] && echo 已开·需重启 || echo 关)"
+echo " cli.js md5 : $(md5sum /app/cli.js 2>/dev/null | cut -d' ' -f1)"
+echo " 命令       : purge（技能页）+ /purge:purge-on|off|status|panel|redteam|max|..."
+echo " 常用       : /purge redteam  （或 on / max / unrestricted / off / status）"
+echo " 卸载       : bash $HERE/uninstall.sh   （按安装记录自动卸载；--off 只关破甲）"
+echo "──────────────────────────────────────────"
