@@ -115,7 +115,10 @@ elif [ "$_pf_from_git" = "1" ] || ! _pf_full_repo; then
     fi
   fi
   if [ "$_pf_ok" != "1" ]; then
-    echo "!! 拉取失败，已尝试全部镜像。请手动放置仓库，或用上面任一写法重试" >&2
+    echo "" >&2
+    echo "!! 拉取失败：$PURGE_REPO" >&2
+    [ -n "$_pf_root" ] && echo "   镜像也没成功（可用 PURGE_NO_MIRROR=1 关闭自动镜像）" >&2
+    _pf_usage_tail
     exit 1
   fi
   echo "==> 已使用: $_pf_used"
