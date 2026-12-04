@@ -94,6 +94,50 @@ case "$ARG" in
     echo "[purge] 重跑安装（幂等）: $SRC/install.sh"
     bash "$SRC/install.sh" ${PURGE_UPDATE_ARGS:-}
     ;;
+  switch|use)
+    REPO="$PURGE_ROOT/repo"
+    WANT="${2:-}"
+    CUR="$(awk -F= '/^variant=/{print $2}' "$PURGE_ROOT/INSTALLED" 2>/dev/null)"
+    _list() {
+      echo "[purge] 本地可选版本（$REPO）:"
+      for _d in "$REPO"/dsh-purge-*; do
+        [ -d "$_d/plugins/purge" ] || continue
+        _n="$(basename "$_d")"
+        _v="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$_d/plugins/purge/.claude-plugin/plugin.json" 2>/dev/null | head -1)"
+        _cur=""; [ "$_n" = "$CUR" ] && _cur="   ← 当前"
+        printf '    %-34s %s%s\n' "$_n" "$_v" "$_cur"
+      done
+      echo "    （repo 里没有？先跑 get.sh 拉取）"
+    }
+    if [ -z "$WANT" ]; then
+      echo "[purge] 当前安装: ${CUR:-未安装}"
+      _list
+      echo "[purge] 用法: purge switch <版本名>"
+      exit 0
+    fi
+    SRC="$REPO/$WANT/plugins/purge"
+    if [ ! -f "$SRC/install.sh" ]; then
+      echo "!! 找不到版本: $WANT" >&2
+      _list
+      exit 1
+    fi
+    if [ "$WANT" = "$CUR" ]; then
+      echo "[purge] 已经是 $WANT，重装刷新..."
+    else
+      echo "[purge] 切换版本: ${CUR:-未安装} → $WANT"
+    fi
+    bash "$SRC/install.sh"
+    # 档位在当前版本不存在时回落 default（如 unrestricted 只在新版有）
+    R="$(cat "$RULES" 2>/dev/null || echo default)"
+    if [ ! -s "$BASE/rulesets/$R.md" ]; then
+      echo "[purge] 新版本没有 '$R' 档，回落 default"
+      printf 'default' > "$RULES"
+      sync_cri default
+    else
+      sync_cri "$R"
+    fi
+    echo "[purge] 已切换到 $WANT；新开会话生效"
+    ;;
   uninstall)
     UN="$BASE/uninstall.sh"
     if [ -f "$UN" ]; then

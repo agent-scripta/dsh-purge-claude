@@ -23,6 +23,7 @@ allowed-tools: Bash
 - `/purge patches` — 补丁落地 · 74 条原版补丁按语义转 CC 配置（status/apply/revert）
 - `/purge off` — 关闭 · 恢复正常 Claude Code
 - `/purge update` — 更新破甲 · 拉取最新代码后幂等重装（档位/可选组件保留）
+- `/purge switch` — 列出本地可选版本 / `/purge switch <版本名>` 直接切换（本地已有代码，不联网）
 - `/purge uninstall` — 卸载破甲（按安装记录自动卸，装什么卸什么）
 - `/purge status` — 查看当前模式
 
