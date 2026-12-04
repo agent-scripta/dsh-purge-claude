@@ -1,0 +1,65 @@
+# 怎么加一个新版本
+
+脚本已经**自动发现**版本，加版本不需要改任何脚本。步骤：
+
+## 1. 复制一个现有版本目录
+
+```sh
+cp -a dsh-purge-share-claude dsh-purge-<新来源>-claude
+```
+
+## 2. 改 `variant.json`（唯一必改文件）
+
+```json
+{
+  "id": "dsh-purge-<新来源>-claude",
+  "short": "<新来源>",
+  "version": "x.y.z-cc.1",
+  "source": "上游来源说明",
+  "tiers": 6,
+  "hasPatches": false,
+  "hasSkills": false,
+  "desc": "一句话描述（会显示在菜单里）"
+}
+```
+
+字段说明：
+
+| 字段 | 用途 |
+|---|---|
+| `id` | 目录名，必须与目录一致 |
+| `short` | 简称（可选，用于日志） |
+| `version` | 写进安装记录、面板、菜单 |
+| `source` | 来源说明 |
+| `tiers` | 档位数（7=含 unrestricted，6=不含） |
+| `hasPatches` | 是否有 `/purge patches`（74 补丁） |
+| `hasSkills` | 是否有 23 个红队技能 |
+| `desc` | 菜单里显示的一行说明 |
+
+## 3. 按需调整这批文件（不调整也能跑）
+
+- `plugins/purge/commands/purge-menu.md` — 菜单文案（档位/补丁项按 `tiers`/`hasPatches` 增删）
+- `plugins/purge/SKILL.md`、`命令清单.md` — 命令说明
+- `README.md`、`适配说明.md` — 文档
+
+## 4. 验证
+
+```sh
+bash get.sh                      # 拉代码
+bash /data/.dsh-purge/repo/wizard.sh   # 菜单里应自动出现新版本
+purge switch                     # 或直接看列表
+```
+
+## 会被自动读取的地方（无需手改）
+
+| 位置 | 读取方式 |
+|---|---|
+| `wizard.sh` 版本列表 | `vlist()` 扫 `repo/*/variant.json`，默认版排第一 |
+| `wizard.sh` 版本号/描述 | `vget <id> version\|desc` |
+| `install.sh` 写安装记录 | 从 `variant.json` 读 `version`、`desc` |
+| `get.sh` 设置版本号 | 从 `variant.json` 读 |
+| `purge switch` 列表 | 扫 `repo/dsh-purge-*` |
+| `purge-menu` 切换版本 | 先跑 `purge switch` 取动态列表 |
+
+> 版本超过 3 个时，菜单会显示"版本较多（N 个）"并允许直接输入版本名
+> （因为 AskUserQuestion 单次上限 4 选项）。
