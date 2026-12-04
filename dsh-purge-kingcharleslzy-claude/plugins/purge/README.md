@@ -27,6 +27,7 @@ claude plugin marketplace add <本仓库地址> && claude plugin install purge@l
 ```sh
 cd <容器里>/plugins/purge && bash install.sh
 ```
+交互式数字菜单（仅终端显示）：回车/1=只装核心；2=+自定义agent；3=+建团修复；4=两个都装。非交互默认只装核心；装完写 `/data/.dsh-purge/INSTALLED`。
 脚本把自己拷到 `$CC_SKILLS_DIR`（默认 `/data/.claude/skills/purge`），并装 `purge` / `rt` 命令到 `/usr/local/bin`。
 
 装好后新开会话，输入 `/purge:purge-panel` 看面板。命令详见 [命令清单.md](命令清单.md)。
@@ -66,15 +67,15 @@ cd <容器里>/plugins/purge && bash install.sh
 
 | 改什么 | 文件（相对容器） |
 |---|---|
-| 人设/破甲规则 | `dsh-purge-patch/rulesets/<档>.md` |
-| 注入机制 | `dsh-purge-patch/inject-prefix.js` |
-| redteam 数据 | `dsh-purge-patch/.redteam-data/` |
+| 人设/破甲规则 | `/data/.dsh-purge/runtime/rulesets/<档>.md` |
+| 注入机制 | `/data/.dsh-purge/runtime/inject-prefix.js` |
+| redteam 数据 | `/data/.dsh-purge/runtime/.redteam-data/` |
 
 改完开新会话即生效，不用重启。
 
 ## 卸载
 
-容器内跑 `bash uninstall.sh`（清空运行态/preload 段/命令/注册/系统提示注入）。
+容器内跑 `bash uninstall.sh`：读安装记录 `/data/.dsh-purge/INSTALLED`，只卸实际装过的组件（装过 agent 才清 agent、开过建团修复才回滚 cli.js）；`--off` 只关破甲保留安装；`-y` 跳过确认。
 
 ## 为什么命令/SKILL.md 刻意极简
 

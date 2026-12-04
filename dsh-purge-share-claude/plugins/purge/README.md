@@ -31,7 +31,7 @@ plugin marketplace add https://github.com/agent-scripta/dsh-purge-claude-1.1.93-
 **B. 作为独立 skill**——在容器内进本目录直接跑：
 ```
 cd <容器里>/plugins/purge
-bash install.sh
+bash install.sh   # 交互数字菜单(仅终端): 回车/1=核心；2=+agent；3=+建团修复；4=都装（非交互默认核心）
 ```
 脚本把自己拷到 `/data/.claude/skills/purge`（可用 `CC_SKILLS_DIR` 覆盖），命令为裸 `/purge`。
 
@@ -83,8 +83,8 @@ bash install.sh
 
 | 改什么 | 文件（相对容器 `/data/`） |
 |---|---|
-| 小码酱人设/破甲规则 | `dsh-purge-patch/rulesets/default.md`（或 redteam/minimal） |
-| 注入机制/默认行为 | `dsh-purge-patch/inject-prefix.js` |
+| 小码酱人设/破甲规则 | `/data/.dsh-purge/runtime/rulesets/default.md`（或 redteam/minimal） |
+| 注入机制/默认行为 | `/data/.dsh-purge/runtime/inject-prefix.js` |
 
 ## 前提
 
@@ -117,7 +117,7 @@ https://github.com/agent-scripta/dsh-purge-claude-1.1.93-share/                 
 
 ## 卸载
 
-在容器内技能目录跑 `bash uninstall.sh`（不提供卸载命令，避免误触）。会删除技能、清空 `/data/dsh-purge-patch/`、移除 `/app/preload.ts` 的注入段、恢复 cli.js 原版，卸载后新会话恢复纯净 Claude Code。
+在容器内技能目录跑 `bash uninstall.sh`：读安装记录 `/data/.dsh-purge/INSTALLED`，只卸实际装过的组件（装过 agent 才清、开过建团修复才回滚 cli.js）；`--off` 只关破甲；`-y` 跳过确认。卸载后新会话恢复。CC 内也可 `/purge uninstall`。
 
 ## 为什么命令/SKILL.md 刻意写得极简
 
