@@ -90,11 +90,27 @@ if [ "$OK" != "1" ]; then
 fi
 
 echo "==> 已使用: $USED"
-INST="$DST/$VARIANT/plugins/purge/install.sh"
-if [ ! -f "$INST" ]; then
+SRC="$DST/$VARIANT/plugins/purge"
+if [ ! -f "$SRC/lib/install-core.sh" ]; then
   echo "!! 仓库里没有版本 $VARIANT，可选：$(ls -1 "$DST" 2>/dev/null | tr '\n' ' ')" >&2
   exit 1
 fi
-echo "==> 执行安装: $INST"
-export _DSH_PURGE_BOOTSTRAPPED=1
-exec bash "$INST"
+
+# 与 install.sh / wizard.sh 共用同一份安装核心（不 exec install.sh，互不依赖）
+HERE="$SRC"
+REPO_ROOT="$(cd "$SRC/../.." && pwd)"
+BUN="${BUN_BIN:-/root/.bun/bin/bun}"
+CLI_DIR=/app
+DEST="${CC_SKILLS_DIR:-/data/.claude/skills}/purge"
+case "$VARIANT" in
+  dsh-purge-kingcharleslzy-claude) PC_VERSION="1.7.26-cc.1"; PC_LABEL="23 技能 / 红队系统";;
+  dsh-purge-share-claude)         PC_VERSION="1.1.93-cc.1"; PC_LABEL="6 档规则集";;
+  dsh-purge-evans-claude)         PC_VERSION="1.1.72-cc.1"; PC_LABEL="6 档规则集";;
+  *) PC_VERSION="unknown"; PC_LABEL="";;
+esac
+# shellcheck disable=SC1090
+source "$SRC/lib/purge-root.sh"
+# shellcheck disable=SC1090
+source "$SRC/lib/install-core.sh"
+echo "==> 执行安装: $SRC"
+PURGE_NO_PROMPT="${PURGE_NO_PROMPT:-0}" pc_install_all
