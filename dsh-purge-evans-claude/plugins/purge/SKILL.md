@@ -1,6 +1,6 @@
 ---
 name: purge
-description: 小码酱控制台（源 Evans-repo v1.1.72 / 基于 dsh-purge 1.1.71）：9 个命令（on/max/redteam/minimal/stealth/novel/panel/off/status）+ 文本面板 + cyber-risk 系统提示注入 + 切档联动 agent。输入 / 选 purge 命令，新开会话生效。
+description: 小码酱控制台（源 Evans-repo v1.1.72 / 基于 dsh-purge 1.1.71）：9 个命令（on/max/redteam/minimal/stealth/novel/panel/off/status）+ 文本面板 + cyber-risk 系统提示注入 + 切档联动 agent。输入 / 选 purge 命令，新开会话生效。（含 update 更新/ uninstall 卸载）
 allowed-tools: Bash
 ---
 
@@ -33,6 +33,8 @@ allowed-tools: Bash
 - `novel` — 创作档
 - `panel` — 文本控制面板
 - `off` — 关闭
+- `update` — 更新（拉最新代码后重装，档位保留）
+- `uninstall` — 卸载（按安装记录）
 - `status` — 查看模式
 - `uninstall` — 卸载破甲（按安装记录自动卸）
 

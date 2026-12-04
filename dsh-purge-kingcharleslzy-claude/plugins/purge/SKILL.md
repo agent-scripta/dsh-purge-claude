@@ -1,6 +1,6 @@
 ---
 name: purge
-description: 破甲控制台（源 dsh-purge v1.7.26）：11 个命令（panel/patches/on/max/redteam/minimal/stealth/novel/unrestricted/off/status）+ 文本面板 + 74 补丁→CC + 23 红队技能（rt 原生）+ redteam 得分系统
+description: 破甲控制台（源 dsh-purge v1.7.26）：11 个命令（panel/patches/on/max/redteam/minimal/stealth/novel/unrestricted/off/status）+ 文本面板 + 74 补丁→CC + 23 红队技能（rt 原生）+ redteam 得分系统（含 update 更新/ uninstall 卸载）
 allowed-tools: Bash
 ---
 
@@ -22,7 +22,8 @@ allowed-tools: Bash
 - `/purge panel` — 控制面板 · 状态/档位/命令一览（纯文本）
 - `/purge patches` — 补丁落地 · 74 条原版补丁按语义转 CC 配置（status/apply/revert）
 - `/purge off` — 关闭 · 恢复正常 Claude Code
-- `/purge uninstall` — 卸载破甲（按安装记录自动卸）
+- `/purge update` — 更新破甲 · 拉取最新代码后幂等重装（档位/可选组件保留）
+- `/purge uninstall` — 卸载破甲（按安装记录自动卸，装什么卸什么）
 - `/purge status` — 查看当前模式
 
 （插件命令 `/purge:purge-*` 同义；切换后新开会话生效。）
@@ -45,6 +46,8 @@ allowed-tools: Bash
 - `panel` — 文本控制面板
 - `patches` — 补丁落地
 - `off` — 关闭
+- `update` — 更新（拉最新代码后重装，档位保留）
+- `uninstall` — 卸载（按安装记录）
 - `status` — 查看模式
 
 切档后**新开会话**生效（系统提示在会话启动时注入）；`/purge panel` 只看状态不切档。

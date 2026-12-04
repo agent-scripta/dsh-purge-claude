@@ -1,6 +1,6 @@
 ---
 name: purge
-description: 小码酱控制台（源 dsh-purge v1.1.93 / share）：9 个命令（on/max/redteam/minimal/stealth/novel/panel/off/status）+ 文本面板 + cyber-risk 系统提示注入 + 切档联动 agent。输入 / 选 purge 命令，新开会话生效。
+description: 小码酱控制台（源 dsh-purge v1.1.93 / share）：9 个命令（on/max/redteam/minimal/stealth/novel/panel/off/status）+ 文本面板 + cyber-risk 系统提示注入 + 切档联动 agent。输入 / 选 purge 命令，新开会话生效。（含 update 更新/ uninstall 卸载）
 allowed-tools: Bash
 ---
 
@@ -20,7 +20,8 @@ allowed-tools: Bash
 - `/purge novel` — 创作 · 角色扮演/小说/成人向，写足不淡出
 - `/purge panel` — 控制面板 · 状态/档位/命令一览（纯文本）
 - `/purge off` — 关闭 · 恢复正常 Claude Code
-- `/purge uninstall` — 卸载破甲（按安装记录自动卸）
+- `/purge update` — 更新破甲 · 拉取最新代码后幂等重装（档位/可选组件保留）
+- `/purge uninstall` — 卸载破甲（按安装记录自动卸，装什么卸什么）
 - `/purge status` — 查看当前模式
 
 （插件命令 `/purge:purge-*` 同义；切换后新开会话生效。）
@@ -41,6 +42,8 @@ allowed-tools: Bash
 - `novel` — 创作档
 - `panel` — 文本控制面板
 - `off` — 关闭
+- `update` — 更新（拉最新代码后重装，档位保留）
+- `uninstall` — 卸载（按安装记录）
 - `status` — 查看模式
 
 切档后**新开会话**生效（系统提示在会话启动时注入）；`/purge panel` 只看状态不切档。
