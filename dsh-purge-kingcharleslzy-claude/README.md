@@ -28,22 +28,39 @@
 | redteam 得分系统 | `lib/redteam/` + `rt` 命令（61 子命令）：资产/漏洞/凭据/隧道/WebShell/得分/攻击链/POC 知识库 |
 | 会话自愈 | SessionStart hook 跑 `setup.sh`，幂等铺注入+规则集+命令，官方更新覆盖后自动修复 |
 
-## 安装
+## 安装 / 卸载
 
-**方式一：plugin marketplace**（需有可访问的仓库地址）
+### 安装
+两种方式：
+1. plugin marketplace：`claude plugin marketplace add <repo>` + `claude plugin install purge@lcs-skills`
+2. 容器内直接跑（推荐）：进 `plugins/purge/` 执行 `bash install.sh`
+
+`install.sh` 是交互式数字菜单（仅在终端里显示）：
+
+| 输入 | 装什么 |
+|---|---|
+| 回车 / 1 | 只装核心破甲（默认，推荐） |
+| 2 | 核心 + 自定义 agent（⚠ 会破坏建团，团队将无法创建） |
+| 3 | 核心 + 建团修复（改 cli.js + 关签名校验，需重启；一般不需要） |
+| 4 | 核心 + 两个都装 |
+
+非交互运行（例如让 CC 用 Bash 跑）时菜单不弹，默认只装核心。
+装完写安装记录 `/data/.dsh-purge/INSTALLED`（core/agents/teams_fix/tier/version）。
+
+### 卸载（按安装记录）
 ```sh
-claude plugin marketplace add <本仓库地址>
-claude plugin install purge@lcs-skills
+bash uninstall.sh        # 读安装记录，只卸实际装过的；没装的绝不清
+bash uninstall.sh --off  # 只关破甲（保留安装，可再 purge on）
+bash uninstall.sh -y     # 跳过确认
 ```
+CC 内：`/purge uninstall`（或 `/purge:purge-uninstall`），同样按记录卸载。
 
-**方式二：容器内直接跑安装脚本**
-```sh
-cd <容器里>/plugins/purge && bash install.sh
-```
+### 文件位置（统一目录）
+破甲自产文件统一在 `/data/.dsh-purge/`：`runtime/`(运行态)·`source/`(源)·`backup/`(备份)·`logs/`。
+旧路径 `/data/dsh-purge-patch`、`/data/purge-src` 是软链。
+平台/CC 写死路径（`/app/preload.ts`、`cyber-risk-instruction.md`、技能目录、插件缓存、
+`/usr/local/bin/purge|rt`、`/data/php/autostart.d/*.sh`）保持原位，只写入不移动。
 
-装好后新开会话，输入 `/purge:purge-panel` 出面板。切换档位用 `/purge:purge-<档>`（如 `/purge:purge-unrestricted`），新开会话生效。
-
-ClaudeCN 网页的"安装技能"只连内置市场，没有填任意 GitHub 地址的入口，需走上面的命令行。
 
 ## 命令一览
 

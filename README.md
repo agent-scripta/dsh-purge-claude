@@ -14,3 +14,15 @@
 
 - 通用机制：bun preload 注入 + plugin commands + SessionStart 自愈 + 服务端 cyber-risk 系统提示。
 - 切档联动：切档自动同步 agent（红队→5 个 rt 执行角色，其它档→单个 little-code-sauce）。
+
+## 安装 / 卸载（速览，以 kingcharleslzy 版为例，三版相同）
+
+```sh
+cd dsh-purge-kingcharleslzy-claude/plugins/purge
+bash install.sh      # 数字菜单：回车/1=只装核心；2=+自定义agent；3=+建团修复；4=两个都装
+bash uninstall.sh    # 按安装记录自动卸载（装什么卸什么）；--off 只关破甲；-y 跳过确认
+```
+
+- 安装记录：`/data/.dsh-purge/INSTALLED`；破甲自产文件统一在 `/data/.dsh-purge/{runtime,source,backup,logs}`（旧路径 `/data/dsh-purge-patch`、`/data/purge-src` 为软链）。
+- CC 本体（ClaudeCN 容器）由镜像/容器管理，本仓库只管**破甲插件层**。
+- **团队**：用 CC 内置 agent 即可正常创建（插件无 `agents/` 目录时）；团队成员也带破甲（注入），无需自定义 agent。

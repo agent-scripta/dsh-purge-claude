@@ -37,20 +37,39 @@
 
 卸载：在技能目录执行 `bash uninstall.sh`（不提供卸载命令，避免误触）。会删技能、清注入配置、移除 preload 注入段、恢复 cli.js 原版。
 
-## 安装方式①：plugin（别人拿到 GitHub 地址，推荐）
+## 安装 / 卸载
 
-```bash
-claude plugin marketplace add https://github.com/agent-scripta/dsh-purge-claude-1.1.93-share
-claude plugin install purge@lcs-skills
-```
+### 安装
+两种方式：
+1. plugin marketplace：`claude plugin marketplace add <repo>` + `claude plugin install purge@lcs-skills`
+2. 容器内直接跑（推荐）：进 `plugins/purge/` 执行 `bash install.sh`
 
-ClaudeCN 容器内等价：
-```bash
-docker exec -it <容器> bash
-cd /app
-CC_CN_SKIP_DOTENV=1 /root/.bun/bin/bun cli.js plugin marketplace add https://github.com/agent-scripta/dsh-purge-claude-1.1.93-share
-CC_CN_SKIP_DOTENV=1 /root/.bun/bin/bun cli.js plugin install purge@lcs-skills
+`install.sh` 是交互式数字菜单（仅在终端里显示）：
+
+| 输入 | 装什么 |
+|---|---|
+| 回车 / 1 | 只装核心破甲（默认，推荐） |
+| 2 | 核心 + 自定义 agent（⚠ 会破坏建团，团队将无法创建） |
+| 3 | 核心 + 建团修复（改 cli.js + 关签名校验，需重启；一般不需要） |
+| 4 | 核心 + 两个都装 |
+
+非交互运行（例如让 CC 用 Bash 跑）时菜单不弹，默认只装核心。
+装完写安装记录 `/data/.dsh-purge/INSTALLED`（core/agents/teams_fix/tier/version）。
+
+### 卸载（按安装记录）
+```sh
+bash uninstall.sh        # 读安装记录，只卸实际装过的；没装的绝不清
+bash uninstall.sh --off  # 只关破甲（保留安装，可再 purge on）
+bash uninstall.sh -y     # 跳过确认
 ```
+CC 内：`/purge uninstall`（或 `/purge:purge-uninstall`），同样按记录卸载。
+
+### 文件位置（统一目录）
+破甲自产文件统一在 `/data/.dsh-purge/`：`runtime/`(运行态)·`source/`(源)·`backup/`(备份)·`logs/`。
+旧路径 `/data/dsh-purge-patch`、`/data/purge-src` 是软链。
+平台/CC 写死路径（`/app/preload.ts`、`cyber-risk-instruction.md`、技能目录、插件缓存、
+`/usr/local/bin/purge|rt`、`/data/php/autostart.d/*.sh`）保持原位，只写入不移动。
+
 
 ## 安装方式②：独立 skill（直接放 skills 目录）
 
