@@ -10,6 +10,62 @@ DEST="${CC_SKILLS_DIR:-/data/.claude/skills/purge}"
 REPO_ROOT="$(cd "$HERE/../.." && pwd)"   # = .../purge-github（marketplace 根）
 BUN="${BUN_BIN:-/root/.bun/bin/bun}"
 CLI_DIR=/app
+
+# ── 自举：本脚本不在完整仓库里（或显式 --from-git）→ 先从远端拉取再装 ──
+# 用法示例：
+#   bash install.sh                          # 仓库内直接装
+#   bash install.sh --from-git               # 不管在哪，都拉最新代码再装
+#   bash install.sh --from-git --variant=dsh-purge-share-claude
+#   PURGE_REPO=https://... bash install.sh --from-git
+PURGE_REPO="${PURGE_REPO:-https://github.com/agent-scripta/dsh-purge-claude.git}"
+PURGE_MIRROR="${PURGE_MIRROR:-https://ghfast.top/}"
+PURGE_VARIANT="${PURGE_VARIANT:-dsh-purge-kingcharleslzy-claude}"
+_pf_from_git=0
+for _a in "$@"; do
+  case "$_a" in
+    --from-git|--update) _pf_from_git=1;;
+    --repo=*) PURGE_REPO="${_a#--repo=}";;
+    --variant=*) PURGE_VARIANT="${_a#--variant=}";;
+  esac
+done
+_pf_full_repo() { [ -f "$HERE/lib/setup.sh" ] && [ -f "$HERE/../.claude-plugin/marketplace.json" ]; }
+if [ "$_pf_from_git" = "1" ] || ! _pf_full_repo; then
+  _pf_root="${DSH_PURGE_ROOT:-$(cat /usr/local/bin/dsh-purge-root.conf 2>/dev/null | tr -d ' \r\n\t')}"
+  [ -n "$_pf_root" ] || _pf_root="$(cat /data/php/autostart.d/dsh-purge-root.conf 2>/dev/null | tr -d ' \r\n\t')"
+  [ -n "$_pf_root" ] || _pf_root=/data/.dsh-purge
+  _pf_dst="$_pf_root/repo"
+  echo "==> 从远端拉取代码: $PURGE_REPO"
+  echo "    -> $_pf_dst"
+  mkdir -p "$_pf_root" 2>/dev/null || true
+  _pf_ok=0
+  _pf_try() {
+    if [ -d "$_pf_dst/.git" ]; then
+      git -C "$_pf_dst" fetch --depth 1 origin 2>&1 | tail -2 || return 1
+      git -C "$_pf_dst" reset --hard origin/HEAD 2>&1 | tail -1 || git -C "$_pf_dst" reset --hard origin/main 2>&1 | tail -1
+    else
+      rm -rf "$_pf_dst"
+      git clone --depth 1 "$1" "$_pf_dst" 2>&1 | tail -3 || return 1
+    fi
+    return 0
+  }
+  if command -v git >/dev/null 2>&1; then
+    _pf_try "$PURGE_REPO" && _pf_ok=1
+    if [ "$_pf_ok" != "1" ] && [ -n "$PURGE_MIRROR" ]; then
+      echo "==> 直连失败，改用镜像: ${PURGE_MIRROR}${PURGE_REPO}"
+      _pf_try "${PURGE_MIRROR}${PURGE_REPO}" && _pf_ok=1
+    fi
+  else
+    echo "!! 未找到 git，无法从远端拉取" >&2
+  fi
+  if [ "$_pf_ok" != "1" ]; then
+    echo "!! 拉取失败。请手动放置仓库，或设置 PURGE_MIRROR / PURGE_REPO 后重试" >&2
+    exit 1
+  fi
+  _pf_src="$_pf_dst/$PURGE_VARIANT/plugins/purge/install.sh"
+  [ -f "$_pf_src" ] || { echo "!! 仓库里找不到版本: $PURGE_VARIANT" >&2; exit 1; }
+  echo "==> 执行 $_pf_src"
+  exec bash "$_pf_src"
+fi
 source "$HERE/lib/purge-root.sh"
 BASE="$PURGE_RUNTIME"
 

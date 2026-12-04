@@ -66,18 +66,21 @@ case "$ARG" in
     printf 'default' > "$RULES"; touch "$MARK"; sync_cri default; sync_agent default
     echo "[purge] 已激活小码酱，规则集=default（on 默认档）。新开会话生效。" ;;
   update)
+    # 直接更新：优先更新 $PURGE_ROOT/repo 的 git 仓库，再重跑 install.sh（幂等，不卸载）
+    REPO="$BASE/../repo"
     SRC=""
-    for d in /data/php/dsh-purge/plugins/purge "$PURGE_ROOT/source/plugins/purge" /data/purge-github/plugins/purge; do
+    if [ -d "$REPO/.git" ]; then
+      echo "[purge] 拉取最新代码: git -C $REPO fetch/reset"
+      git -C "$REPO" fetch --depth 1 origin 2>&1 | tail -2 || true
+      git -C "$REPO" reset --hard origin/HEAD 2>&1 | tail -1 || git -C "$REPO" reset --hard origin/main 2>&1 | tail -1 || true
+    fi
+    V="${PURGE_VARIANT:-dsh-purge-kingcharleslzy-claude}"
+    for d in "$REPO/$V/plugins/purge" "$REPO"/dsh-purge-*/plugins/purge /data/php/dsh-purge/plugins/purge "$PURGE_ROOT/source/plugins/purge" /data/purge-github/plugins/purge; do
       [ -f "$d/install.sh" ] && { SRC="$d"; break; }
     done
-    if [ -z "$SRC" ]; then echo "[purge] 找不到安装源 install.sh" >&2; exit 1; fi
-    REPO="$(cd "$SRC/../.." && pwd)"
-    if [ -d "$REPO/.git" ]; then
-      echo "[purge] 更新代码: git -C $REPO pull --ff-only"
-      git -C "$REPO" pull --ff-only 2>&1 | tail -3 || true
-    fi
-    echo "[purge] 重跑 install.sh（幂等，不用卸载）"
-    bash "$SRC/install.sh"
+    if [ -z "$SRC" ]; then echo "[purge] 找不到安装源，先手动放一份 install.sh" >&2; exit 1; fi
+    echo "[purge] 重跑安装（幂等）: $SRC/install.sh"
+    bash "$SRC/install.sh" ${PURGE_UPDATE_ARGS:-} 
     ;;
   uninstall)
     UN="$BASE/uninstall.sh"
