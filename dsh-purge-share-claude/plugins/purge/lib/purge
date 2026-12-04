@@ -126,8 +126,10 @@ case "$ARG" in
     else
       echo "[purge] 切换版本: ${CUR:-未安装} → $WANT"
     fi
+    # 清掉旧版本遗留的规则集，避免新版本没有的档（如 unrestricted）残留
+    rm -rf "$BASE/rulesets" 2>/dev/null || true
     bash "$SRC/install.sh"
-    # 档位在当前版本不存在时回落 default（如 unrestricted 只在新版有）
+    # 档位在当前版本不存在时回落 default
     R="$(cat "$RULES" 2>/dev/null || echo default)"
     if [ ! -s "$BASE/rulesets/$R.md" ]; then
       echo "[purge] 新版本没有 '$R' 档，回落 default"
