@@ -37,6 +37,38 @@
   - 1.7.24 `inject-config`（依赖宿主 `configEditor` 服务）；
   - 1.7.21/1.7.22/1.7.23/1.7.25 的 rewind 退役、owner 准入、桌面运行时清单、包归属校验等。
 
+## 一键安装 / 更新（从远端拉取）
+
+不用先下载整个仓库：**只要有一个 `install.sh` 就能装**，它会自己把代码拉到 `/data/.dsh-purge/repo` 再安装。
+
+```sh
+# 已在仓库里：直接装
+cd <版本>/plugins/purge && bash install.sh
+
+# 不在仓库里（或想强制拉最新）：加 --from-git
+bash install.sh --from-git
+bash install.sh --from-git --variant=dsh-purge-share-claude
+PURGE_REPO=https://镜像/你的仓库.git bash install.sh --from-git
+```
+
+可覆盖的变量：
+
+| 变量 / 参数 | 默认 | 说明 |
+|---|---|---|
+| `PURGE_REPO` / `--repo=URL` | `https://github.com/agent-scripta/dsh-purge-claude.git` | 仓库地址 |
+| `PURGE_MIRROR` | `https://ghfast.top/` | 直连失败时自动试的加速前缀 |
+| `PURGE_VARIANT` / `--variant=` | `dsh-purge-kingcharleslzy-claude` | 装哪一版 |
+
+代码落在 `/data/.dsh-purge/repo`（持久），以后更新就在它上面 `git fetch + reset`。
+
+### 更新（不卸载）
+
+```sh
+purge update          # CC 内 /purge update；会 fetch+reset 到远端最新，再幂等重装
+```
+
+档位、可选组件选择都会保留。
+
 ## 安装 / 卸载
 
 ### 安装

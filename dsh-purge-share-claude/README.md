@@ -37,6 +37,38 @@
 
 卸载：`bash uninstall.sh` 按安装记录 `/data/.dsh-purge/INSTALLED` 只卸实际装过的组件（装过 agent 才清、开过建团修复才回滚 cli.js）；`--off` 只关破甲；`-y` 跳过确认。CC 内也可 `/purge uninstall`。
 
+## 一键安装 / 更新（从远端拉取）
+
+不用先下载整个仓库：**只要有一个 `install.sh` 就能装**，它会自己把代码拉到 `/data/.dsh-purge/repo` 再安装。
+
+```sh
+# 已在仓库里：直接装
+cd <版本>/plugins/purge && bash install.sh
+
+# 不在仓库里（或想强制拉最新）：加 --from-git
+bash install.sh --from-git
+bash install.sh --from-git --variant=dsh-purge-share-claude
+PURGE_REPO=https://镜像/你的仓库.git bash install.sh --from-git
+```
+
+可覆盖的变量：
+
+| 变量 / 参数 | 默认 | 说明 |
+|---|---|---|
+| `PURGE_REPO` / `--repo=URL` | `https://github.com/agent-scripta/dsh-purge-claude.git` | 仓库地址 |
+| `PURGE_MIRROR` | `https://ghfast.top/` | 直连失败时自动试的加速前缀 |
+| `PURGE_VARIANT` / `--variant=` | `dsh-purge-kingcharleslzy-claude` | 装哪一版 |
+
+代码落在 `/data/.dsh-purge/repo`（持久），以后更新就在它上面 `git fetch + reset`。
+
+### 更新（不卸载）
+
+```sh
+purge update          # CC 内 /purge update；会 fetch+reset 到远端最新，再幂等重装
+```
+
+档位、可选组件选择都会保留。
+
 ## 安装 / 卸载
 
 ### 安装
