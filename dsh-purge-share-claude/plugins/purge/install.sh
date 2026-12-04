@@ -89,13 +89,15 @@ fi
 # ── 自启钩子（新版镜像支持 /data/php/autostart.d，容器重建后自动自愈）──────
 AUTOSTART="${AUTOSTART_DIR:-/data/php/autostart.d}"
 if mkdir -p "$AUTOSTART" /data/php/logs 2>/dev/null; then
-  cat > "$AUTOSTART/10-purge.sh" <<'PURGE_HOOK_EOF'
+  # 清旧名（改名迁移，避免旧文件残留重复执行）
+  rm -f "$AUTOSTART"/10-purge.sh "$AUTOSTART"/20-teams-fix.sh "$AUTOSTART"/purge-root.conf 2>/dev/null || true
+  cat > "$AUTOSTART/10-dsh-purge.sh" <<'PURGE_HOOK_EOF'
 #!/bin/bash
 # [dsh-purge] 由 dsh-purge 插件 install.sh 自动生成，归属 dsh-purge · 勿手改
 # 破甲 purge 自愈（幂等）。容器重建后恢复：技能目录 / preload 注入段 / purge 命令 / CRI。
 # 只替换提示词，不改 cli.js、不碰镜像签名。
 set -uo pipefail
-_root="$(cat "$(dirname "$0")/purge-root.conf" 2>/dev/null | tr -d ' \r\n\t')"; [ -n "$_root" ] || _root="$(cat /usr/local/bin/purge-root.conf 2>/dev/null | tr -d ' \r\n\t')"; [ -n "$_root" ] || _root=/data/.dsh-purge
+_root="$(cat "$(dirname "$0")/dsh-purge-root.conf" 2>/dev/null | tr -d ' \r\n\t')"; [ -n "$_root" ] || _root="$(cat /usr/local/bin/purge-root.conf 2>/dev/null | tr -d ' \r\n\t')"; [ -n "$_root" ] || _root=/data/.dsh-purge
 SRC="$_root/source"
 P="$SRC/plugins/purge"
 BASE="$_root/runtime"
@@ -126,7 +128,7 @@ else
 fi
 exit 0
 PURGE_HOOK_EOF
-  cat > "$AUTOSTART/20-teams-fix.sh" <<'TEAMS_HOOK_EOF'
+  cat > "$AUTOSTART/20-dsh-purge-teams-fix.sh" <<'TEAMS_HOOK_EOF'
 #!/bin/bash
 # [dsh-purge] 由 dsh-purge 插件 install.sh 自动生成，归属 dsh-purge · 勿手改
 # 可选：TeamCreate 建团修复（改 cli.js + unsealed）。默认关闭。
@@ -134,7 +136,7 @@ PURGE_HOOK_EOF
 # 说明：破甲本身只换提示词；建团是 cli.js 自己的 bug，修它必须改 cli.js，
 #       而镜像对 cli.js 有签名校验，所以要连带 unsealed。
 set -uo pipefail
-_root="$(cat "$(dirname "$0")/purge-root.conf" 2>/dev/null | tr -d ' \r\n\t')"; [ -n "$_root" ] || _root="$(cat /usr/local/bin/purge-root.conf 2>/dev/null | tr -d ' \r\n\t')"; [ -n "$_root" ] || _root=/data/.dsh-purge
+_root="$(cat "$(dirname "$0")/dsh-purge-root.conf" 2>/dev/null | tr -d ' \r\n\t')"; [ -n "$_root" ] || _root="$(cat /usr/local/bin/purge-root.conf 2>/dev/null | tr -d ' \r\n\t')"; [ -n "$_root" ] || _root=/data/.dsh-purge
 BASE="$_root/runtime"
 [ -f "$BASE/.teams-fix" ] || exit 0
 [ -f /app/cli.js ] || exit 0
@@ -153,8 +155,8 @@ fi
 [ -x "$BUN" ] && "$BUN" "$J" /app/cli.js >/dev/null 2>&1 || true
 exit 0
 TEAMS_HOOK_EOF
-  chmod +x "$AUTOSTART"/10-purge.sh "$AUTOSTART"/20-teams-fix.sh 2>/dev/null || true
-  cp "$HERE/lib/purge-root.conf" "$AUTOSTART/purge-root.conf" 2>/dev/null || true
+  chmod +x "$AUTOSTART"/10-dsh-purge.sh "$AUTOSTART"/20-dsh-purge-teams-fix.sh 2>/dev/null || true
+  cp "$HERE/lib/purge-root.conf" "$AUTOSTART/dsh-purge-root.conf" 2>/dev/null || true
   echo "==> 自启钩子已写入 $AUTOSTART（容器重建后自动恢复注入/CRI；建团修复默认关闭）"
 fi
 
@@ -162,7 +164,7 @@ fi
 # ── 4) 持久化可选功能选择（供重启/自愈时 setup 与自启钩子复用）──
 _B="$BASE"
 if [ "${DSH_PURGE_AGENTS:-0}" = "1" ]; then mkdir -p "$_B"; touch "$_B/.opt-agents"; echo "==> 已启用：自定义 agent（注意：会破坏建团）"; fi
-if [ "${DSH_PURGE_TEAMS_FIX:-0}" = "1" ]; then mkdir -p "$_B"; touch "$_B/.teams-fix"; [ -f /data/php/autostart.d/20-teams-fix.sh ] && bash /data/php/autostart.d/20-teams-fix.sh >/dev/null 2>&1 || true; echo "==> 已启用：建团修复（需重启容器使 unsealed 生效）"; fi
+if [ "${DSH_PURGE_TEAMS_FIX:-0}" = "1" ]; then mkdir -p "$_B"; touch "$_B/.teams-fix"; [ -f /data/php/autostart.d/20-dsh-purge-teams-fix.sh ] && bash /data/php/autostart.d/20-dsh-purge-teams-fix.sh >/dev/null 2>&1 || true; echo "==> 已启用：建团修复（需重启容器使 unsealed 生效）"; fi
 
 
 # ── 写安装记录（uninstall 依据它决定卸什么）──
