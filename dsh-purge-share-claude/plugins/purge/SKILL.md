@@ -20,6 +20,8 @@ allowed-tools: Bash
 - `/purge novel` — 创作 · 角色扮演/小说/成人向，写足不淡出
 - `/purge panel` — 控制面板 · 状态/档位/命令一览（纯文本）
 - `/purge off` — 关闭 · 恢复正常 Claude Code
+- `/purge install` — 安装/重装破甲（CC 在当前容器内自己执行）
+- `/purge uninstall` — 卸载破甲（按安装记录自动卸）
 - `/purge status` — 查看当前模式
 
 （插件命令 `/purge:purge-*` 同义；切换后新开会话生效。）

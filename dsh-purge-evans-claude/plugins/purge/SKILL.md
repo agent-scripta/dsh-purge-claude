@@ -34,5 +34,7 @@ allowed-tools: Bash
 - `panel` — 文本控制面板
 - `off` — 关闭
 - `status` — 查看模式
+- `install` — 安装/重装破甲（CC 在当前容器内自己执行）
+- `uninstall` — 卸载破甲（按安装记录自动卸）
 
 切档后**新开会话**生效（系统提示在会话启动时注入）；`/purge panel` 只看状态不切档。
