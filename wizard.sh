@@ -58,6 +58,32 @@ do_install() {
   PURGE_NO_PROMPT="${PURGE_NO_PROMPT:-1}" pc_install_all
 }
 
+do_install_options() {
+  echo ""
+  echo "--- 安装可选组件 ---"
+  echo "  1) 自定义 agent（子代理套小码酱 / 红队执行角色人格）"
+  echo "       ⚠ 会被 CC 建团校验拒绝，团队将无法创建"
+  echo "  2) 建团修复（修 TeamCreate 的 no-verifiable-source）"
+  echo "       ⚠ 会改 cli.js 并关闭镜像签名校验(unsealed)，需重启"
+  echo "  3) 两个都装"
+  printf "请选择 [1-3，回车=1]: "
+  local c=""; read -r c || true
+  case "${c:-1}" in
+    2) export DSH_PURGE_TEAMS_FIX=1;;
+    3) export DSH_PURGE_AGENTS=1; export DSH_PURGE_TEAMS_FIX=1;;
+    *) export DSH_PURGE_AGENTS=1;;
+  esac
+  local v; v="$(awk -F= '/^variant=/{print $2}' "$MAN" 2>/dev/null)"
+  [ -n "$v" ] || v="$DEFAULT_VARIANT"
+  echo ""
+  echo "==> 在 $v 上安装可选组件"
+  if [ ! -f "$DST/$v/plugins/purge/lib/install-core.sh" ]; then
+    echo "!! 本地没有代码（$DST/$v）"; echo "   先拉取：bash get.sh"; return 1
+  fi
+  load_core "$v" || return 1
+  PURGE_NO_PROMPT=1 pc_install_all
+}
+
 do_uninstall() {
   echo ""
   if [ ! -f "$MAN" ]; then
@@ -132,11 +158,12 @@ while true; do
   echo "══════════════════════════════════════════════"
   echo " dsh-purge · Claude Code 适配版 · 安装向导"
   echo "══════════════════════════════════════════════"
-  echo "  1) 一键安装 / 更新（默认 $DEFAULT_VARIANT）"
-  echo "  2) 选择版本后安装"
-  echo "  3) 查看当前安装状态"
-  echo "  4) 卸载（按已装版本）"
-  echo "  5) 只关闭破甲（保留安装）"
+  echo "  1) 一键安装 / 更新（默认 $DEFAULT_VARIANT，只装核心破甲）"
+  echo "  2) 选择版本后安装（只装核心破甲）"
+  echo "  3) 安装可选组件（自定义 agent / 建团修复）"
+  echo "  4) 查看当前安装状态"
+  echo "  5) 卸载（按已装版本）"
+  echo "  6) 只关闭破甲（保留安装）"
   echo "  0) 退出"
   echo "──────────────────────────────────────────────"
   printf "请选择 [1]: "
@@ -144,9 +171,10 @@ while true; do
   case "${c:-1}" in
     1) do_install "$DEFAULT_VARIANT"; break;;
     2) do_install "$(pick_variant)"; break;;
-    3) show_state;;
-    4) do_uninstall; break;;
-    5) if [ -x /usr/local/bin/purge ]; then /usr/local/bin/purge off; else
+    3) do_install_options; break;;
+    4) show_state;;
+    5) do_uninstall; break;;
+    6) if [ -x /usr/local/bin/purge ]; then /usr/local/bin/purge off; else
          rm -f "$ROOT/runtime/.active" /data/.claude/claude-cn/cyber-risk-instruction.md 2>/dev/null || true
          echo "已关闭破甲"; fi
        break;;

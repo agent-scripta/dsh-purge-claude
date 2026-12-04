@@ -7,6 +7,8 @@
 #   bash get.sh --mirror=https://ghfast.top/
 #   bash get.sh               # 默认：拉完进交互向导（选版本/卸载）
 #   bash get.sh --no          # 非交互：直接装默认版本
+#   bash get.sh --no --with-agents       # 额外装自定义 agent（会破坏建团）
+#   bash get.sh --no --with-teams-fix    # 额外开建团修复（改 cli.js）
 #   curl -fsSL <raw 地址>/get.sh | bash
 set -uo pipefail
 
@@ -16,6 +18,8 @@ VARIANT="${PURGE_VARIANT:-dsh-purge-kingcharleslzy-claude}"
 ROOT="${DSH_PURGE_ROOT:-/data/.dsh-purge}"
 FROM_GIT=0
 INTERACTIVE=1
+WITH_AGENTS=0
+WITH_TEAMS_FIX=0
 
 for a in "$@"; do
   case "$a" in
@@ -26,6 +30,8 @@ for a in "$@"; do
     --root=*)    ROOT="${a#--root=}";;
     -i|--interactive|--wizard) INTERACTIVE=1;;
     --no|--no-interactive|--non-interactive|-y|--yes) INTERACTIVE=0;;
+    --with-agents) WITH_AGENTS=1;;
+    --with-teams-fix) WITH_TEAMS_FIX=1;;
     -h|--help)   sed -n '2,9p' "$0"; exit 0;;
     -*) : ;;
     *) [ -n "$a" ] && REPO="$a" ;;
@@ -133,5 +139,7 @@ esac
 source "$SRC/lib/purge-root.sh"
 # shellcheck disable=SC1090
 source "$SRC/lib/install-core.sh"
+if [ "${WITH_AGENTS:-0}" = "1" ]; then export DSH_PURGE_AGENTS=1; echo "==> 附加：自定义 agent"; fi
+if [ "${WITH_TEAMS_FIX:-0}" = "1" ]; then export DSH_PURGE_TEAMS_FIX=1; echo "==> 附加：建团修复"; fi
 echo "==> 执行安装: $SRC"
 PURGE_NO_PROMPT="${PURGE_NO_PROMPT:-0}" pc_install_all
