@@ -38,17 +38,22 @@
 
 ## 一键安装 / 更新（从远端拉取）
 
-不用先下载整个仓库：**只要有一个 `install.sh` 就能装**，它会自己把代码拉到 `/data/.dsh-purge/repo` 再安装。
+不用先下载整个仓库：**只要有一个 `install.sh` 就能装**。直接跑 `bash install.sh` 就行，它会自动判断：
+
+| 你在哪 | `bash install.sh` 会做什么 |
+|---|---|
+| 任意空目录（只有这一个脚本） | 自动 clone 到 `/data/.dsh-purge/repo` 再安装 |
+| 仓库根 / 版本根 | 自动定位到 `<版本>/plugins/purge/` 再安装 |
+| `<版本>/plugins/purge/` | 直接安装当前这份代码 |
 
 ```sh
-# 已在仓库里：直接装
-cd <版本>/plugins/purge && bash install.sh
-
-# 不在仓库里（或想强制拉最新）：加 --from-git
-bash install.sh --from-git
-bash install.sh --from-git --variant=dsh-purge-share-claude
-PURGE_REPO=https://镜像/你的仓库.git bash install.sh --from-git
+bash install.sh                                # 默认：需要时自动拉取
+bash install.sh --variant=dsh-purge-share-claude
+bash install.sh --from-git                     # 强制拉远端最新（即使在完整仓库里）
+PURGE_REPO=https://镜像/你的仓库.git bash install.sh
 ```
+
+> `--from-git` 不是必须的，只在「已在完整仓库里、但想强制拉远端最新」时才需要。
 
 可覆盖的变量：
 
