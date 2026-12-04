@@ -22,6 +22,8 @@ sync_cri() {
 
 # 切档后同步子智能体人格（失败不影响切档）
 sync_agent() {
+  # 默认不联动自定义 agent（团队用内置 agent）。需要时 DSH_PURGE_AGENTS=1。
+  [ "${DSH_PURGE_AGENTS:-0}" = "1" ] || return 0
   local r="${1:-}"
   local J="$BASE/agent-link.js"
   [ -f "$J" ] || return 0

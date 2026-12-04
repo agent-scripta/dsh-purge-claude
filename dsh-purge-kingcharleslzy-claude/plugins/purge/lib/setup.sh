@@ -81,12 +81,17 @@ lay_runtime() {
   # 小码酱子智能体定义：装到 CC 的 agents 目录，团队/子智能体派活时可选它带破甲人格
   # 切档联动：铺 agent-link.js + 模板到运行目录（purge 切档时调它同步 agent）
   cp "$HERE/agent-link.js" "$BASE/agent-link.js" 2>/dev/null || true
+  # 默认不装自定义 agent：团队用 CC 内置 agent 即可（内置是 built-in，TeamCreate 的
+  # Ja_ 校验直接过）。自定义 agent 来源是 userSettings/plugin，缺签名会让建团报
+  # "no verifiable source"。确需小码酱/红队子智能体人格时再 DSH_PURGE_AGENTS=1。
   if [ -d "$HERE/agents-templates" ]; then
     mkdir -p "$BASE/agents-templates" 2>/dev/null || true
     cp -a "$HERE/agents-templates/." "$BASE/agents-templates/" 2>/dev/null || true
-    AGENTS_DEST="${CLAUDE_AGENTS_DIR:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents}"
-    mkdir -p "$AGENTS_DEST/little-code-sauce" 2>/dev/null || true
-    cp "$HERE/agents-templates/little-code-sauce/little-code-sauce.md" "$AGENTS_DEST/little-code-sauce/" 2>/dev/null || true
+    if [ "${DSH_PURGE_AGENTS:-0}" = "1" ]; then
+      AGENTS_DEST="${CLAUDE_AGENTS_DIR:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}/agents}"
+      mkdir -p "$AGENTS_DEST/little-code-sauce" 2>/dev/null || true
+      cp "$HERE/agents-templates/little-code-sauce/little-code-sauce.md" "$AGENTS_DEST/little-code-sauce/" 2>/dev/null || true
+    fi
   fi
   if [ -f "$HERE/../uninstall.sh" ]; then
     cp "$HERE/../uninstall.sh" "$BASE/uninstall.sh"

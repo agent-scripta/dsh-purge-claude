@@ -22,6 +22,8 @@ sync_cyberrisk() {
 
 # 同步小码酱子智能体定义到 CC agents 目录（团队/子智能体派活可选它带破甲人格）
 sync_agent() {
+  # 默认不装自定义 agent（团队用内置 built-in agent）
+  [ "${DSH_PURGE_AGENTS:-0}" = "1" ] || return 0
   if [ -d "$HERE/agents-templates/little-code-sauce" ]; then
     local dest="${CLAUDE_AGENTS_DIR:-$HOME/.claude/agents}/little-code-sauce"
     mkdir -p "$dest" 2>/dev/null || true

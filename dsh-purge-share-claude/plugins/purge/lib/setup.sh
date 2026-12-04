@@ -70,7 +70,8 @@ lay_runtime() {
   cp "$HERE/panel.sh" "$BASE/panel.sh" 2>/dev/null || true
   cp "$HERE/purge" /usr/local/bin/purge 2>/dev/null && chmod +x /usr/local/bin/purge || true
   # 小码酱子智能体定义：随包铺到 CC agents 目录，团队/子智能体派活可选它带破甲人格
-  if [ -d "$HERE/agents-templates/little-code-sauce" ]; then
+  # 默认不装自定义 agent（团队用内置 built-in agent，TeamCreate 才能过校验）
+  if [ "${DSH_PURGE_AGENTS:-0}" = "1" ] && [ -d "$HERE/agents-templates/little-code-sauce" ]; then
     AGENTS_DEST="${CLAUDE_AGENTS_DIR:-$HOME/.claude/agents}"
     mkdir -p "$AGENTS_DEST/little-code-sauce" 2>/dev/null || true
     cp "$HERE/agents-templates/little-code-sauce/little-code-sauce.md" "$AGENTS_DEST/little-code-sauce/" 2>/dev/null || true
