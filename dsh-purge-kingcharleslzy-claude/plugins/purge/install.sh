@@ -91,6 +91,7 @@ AUTOSTART="${AUTOSTART_DIR:-/data/php/autostart.d}"
 if mkdir -p "$AUTOSTART" /data/php/logs 2>/dev/null; then
   cat > "$AUTOSTART/10-purge.sh" <<'PURGE_HOOK_EOF'
 #!/bin/bash
+# [dsh-purge] 由 dsh-purge 插件 install.sh 自动生成，归属 dsh-purge · 勿手改
 # 破甲 purge 自愈（幂等）。容器重建后恢复：技能目录 / preload 注入段 / purge 命令 / CRI。
 # 只替换提示词，不改 cli.js、不碰镜像签名。
 set -uo pipefail
@@ -127,6 +128,7 @@ exit 0
 PURGE_HOOK_EOF
   cat > "$AUTOSTART/20-teams-fix.sh" <<'TEAMS_HOOK_EOF'
 #!/bin/bash
+# [dsh-purge] 由 dsh-purge 插件 install.sh 自动生成，归属 dsh-purge · 勿手改
 # 可选：TeamCreate 建团修复（改 cli.js + unsealed）。默认关闭。
 # 开启：touch <runtime>/.teams-fix
 # 说明：破甲本身只换提示词；建团是 cli.js 自己的 bug，修它必须改 cli.js，
