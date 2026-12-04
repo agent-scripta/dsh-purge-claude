@@ -26,37 +26,6 @@ desc() { case "$1" in
   dsh-purge-evans-claude) echo "轻量 · 源 Evans-repo v1.1.72 · 10 命令 · 6 档 · 无红队技能";; *) echo "";; esac; }
 norm() { case "$1" in */) printf '%s' "$1";; *) printf '%s/' "$1";; esac; }
 
-fetch_repo() {
-  local cands="$REPO" u ok=0
-  [ -n "$MIRROR" ] && cands="$cands $(norm "$MIRROR")$REPO"
-  [ "${PURGE_NO_MIRROR:-0}" = "1" ] || cands="$cands https://ghfast.top/$REPO https://ghproxy.net/$REPO"
-  command -v git >/dev/null 2>&1 || { echo "!! 需要 git" >&2; return 1; }
-  mkdir -p "$ROOT" 2>/dev/null || true
-  for u in $cands; do
-    echo "   拉取: $u"
-    if [ -d "$DST/.git" ]; then
-      git -C "$DST" remote set-url origin "$u" 2>/dev/null || true
-      if git -C "$DST" fetch --depth 1 origin >/dev/null 2>&1; then
-        git -C "$DST" reset --hard origin/HEAD >/dev/null 2>&1 || git -C "$DST" reset --hard origin/main >/dev/null 2>&1
-        ok=1; break
-      fi
-    else
-      rm -rf "$DST"
-      git clone --depth 1 "$u" "$DST" >/dev/null 2>&1 && ok=1 && break
-    fi
-    echo "   （失败，换下一个）"
-  done
-  if [ "$ok" != "1" ] && [ -t 0 ]; then
-    printf "   请输入可用镜像前缀或仓库地址（回车放弃）："; local i=""; read -r i || true
-    if [ -n "$i" ]; then
-      case "$i" in *://*.git|*git@*) u="$i";; *) u="$(norm "$i")$REPO";; esac
-      echo "   重试: $u"; rm -rf "$DST"; git clone --depth 1 "$u" "$DST" >/dev/null 2>&1 && ok=1
-    fi
-  fi
-  [ "$ok" = "1" ] || { echo "!! 拉取失败" >&2; return 1; }
-  return 0
-}
-
 # 载入某版本的核心库并导出它需要的变量（source 后即可用 pc_* 函数）
 load_core() {
   local v="$1" src
@@ -80,7 +49,11 @@ do_install() {
   local v="${1:-$DEFAULT_VARIANT}"
   echo ""
   echo "==> 安装版本: $v ($(ver "$v"))"
-  fetch_repo || return 1
+  if [ ! -f "$DST/$v/plugins/purge/lib/install-core.sh" ]; then
+    echo "!! 本地没有代码（$DST/$v）"
+    echo "   先拉取：bash get.sh            # 或  curl -fsSL <raw>/get.sh | bash"
+    return 1
+  fi
   load_core "$v" || return 1
   PURGE_NO_PROMPT="${PURGE_NO_PROMPT:-1}" pc_install_all
 }
@@ -105,14 +78,15 @@ do_uninstall() {
   case "$a" in y|Y|yes|YES) ;; *) echo "已取消"; return 0;; esac
   # 该版本的核心库；本地没有就先拉
   if [ ! -f "$DST/${v:-x}/plugins/purge/lib/install-core.sh" ]; then
-    echo "==> 本地没有 $v 的代码，先拉取..."
-    fetch_repo || {
-      echo "!! 拉取失败，回退为直接清理运行态"
-      rm -rf "$ROOT" /usr/local/bin/purge /usr/local/bin/rt /usr/local/bin/dsh-purge-root.conf 2>/dev/null || true
-      rm -f /data/php/autostart.d/10-dsh-purge.sh /data/php/autostart.d/20-dsh-purge-teams-fix.sh /data/php/autostart.d/dsh-purge-root.conf 2>/dev/null || true
-      echo "   已清理运行态（备份未动：$ROOT/backup 若存在请自行处理）"
-      return 0
-    }
+    echo "!! 本地没有该版本代码（$DST/${v:-?}），无法 source 卸载核心"
+    echo "   降级：直接清理运行态（cli.js 补丁不回滚）"
+    rm -rf "$ROOT/runtime" "$ROOT/source" 2>/dev/null || true
+    rm -rf "${CC_SKILLS_DIR:-/data/.claude/skills}/purge" 2>/dev/null || true
+    rm -f /usr/local/bin/purge /usr/local/bin/rt /usr/local/bin/dsh-purge-root.conf 2>/dev/null || true
+    rm -f /data/php/autostart.d/10-dsh-purge.sh /data/php/autostart.d/20-dsh-purge-teams-fix.sh /data/php/autostart.d/dsh-purge-root.conf 2>/dev/null || true
+    rm -f /data/.claude/claude-cn/cyber-risk-instruction.md 2>/dev/null || true
+    echo "   已清理运行态。要彻底清（含 preload 注入段/插件注册）请先 bash get.sh 再卸载"
+    return 0
   fi
   load_core "${v:-$DEFAULT_VARIANT}" || return 1
   pc_uninstall -y

@@ -5,6 +5,7 @@
 #   bash get.sh --variant=dsh-purge-share-claude
 #   bash get.sh https://你的镜像/仓库.git --from-git
 #   bash get.sh --mirror=https://ghfast.top/
+#   bash get.sh -i            # 拉完代码后进交互向导
 #   curl -fsSL <raw 地址>/get.sh | bash
 set -uo pipefail
 
@@ -13,6 +14,7 @@ MIRROR="${PURGE_MIRROR:-}"
 VARIANT="${PURGE_VARIANT:-dsh-purge-kingcharleslzy-claude}"
 ROOT="${DSH_PURGE_ROOT:-/data/.dsh-purge}"
 FROM_GIT=0
+INTERACTIVE=0
 
 for a in "$@"; do
   case "$a" in
@@ -21,7 +23,8 @@ for a in "$@"; do
     --mirror=*)  MIRROR="${a#--mirror=}";;
     --variant=*) VARIANT="${a#--variant=}";;
     --root=*)    ROOT="${a#--root=}";;
-    -h|--help)   sed -n '2,8p' "$0"; exit 0;;
+    -i|--interactive|--wizard) INTERACTIVE=1;;
+    -h|--help)   sed -n '2,9p' "$0"; exit 0;;
     -*) : ;;
     *) [ -n "$a" ] && REPO="$a" ;;
   esac
@@ -96,7 +99,18 @@ if [ ! -f "$SRC/lib/install-core.sh" ]; then
   exit 1
 fi
 
-# 与 install.sh / wizard.sh 共用同一份安装核心（不 exec install.sh，互不依赖）
+# 交互模式：代码已拉好，交给仓库里的 wizard.sh（它本身不联网）
+if [ "${INTERACTIVE:-0}" = "1" ]; then
+  W="$DST/wizard.sh"
+  if [ -f "$W" ]; then
+    echo "==> 进入交互向导: $W"
+    exec bash "$W"
+  else
+    echo "!! 仓库里没有 wizard.sh" >&2; exit 1
+  fi
+fi
+
+# 非交互：与 install.sh / wizard.sh 共用同一份安装核心（互不 exec）
 HERE="$SRC"
 REPO_ROOT="$(cd "$SRC/../.." && pwd)"
 BUN="${BUN_BIN:-/root/.bun/bin/bun}"
