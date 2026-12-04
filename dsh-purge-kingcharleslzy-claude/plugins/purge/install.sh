@@ -36,7 +36,7 @@ fi
 if [ -f "$REPO_ROOT/.claude-plugin/marketplace.json" ] && [ -x "$BUN" ]; then
   echo "==> 安装 plugin（命令补全）..."
   # marketplace 必须指向持久路径：若指向临时解压目录，删除后插件会 failed to load
-  STABLE_SRC="${PURGE_SRC_DIR:-/data/purge-src}"
+  STABLE_SRC="${PURGE_SRC_DIR:-/data/.dsh-purge/source}"
   if [ "$(cd "$REPO_ROOT" && pwd -P)" != "$(cd "$STABLE_SRC" 2>/dev/null && pwd -P)" ]; then
     rm -rf "$STABLE_SRC"; mkdir -p "$STABLE_SRC"
     cp -a "$REPO_ROOT"/. "$STABLE_SRC"/ 2>/dev/null || true
