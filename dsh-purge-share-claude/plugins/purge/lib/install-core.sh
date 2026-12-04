@@ -27,6 +27,8 @@ MANIFEST="$PURGE_ROOT/INSTALLED"
 AGENT_NAMES="little-code-sauce rt-recon rt-assess rt-vuln-scan rt-exploit rt-internal"
 
 pc_log() { printf '%s\n' "$*"; }
+inst_time() { awk -F= '/^date=/{print $2}' "${PURGE_ROOT:-/data/.dsh-purge}/INSTALLED" 2>/dev/null | sed 's/T/ /; s/Z$//' | head -1; }
+
 
 # ── 预检 ──
 pc_preflight() {
@@ -164,7 +166,7 @@ pc_summary() {
   pc_log "==> 全部完成。"
   pc_log ""
   pc_log "──────────────── 安装摘要 ────────────────"
-  pc_log " 版本       : $PC_VERSION"
+  pc_log " 版本       : $PC_VERSION（安装于 $(inst_time)）"
   pc_log " 破甲状态   : $(cat "$PURGE_RUNTIME/.active-ruleset" 2>/dev/null || echo 未激活)"
   pc_log " 统一目录   : $PURGE_ROOT （runtime / source / backup / logs）"
   pc_log " 自定义agent: $([ -f "$PURGE_RUNTIME/.opt-agents" ] && echo 已装 || echo 未装)"

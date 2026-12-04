@@ -9,6 +9,8 @@ MARK=$BASE/.active
 RULES=$BASE/.active-ruleset
 CRI=/data/.claude/claude-cn/cyber-risk-instruction.md
 ARG="${1:-}"
+inst_time() { awk -F= '/^date=/{print $2}' "${PURGE_ROOT:-/data/.dsh-purge}/INSTALLED" 2>/dev/null | sed 's/T/ /; s/Z$//' | head -1; }
+
 
 # 同步服务端系统提示(web 真正生效通道)：传规则集名则写入，传空则删除恢复默认
 sync_cri() {
@@ -102,7 +104,7 @@ case "$ARG" in
         [ -d "$_d/plugins/purge" ] || continue
         _n="$(basename "$_d")"
         _v="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$_d/plugins/purge/.claude-plugin/plugin.json" 2>/dev/null | head -1)"
-        _cur=""; [ "$_n" = "$CUR" ] && _cur="   ← 当前"
+        _cur=""; if [ "$_n" = "$CUR" ]; then _cur="   ← 当前（装于 $(inst_time)）"; fi
         printf '    %-34s %s%s\n' "$_n" "$_v" "$_cur"
       done
       echo "    （repo 里没有？先跑 get.sh 拉取）"
