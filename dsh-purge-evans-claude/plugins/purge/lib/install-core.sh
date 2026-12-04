@@ -102,6 +102,18 @@ pc_install_plugin() {
   else
     echo "!! 未找到 marketplace 或 bun，跳过 plugin 安装" >&2
   fi
+  # 只保留当前版本的插件缓存，清掉旧版本（否则切版本后旧命令仍可能被读到）
+  local cache="/data/.claude/plugins/cache/lcs-skills/purge"
+  if [ -d "$cache" ]; then
+    local d
+    for d in "$cache"/*/; do
+      [ -d "$d" ] || continue
+      case "$(basename "$d")" in
+        "$PC_VERSION") ;;
+        *) rm -rf "$d" 2>/dev/null || true ;;
+      esac
+    done
+  fi
 }
 
 # ── 4) 自启钩子（从 lib/autostart.d 模板取，单一来源）──
