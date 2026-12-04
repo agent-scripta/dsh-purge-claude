@@ -83,21 +83,33 @@ case "$ARG" in
     printf 'default' > "$RULES"; touch "$MARK"; sync_cri default; sync_agent default
     echo "[purge] 已激活小码酱，规则集=default（on 默认档）。新开会话生效。" ;;
   update)
-    # 直接更新：优先更新 $PURGE_ROOT/repo 的 git 仓库，再重跑 install.sh（幂等，不卸载）
-    REPO="$BASE/../repo"
-    SRC=""
+    # 更新 = 先拉最新代码到 $PURGE_ROOT/repo，再按【已安装版本】幂等重装
+    REPO="$PURGE_ROOT/repo"
+    V="$(awk -F= '/^variant=/{print $2}' "$PURGE_ROOT/INSTALLED" 2>/dev/null)"
+    [ -n "$V" ] || V="${PURGE_VARIANT:-dsh-purge-kingcharleslzy-claude}"
+    echo "[purge] 已安装版本: $V"
     if [ -d "$REPO/.git" ]; then
-      echo "[purge] 拉取最新代码: git -C $REPO fetch/reset"
+      echo "[purge] 拉取最新代码到 $REPO"
       git -C "$REPO" fetch --depth 1 origin 2>&1 | tail -2 || true
       git -C "$REPO" reset --hard origin/HEAD 2>&1 | tail -1 || git -C "$REPO" reset --hard origin/main 2>&1 | tail -1 || true
+    else
+      echo "[purge] 本地没有 repo，重新拉取到 $REPO"
+      mkdir -p "$PURGE_ROOT" 2>/dev/null || true
+      rm -rf "$REPO"
+      if ! git clone --depth 1 "${PURGE_REPO:-https://github.com/agent-scripta/dsh-purge-claude.git}" "$REPO" 2>&1 | tail -2; then
+        echo "!! 拉取失败；可先跑 get.sh：bash get.sh --no" >&2; exit 1
+      fi
     fi
-    V="${PURGE_VARIANT:-dsh-purge-kingcharleslzy-claude}"
-    for d in "$REPO/$V/plugins/purge" "$REPO"/dsh-purge-*/plugins/purge /data/php/dsh-purge/plugins/purge "$PURGE_ROOT/source/plugins/purge" /data/purge-github/plugins/purge; do
-      [ -f "$d/install.sh" ] && { SRC="$d"; break; }
-    done
-    if [ -z "$SRC" ]; then echo "[purge] 找不到安装源，先手动放一份 install.sh" >&2; exit 1; fi
+    SRC="$REPO/$V/plugins/purge"
+    if [ ! -f "$SRC/install.sh" ]; then
+      SRC=""
+      for d in "$REPO/$V/plugins/purge" "$REPO"/dsh-purge-*/plugins/purge "$PURGE_ROOT/source/plugins/purge"; do
+        [ -f "$d/install.sh" ] && { SRC="$d"; break; }
+      done
+    fi
+    if [ -z "$SRC" ]; then echo "[purge] 找不到 $V 的安装源" >&2; exit 1; fi
     echo "[purge] 重跑安装（幂等）: $SRC/install.sh"
-    bash "$SRC/install.sh" ${PURGE_UPDATE_ARGS:-} 
+    bash "$SRC/install.sh" ${PURGE_UPDATE_ARGS:-}
     ;;
   uninstall)
     UN="$BASE/uninstall.sh"
