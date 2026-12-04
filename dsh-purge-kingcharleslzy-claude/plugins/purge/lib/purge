@@ -80,21 +80,6 @@ case "$ARG" in
     # on 不带参数 = 默认档：显式写回 default，避免沿用上次残留的规则集（如 redteam）
     printf 'default' > "$RULES"; touch "$MARK"; sync_cri default; sync_agent default
     echo "[purge] 已激活小码酱，规则集=default（on 默认档）。新开会话生效。" ;;
-  install)
-    SRC=""
-    for d in /data/.dsh-purge/source/plugins/purge /data/purge-src/plugins/purge /data/purge-github/plugins/purge; do
-      [ -f "$d/install.sh" ] && { SRC="$d"; break; }
-    done
-    if [ -z "$SRC" ]; then
-      for d in /data/*/plugins/purge /data/*/*/plugins/purge; do
-        [ -f "$d/install.sh" ] && { SRC="$d"; break; }
-      done
-    fi
-    if [ -z "$SRC" ]; then
-      echo "[purge] 找不到安装源 install.sh（放到 /data/.dsh-purge/source 或 /data/purge-src）" >&2; exit 1
-    fi
-    bash "$SRC/install.sh"
-    ;;
   uninstall)
     UN="$BASE/uninstall.sh"
     if [ -f "$UN" ]; then
@@ -104,5 +89,5 @@ case "$ARG" in
       exit 1
     fi ;;
   *)
-    echo "[purge] 用法: /purge on|off|status|panel|default|redteam|minimal|stealth|novel|max|unrestricted|install|uninstall" >&2; exit 1 ;;
+    echo "[purge] 用法: /purge on|off|status|panel|default|redteam|minimal|stealth|novel|max|unrestricted|uninstall" >&2; exit 1 ;;
 esac

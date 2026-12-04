@@ -22,7 +22,6 @@ allowed-tools: Bash
 - `/purge panel` — 控制面板 · 状态/档位/命令一览（纯文本）
 - `/purge patches` — 补丁落地 · 88 条原版补丁按语义转 CC 配置（status/apply/revert）
 - `/purge off` — 关闭 · 恢复正常 Claude Code
-- `/purge install` — 安装/重装破甲（CC 在当前容器内自己执行）
 - `/purge uninstall` — 卸载破甲（按安装记录自动卸）
 - `/purge status` — 查看当前模式
 
