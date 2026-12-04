@@ -114,7 +114,7 @@ do_uninstall() {
   [ -f "$u" ] || u="$ROOT/runtime/uninstall.sh"
   if [ -f "$u" ]; then
     echo "==> 执行 $u"
-    bash "$u"
+    bash "$u" -y
   else
     echo "!! 找不到 uninstall.sh（repo 可能已删）。清理运行态："
     rm -rf "$ROOT" /usr/local/bin/purge /usr/local/bin/rt /usr/local/bin/dsh-purge-root.conf 2>/dev/null || true
@@ -124,16 +124,19 @@ do_uninstall() {
 }
 
 pick_variant() {
-  local i=1 v
-  echo ""
-  echo "--- 可选版本 ---"
-  for v in $VARIANTS; do
-    printf "  %d) %-34s %-12s\n" "$i" "$v" "($(ver "$v"))"
-    printf "       %s\n" "$(desc "$v")"
-    [ "$v" = "$DEFAULT_VARIANT" ] && echo "       ← 默认"
-    i=$((i+1))
-  done
-  printf "请选择 [1-%d，回车=1]: " "$(echo $VARIANTS | wc -w)"
+  local i=1 v n
+  n="$(echo $VARIANTS | wc -w)"
+  {
+    echo ""
+    echo "--- 可选版本 ---"
+    for v in $VARIANTS; do
+      printf "  %d) %-34s %-12s\n" "$i" "$v" "($(ver "$v"))"
+      printf "       %s\n" "$(desc "$v")"
+      [ "$v" = "$DEFAULT_VARIANT" ] && echo "       ← 默认"
+      i=$((i+1))
+    done
+    printf "请选择 [1-%d，回车=1]: " "$n"
+  } >&2
   local c=""; read -r c || true
   case "${c:-1}" in
     2) echo dsh-purge-share-claude;;
