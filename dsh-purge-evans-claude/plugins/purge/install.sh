@@ -23,24 +23,26 @@ echo "    OK: cli.js 与 bun 就绪"
 echo "==> 源目录: $HERE"
 echo "==> marketplace 根: $REPO_ROOT"
 
-# ── 0) 可选组件询问（核心必装；两个可选组件默认不装）──────────
+# ── 0) 选择安装方式（数字菜单；默认回车=1 只装核心）──────────
 # 非交互/自动化可用环境变量预设：DSH_PURGE_AGENTS=1  DSH_PURGE_TEAMS_FIX=1
 if [ -t 0 ] && [ "${PURGE_NO_PROMPT:-0}" != "1" ] && [ -z "${DSH_PURGE_AGENTS:-}${DSH_PURGE_TEAMS_FIX:-}" ]; then
   echo ""
   echo "══════════════════════════════════════════════"
-  echo " 即将安装："
-  echo "   [必装] 破甲核心 —— 档位 / 注入 / 23 技能 / 红队系统"
-  echo ""
-  echo " 以下为可选组件，默认都不装（直接回车 = 跳过）："
-  echo "   [1] 自定义 agent —— 子代理套小码酱 / 红队执行角色人格"
-  echo "       副作用：会被 CC 建团校验拒绝，团队将无法创建"
-  echo "   [2] 建团修复   —— 修补 TeamCreate 的 no-verifiable-source bug"
-  echo "       副作用：会改 cli.js 并关闭镜像签名校验(unsealed)，需重启"
+  echo " 请选择安装方式（直接输入数字；回车 = 1 只装核心破甲）："
+  echo "   1) 只装核心破甲（默认）—— 档位 / 注入 / 23 技能 / 红队系统"
+  echo "   2) 核心 + 自定义 agent —— 子代理套小码酱 / 红队执行角色人格"
+  echo "        ⚠ 会被 CC 建团校验拒绝，团队将无法创建"
+  echo "   3) 核心 + 建团修复 —— 修 TeamCreate 的 no-verifiable-source"
+  echo "        ⚠ 会改 cli.js 并关闭镜像签名校验(unsealed)，需重启"
+  echo "   4) 核心 + 两个都装（= 2 和 3 一起）"
   echo "══════════════════════════════════════════════"
-  _a1=""; read -r -p " 安装 [1] 自定义 agent ? [y/N] " _a1 || true
-  case "$_a1" in y|Y|yes|YES) export DSH_PURGE_AGENTS=1;; esac
-  _a2=""; read -r -p " 安装 [2] 建团修复 ? [y/N] " _a2 || true
-  case "$_a2" in y|Y|yes|YES) export DSH_PURGE_TEAMS_FIX=1;; esac
+  _sel=""; read -r -p " 输入 1-4 [回车=1]: " _sel || true
+  case "${_sel:-1}" in
+    2) export DSH_PURGE_AGENTS=1;;
+    3) export DSH_PURGE_TEAMS_FIX=1;;
+    4) export DSH_PURGE_AGENTS=1; export DSH_PURGE_TEAMS_FIX=1;;
+    *) : ;;
+  esac
   echo ""
 fi
 
