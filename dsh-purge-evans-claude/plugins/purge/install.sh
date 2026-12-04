@@ -13,7 +13,8 @@ CLI_DIR=/app
 
 # ── 就地定位：install.sh 被放在仓库根/版本根时，自动转到 plugins/purge/install.sh ──
 if [ ! -f "$HERE/lib/setup.sh" ]; then
-  for _c in "$HERE/plugins/purge" "$HERE"/*/plugins/purge; do
+  _pf_v="${PURGE_VARIANT:-dsh-purge-kingcharleslzy-claude}"
+  for _c in "$HERE/plugins/purge" "$HERE/$_pf_v/plugins/purge" "$HERE"/*/plugins/purge; do
     if [ -f "$_c/install.sh" ] && [ -f "$_c/lib/setup.sh" ]; then
       echo "==> 定位到插件目录: $_c"
       exec bash "$_c/install.sh" "$@"
