@@ -119,23 +119,7 @@ CC 内：`/purge uninstall`（或 `/purge:purge-uninstall`），同样按记录�
 `/usr/local/bin/purge|rt`、`/data/php/autostart.d/*.sh`）保持原位，只写入不移动。
 
 
-## 安装方式②：独立 skill（直接放 skills 目录）
 
-仓库里的 `plugins/purge/` 本身就是一个完整 skill（有 `SKILL.md` 和 `lib/`）。把这个目录放进 skills 即可，命令是裸 `/purge`：
-
-```bash
-# 在容器内，把 plugins/purge/ 拷到 skills 目录
-cp -r <仓库位置>/plugins/purge /data/.claude/skills/purge
-```
-
-## 安装方式③：在容器里直接跑 install.sh
-
-仓库下载/上传到容器里任意位置后，进 `plugins/purge/` 直接跑（脚本把自己拷进 skills 目录，无需参数）：
-```bash
-cd <容器里>/plugins/purge
-bash install.sh
-```
-增强版 install.sh 会一次装好三样：独立技能（`/purge` 带参数）、运行态、以及 plugin（`/` 补全里列出 5 个 `/purge:purge-*` 命令）。装完新开会话即可用。安装位置可用 `CC_SKILLS_DIR` 覆盖。
 
 ## 在聊天框让 AI 代劳安装（推荐给别人用）
 
@@ -241,28 +225,6 @@ ClaudeCN 网页里的"安装技能"只连内置市场（ClawHub / SkillHub），
 - 用户有 Bash 工具权限（ClaudeCN 默认 `--dangerously-skip-permissions`）。
 - bun 在 `/root/.bun/bin/bun`。
 
-## 仓库结构
-
-```
-dsh-purge-claude-evans-repo/     ← 本 GitHub 仓库根 = marketplace
-├── .claude-plugin/marketplace.json
-├── README.md                    本说明
-└── plugins/purge/               ← 插件本体（同时也可单独当 skill 用）
-    ├── .claude-plugin/plugin.json
-    ├── SKILL.md                 独立 skill 用（放 skills/ 时命令为 /purge）
-    ├── commands/purge-*.md      5 个 plugin 命令（/purge:purge-on 等，/ 补全面板自动列出）
-    ├── hooks/hooks.json         SessionStart 自动初始化
-    ├── install.sh               容器内一键安装脚本（技能+运行态+plugin）
-    ├── uninstall.sh            卸载脚本
-    ├── README.md               独立使用说明
-    └── lib/
-        ├── setup.sh             幂等初始化脚本（hook 与 install.sh 调用）
-        ├── bootstrap.sh         setup.sh 的别名（保留兼容）
-        ├── inject-prefix.js     注入逻辑本体
-        ├── preload_add.ts       追加到 preload.ts 的段
-        ├── purge                总开关脚本
-        └── rulesets/{default,redteam,minimal}.md
-```
 
 ## 验证
 
