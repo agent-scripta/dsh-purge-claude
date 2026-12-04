@@ -28,8 +28,9 @@ for _a in "$@"; do
     --variant=*) PURGE_VARIANT="${_a#--variant=}";;
   esac
 done
-_pf_full_repo() { [ -f "$HERE/lib/setup.sh" ] && [ -f "$HERE/../.claude-plugin/marketplace.json" ]; }
-if [ "$_pf_from_git" = "1" ] || ! _pf_full_repo; then
+_pf_full_repo() { [ -f "$HERE/lib/setup.sh" ] && [ -f "$HERE/../../.claude-plugin/marketplace.json" ]; }
+if [ "${_DSH_PURGE_BOOTSTRAPPED:-0}" = "1" ]; then :
+elif [ "$_pf_from_git" = "1" ] || ! _pf_full_repo; then
   _pf_root="${DSH_PURGE_ROOT:-}"
   if [ -z "$_pf_root" ] && [ -f /usr/local/bin/dsh-purge-root.conf ]; then
     _pf_root="$(tr -d ' \r\n\t' < /usr/local/bin/dsh-purge-root.conf)" || true
@@ -69,6 +70,7 @@ if [ "$_pf_from_git" = "1" ] || ! _pf_full_repo; then
   _pf_src="$_pf_dst/$PURGE_VARIANT/plugins/purge/install.sh"
   [ -f "$_pf_src" ] || { echo "!! 仓库里找不到版本: $PURGE_VARIANT" >&2; exit 1; }
   echo "==> 执行 $_pf_src"
+  export _DSH_PURGE_BOOTSTRAPPED=1
   exec bash "$_pf_src"
 fi
 source "$HERE/lib/purge-root.sh"
