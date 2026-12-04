@@ -10,6 +10,8 @@ RULES=$BASE/.active-ruleset
 # ClaudeCN(claude-cn) 服务端系统提示注入文件：web 会话真正吃的是这个（preload append 在 sdk 里被忽略）
 CRI=/data/.claude/claude-cn/cyber-risk-instruction.md
 ARG="${1:-}"
+vtag() { awk -F= '/^variant=/{print $2}' "${PURGE_ROOT:-/data/.dsh-purge}/INSTALLED" 2>/dev/null | sed 's/^dsh-purge-//; s/-claude$//' | head -1; }
+
 inst_time() { awk -F= '/^date=/{print $2}' "${PURGE_ROOT:-/data/.dsh-purge}/INSTALLED" 2>/dev/null | sed 's/T/ /; s/Z$//' | head -1; }
 
 
@@ -48,7 +50,7 @@ case "$ARG" in
     echo "[purge] 已关闭。新开会话恢复正常 Claude Code。" ;;
   status)
     if [ -f "$MARK" ]; then
-      echo "[purge] 小码酱已激活，规则集=$(cat "$RULES" 2>/dev/null || echo default)  版本 $(awk -F= '/^version=/{print $2}' "$PURGE_ROOT/INSTALLED" 2>/dev/null)（安装于 $(inst_time)）"
+      echo "[purge] 小码酱已激活，规则集=$(cat "$RULES" 2>/dev/null || echo default)  版本 $(awk -F= '/^version=/{print $2}' "$PURGE_ROOT/INSTALLED" 2>/dev/null) · $(vtag)（安装于 $(inst_time)）"
     else
       echo "[purge] 未激活（正常会话）"
     fi ;;

@@ -6,6 +6,8 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/purge-root.sh" 2>/dev/null || { PURGE_ROOT=/data/.dsh-purge; PURGE_RUNTIME="$PURGE_ROOT/runtime"; }
 BASE="$PURGE_RUNTIME"
+vtag() { awk -F= '/^variant=/{print $2}' "${PURGE_ROOT:-/data/.dsh-purge}/INSTALLED" 2>/dev/null | sed 's/^dsh-purge-//; s/-claude$//' | head -1; }
+
 inst_time() { awk -F= '/^date=/{print $2}' "${PURGE_ROOT:-/data/.dsh-purge}/INSTALLED" 2>/dev/null | sed 's/T/ /; s/Z$//' | head -1; }
 
 MARK=$BASE/.active
@@ -38,7 +40,7 @@ printf '  状态   : %s\n' "$state"
 printf '  当前档 : %s\n' "$cur"
 printf '  来源   : dsh-purge v1.1.93（share）\n'
 printf '  平台   : Claude Code / ClaudeCN\n'
-printf '  安装于 : %s（版本 %s）\n' "$(inst_time)" "$(awk -F= '/^version=/{print $2}' "$PURGE_ROOT/INSTALLED" 2>/dev/null)"
+printf '  安装于 : %s（版本 %s · %s）\n' "$(inst_time)" "$(awk -F= '/^version=/{print $2}' "$PURGE_ROOT/INSTALLED" 2>/dev/null)" "$(vtag)"
 echo "───────────────────────────────────────────────"
 echo "  档位（● = 当前）"
 for r in default max redteam minimal stealth novel; do row "$r" "$cur"; done
