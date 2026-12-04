@@ -5,8 +5,11 @@ SELF="$(readlink -f "$0" 2>/dev/null || echo "$0")"
 LIB="$(dirname "$SELF")"
 # 若被装到 /usr/local/bin，则回退到已知的插件 lib 路径
 if [ ! -f "$LIB/rt.mjs" ]; then
-  for cand in "${CLAUDE_PLUGIN_ROOT:-}/lib" /data/dsh-purge-patch /data/purge-src/plugins/purge/lib /opt/purge-github/plugins/purge/lib; do
+  _root="$(cat /usr/local/bin/purge-root.conf 2>/dev/null | tr -d ' \r\n\t')"; [ -n "$_root" ] || _root=/data/.dsh-purge
+  for cand in "${CLAUDE_PLUGIN_ROOT:-}/lib" "$_root/runtime" "$_root/source/plugins/purge/lib" /opt/purge-github/plugins/purge/lib; do
     [ -f "$cand/rt.mjs" ] && LIB="$cand" && break
   done
 fi
-exec node "$LIB/rt.mjs" "$@"
+if command -v node >/dev/null 2>&1; then exec node "$LIB/rt.mjs" "$@"; fi
+if [ -x /root/.bun/bin/bun ]; then exec /root/.bun/bin/bun "$LIB/rt.mjs" "$@"; fi
+exec bun "$LIB/rt.mjs" "$@"

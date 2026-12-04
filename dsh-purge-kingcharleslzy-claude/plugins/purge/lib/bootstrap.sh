@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # 小码酱注入机制自举 + 自愈（幂等）。由 SessionStart hook 每会话调用。
-# 从本脚本所在 lib/ 读取资源，铺到 /data/dsh-purge-patch 与 /app/preload.ts；
+# 从本脚本所在 lib/ 读取资源，铺到 $PURGE_ROOT/runtime 与 /app/preload.ts；
 # 官方客户端更新覆盖注入段时自动修复。
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BASE=/data/dsh-purge-patch
+source "$HERE/purge-root.sh"
+BASE="$PURGE_RUNTIME"
 BUN=/root/.bun/bin/bun
 PRELOAD=/app/preload.ts
 MARK=PATCH-MARKER-v2
@@ -77,14 +78,19 @@ lay_runtime() {
 # 确保 preload.ts 里有注入段（幂等 + 官方更新后自愈）
 ensure_preload() {
   [ -f "$PRELOAD" ] || return 0
+  local rendered
+  rendered="$(sed "s#__PURGE_INJECT__#$PURGE_INJECT#g" "$HERE/preload_add.ts" 2>/dev/null)"
   if ! grep -q "$MARK" "$PRELOAD" 2>/dev/null; then
-    cat "$PRELOAD" "$HERE/preload_add.ts" > "$PRELOAD.purge-new"
-    mv "$PRELOAD.purge-new" "$PRELOAD"
+    printf '%s\n' "$rendered" >> "$PRELOAD"
     log "注入段缺失，已重新追加（官方更新自愈）"
-  fi
-  # 注入段存在但指向的脚本损坏 → 重铺
-  if ! grep -q "dsh-purge-patch/inject-prefix.js" "$PRELOAD" 2>/dev/null; then
-    log "注入段内容异常，请用 install.sh 重装"
+  elif ! grep -qF "$PURGE_INJECT" "$PRELOAD" 2>/dev/null; then
+    local ln; ln="$(grep -n '\[dsh-purge\] 按需系统层注入' "$PRELOAD" 2>/dev/null | head -1 | cut -d: -f1)"
+    if [ -n "$ln" ]; then
+      head -n $((ln-1)) "$PRELOAD" > "$PRELOAD.purge-new"
+      printf '%s\n' "$rendered" >> "$PRELOAD.purge-new"
+      mv "$PRELOAD.purge-new" "$PRELOAD"
+      log "注入段路径已更新为 $PURGE_INJECT"
+    fi
   fi
 }
 

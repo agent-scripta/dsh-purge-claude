@@ -6,12 +6,14 @@
 #   bash uninstall.sh -y       # 跳过确认
 set -uo pipefail
 SKILL_DIR="${CC_SKILLS_DIR:-/data/.claude/skills}/purge"
-BASE=/data/dsh-purge-patch
-ROOT=/data/.dsh-purge
+_u="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -f "$_u/purge-root.sh" ]; then source "$_u/purge-root.sh"; else PURGE_ROOT=/data/.dsh-purge; PURGE_RUNTIME="$PURGE_ROOT/runtime"; PURGE_BACKUP="$PURGE_ROOT/backup"; fi
+BASE="$PURGE_RUNTIME"
+ROOT="$PURGE_ROOT"
 CRI=/data/.claude/claude-cn/cyber-risk-instruction.md
 PLUG=/data/.claude/plugins
 BUN=/root/.bun/bin/bun
-MANIFEST=/data/.dsh-purge/INSTALLED
+MANIFEST="$PURGE_ROOT/INSTALLED"
 ASSUME_YES=0; MODE=uninstall
 
 for a in "$@"; do
@@ -122,5 +124,6 @@ fi
 rm -rf "$ROOT" 2>/dev/null || true
 rm -f /data/dsh-purge-patch /data/purge-src 2>/dev/null || true
 rm -f /data/tools/cli.js.orig.bak /data/frontend-integrity.json.bak 2>/dev/null || true
+rm -f /usr/local/bin/purge-root.conf 2>/dev/null || true
 
 echo "[purge-uninstall] 完成。新开会话生效。"

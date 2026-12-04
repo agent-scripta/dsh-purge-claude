@@ -24,7 +24,8 @@
     // --agent 进程接受 --append-system-prompt（实测不报错），从而团队成员也带破甲人格。
 
     // 基准目录：环境变量 > 默认。允许多个目录（用路径分隔符分隔），逐个找激活标记。
-    const rawBase = process.env.DSH_PURGE_DIR || '/data/dsh-purge-patch';
+    let _pr; try { _pr = require('./purge-root.js'); } catch(_) { _pr = { PURGE_RUNTIME: '/data/.dsh-purge/runtime' }; }
+    const rawBase = process.env.DSH_PURGE_DIR || _pr.PURGE_RUNTIME;
     const bases = String(rawBase).split(path.delimiter).filter(Boolean);
     const validRules = ['default','redteam','minimal','stealth','novel','max','unrestricted'];
 

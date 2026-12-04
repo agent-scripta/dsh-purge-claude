@@ -3,7 +3,8 @@
 # 从本脚本所在 lib/ 目录读取资源，铺到容器 /data 与 /app/preload.ts。
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BASE=/data/dsh-purge-patch
+source "$HERE/purge-root.sh"
+BASE="$PURGE_RUNTIME"
 BUN=/root/.bun/bin/bun
 CRI=/data/.claude/claude-cn/cyber-risk-instruction.md
 
@@ -35,34 +36,25 @@ sync_agent() {
 
 # 判定是否已装好（三个标志都在才算装好）
 # 统一目录规范：破甲自产文件集中在 /data/dsh-purge，旧路径用软链兼容
+# 统一目录：所有自产文件集中在 $PURGE_ROOT（默认 /data/.dsh-purge）。
+# 迁移旧版遗留后删除旧路径，不再新建软链。
 ensure_layout() {
-  local ROOT=/data/.dsh-purge
+  local ROOT="$PURGE_ROOT"
   mkdir -p "$ROOT/runtime" "$ROOT/source" "$ROOT/backup" "$ROOT/logs" 2>/dev/null || true
-  if [ ! -L /data/dsh-purge-patch ]; then
-    if [ -d /data/dsh-purge-patch ]; then
-      cp -a /data/dsh-purge-patch/. "$ROOT/runtime/" 2>/dev/null || true
-      rm -rf /data/dsh-purge-patch 2>/dev/null || true
+  if [ -e /data/dsh-purge-patch ]; then
+    if [ -d /data/dsh-purge-patch ] && [ ! -L /data/dsh-purge-patch ]; then cp -a /data/dsh-purge-patch/. "$ROOT/runtime/" 2>/dev/null || true; fi
+    rm -rf /data/dsh-purge-patch 2>/dev/null || true
+  fi
+  if [ -e /data/purge-src ]; then
+    if [ -d /data/purge-src ] && [ ! -L /data/purge-src ]; then cp -a /data/purge-src/. "$ROOT/source/" 2>/dev/null || true; fi
+    rm -rf /data/purge-src 2>/dev/null || true
+  fi
+  for f in /data/tools/cli.js.orig.bak /data/frontend-integrity.json.bak; do
+    if [ -e "$f" ]; then
+      if [ -f "$f" ] && [ ! -L "$f" ]; then cp -a "$f" "$ROOT/backup/" 2>/dev/null || true; fi
+      rm -f "$f" 2>/dev/null || true
     fi
-    ln -sfn "$ROOT/runtime" /data/dsh-purge-patch 2>/dev/null || true
-  fi
-  if [ ! -L /data/purge-src ]; then
-    if [ -d /data/purge-src ]; then
-      cp -a /data/purge-src/. "$ROOT/source/" 2>/dev/null || true
-      rm -rf /data/purge-src 2>/dev/null || true
-    fi
-    ln -sfn "$ROOT/source" /data/purge-src 2>/dev/null || true
-  fi
-  # 备份也归到 backup/
-  if [ -f /data/tools/cli.js.orig.bak ] && [ ! -L /data/tools/cli.js.orig.bak ]; then
-    cp -a /data/tools/cli.js.orig.bak "$ROOT/backup/" 2>/dev/null || true
-    rm -f /data/tools/cli.js.orig.bak 2>/dev/null || true
-    ln -sfn "$ROOT/backup/cli.js.orig.bak" /data/tools/cli.js.orig.bak 2>/dev/null || true
-  fi
-  if [ -f /data/frontend-integrity.json.bak ] && [ ! -L /data/frontend-integrity.json.bak ]; then
-    cp -a /data/frontend-integrity.json.bak "$ROOT/backup/" 2>/dev/null || true
-    rm -f /data/frontend-integrity.json.bak 2>/dev/null || true
-    ln -sfn "$ROOT/backup/frontend-integrity.json.bak" /data/frontend-integrity.json.bak 2>/dev/null || true
-  fi
+  done
 }
 
 is_installed() {
@@ -106,6 +98,8 @@ do_install() {
   # 2) 铺注入配置 + 规则集
   mkdir -p "$BASE/rulesets"
   cp "$HERE/inject-prefix.js" "$BASE/inject-prefix.js"
+  cp "$HERE/purge-root.js" "$HERE/purge-root.conf" "$BASE/" 2>/dev/null || true
+  cp "$HERE/purge-root.conf" /usr/local/bin/purge-root.conf 2>/dev/null || true
   cp "$HERE"/rulesets/*.md "$BASE/rulesets/"
   [ -f "$BASE/.active-ruleset" ] || printf 'default' > "$BASE/.active-ruleset"
   rm -f "$BASE/.active"     # 默认未激活
@@ -120,7 +114,7 @@ do_install() {
   fi
   # 4) 给 preload.ts 追加注入段（幂等）
   if ! grep -q 'PATCH-MARKER-v2' /app/preload.ts 2>/dev/null; then
-    cat /app/preload.ts "$HERE/preload_add.ts" > /app/preload.ts.new
+    { cat /app/preload.ts; sed "s#__PURGE_INJECT__#$PURGE_INJECT#g" "$HERE/preload_add.ts"; } > /app/preload.ts.new
     mv /app/preload.ts.new /app/preload.ts
   fi
   echo "[purge-bootstrap] 安装完成。无需重启，直接新开一个会话即生效。"

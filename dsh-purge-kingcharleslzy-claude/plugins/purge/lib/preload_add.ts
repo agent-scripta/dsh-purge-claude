@@ -5,7 +5,7 @@ process.env.CC_CN_AGENT_TEAMS_ENABLED ??= '1';
 (() => {
   try {
     const fs = require('fs');
-    const injectFile = '/data/dsh-purge-patch/inject-prefix.js';
+    const injectFile = '__PURGE_INJECT__';
     if (fs.existsSync(injectFile)) require(injectFile);
   } catch (_) {}
 })();

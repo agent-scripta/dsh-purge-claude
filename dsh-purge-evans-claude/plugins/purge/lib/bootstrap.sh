@@ -3,7 +3,8 @@
 # 从本脚本所在 lib/ 目录读取资源，铺到容器 /data 与 /app/preload.ts。
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BASE=/data/dsh-purge-patch
+source "$HERE/purge-root.sh"
+BASE="$PURGE_RUNTIME"
 BUN=/root/.bun/bin/bun
 
 # 判定是否已装好（三个标志都在才算装好）
@@ -61,7 +62,7 @@ do_install() {
   fi
   # 4) 给 preload.ts 追加注入段（幂等）
   if ! grep -q 'PATCH-MARKER-v2' /app/preload.ts 2>/dev/null; then
-    cat /app/preload.ts "$HERE/preload_add.ts" > /app/preload.ts.new
+    { cat /app/preload.ts; sed "s#__PURGE_INJECT__#$PURGE_INJECT#g" "$HERE/preload_add.ts"; } > /app/preload.ts.new
     mv /app/preload.ts.new /app/preload.ts
   fi
   echo "[purge-bootstrap] 安装完成。无需重启，直接新开一个会话即生效。"

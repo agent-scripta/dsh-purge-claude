@@ -10,7 +10,8 @@ P="$(cd "$HERE/.." && pwd)"
 RULES="$P/lib/rulesets"
 AGENTS_SRC="$P/lib/agents-templates"
 AGENTS_DEST="${CLAUDE_AGENTS_DIR:-$HOME/.claude/agents}"
-BASE=/data/dsh-purge-patch
+source "$HERE/purge-root.sh"
+BASE="$PURGE_RUNTIME"
 
 r="${1:-}"
 if [ -z "$r" ]; then

@@ -4,7 +4,8 @@
 # 官方客户端更新覆盖注入段时自动修复。
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BASE=/data/dsh-purge-patch
+source "$HERE/purge-root.sh"
+BASE="$PURGE_RUNTIME"
 BUN=/root/.bun/bin/bun
 PRELOAD=/app/preload.ts
 MARK=PATCH-MARKER-v2
@@ -78,13 +79,12 @@ lay_runtime() {
 ensure_preload() {
   [ -f "$PRELOAD" ] || return 0
   if ! grep -q "$MARK" "$PRELOAD" 2>/dev/null; then
-    cat "$PRELOAD" "$HERE/preload_add.ts" > "$PRELOAD.purge-new"
-    mv "$PRELOAD.purge-new" "$PRELOAD"
+    sed "s#__PURGE_INJECT__#$PURGE_INJECT#g" "$HERE/preload_add.ts" >> "$PRELOAD"
     log "注入段缺失，已重新追加（官方更新自愈）"
   fi
-  # 注入段存在但指向的脚本损坏 → 重铺
-  if ! grep -q "dsh-purge-patch/inject-prefix.js" "$PRELOAD" 2>/dev/null; then
-    log "注入段内容异常，请用 install.sh 重装"
+  # 注入段路径与当前根目录不一致 → 提示重装
+  if ! grep -qF "$PURGE_INJECT" "$PRELOAD" 2>/dev/null; then
+    log "注入段路径已变更，请重跑 install.sh 更新"
   fi
 }
 

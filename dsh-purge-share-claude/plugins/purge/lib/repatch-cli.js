@@ -9,9 +9,10 @@ const path = require('path');
 const crypto = require('crypto');
 
 const CLI = process.argv[2] || '/app/cli.js';
-const BASE = process.env.PURGE_BASE || '/data/dsh-purge-patch';
+const _pr = require('./purge-root.js');
+const BASE = process.env.PURGE_BASE || _pr.PURGE_RUNTIME;
 const MARKER = path.join(BASE, '.cli-teams-patch');
-const ORIG_BAK = '/data/tools/cli.js.orig.bak';
+const ORIG_BAK = _pr.PURGE_BACKUP + '/cli.js.orig.bak';
 
 const log = (m) => { try { console.error('[repatch] ' + m); } catch (_) {} };
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');

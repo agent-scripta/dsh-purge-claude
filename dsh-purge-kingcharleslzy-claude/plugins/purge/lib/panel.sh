@@ -3,7 +3,9 @@
 # Claude Code 是 TUI，没有 DSH 左侧栏整页 UI，本脚本用 /purge:purge-panel 输出同等信息。
 # 只读，不改激活状态；切换请用 /purge:purge-<档>。
 set -uo pipefail
-BASE=/data/dsh-purge-patch
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$HERE/purge-root.sh" 2>/dev/null || { PURGE_ROOT=/data/.dsh-purge; PURGE_RUNTIME="$PURGE_ROOT/runtime"; }
+BASE="$PURGE_RUNTIME"
 MARK=$BASE/.active
 RULES=$BASE/.active-ruleset
 

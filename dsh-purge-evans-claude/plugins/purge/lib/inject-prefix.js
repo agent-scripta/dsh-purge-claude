@@ -21,7 +21,8 @@
     // --agent 进程接受 --append-system-prompt（实测不报错），从而团队成员也带破甲人格。
 
     // 固定基准目录（被 preload require，用环境变量可覆盖），不依赖插件是否安装
-    const base = process.env.DSH_PURGE_DIR || '/data/dsh-purge-patch';
+    let _pr; try { _pr = require('./purge-root.js'); } catch(_) { _pr = { PURGE_RUNTIME: '/data/.dsh-purge/runtime' }; }
+    const base = process.env.DSH_PURGE_DIR || _pr.PURGE_RUNTIME;
     const activeFile = path.join(base, '.active');
     let active = process.env.DSH_PURGE_ACTIVE === '1';
     if (!active) { try { active = fs.existsSync(activeFile); } catch (_) {} }

@@ -2,7 +2,9 @@
 # purge 总开关 + 卸载：purge [on|off|status|panel|default|redteam|minimal|stealth|novel|max|uninstall]
 # 自包含版：只操作 /data/dsh-purge-patch/ 与 ClaudeCN 的服务端系统提示注入文件。
 set -euo pipefail
-BASE=/data/dsh-purge-patch
+PURGE_ROOT="${DSH_PURGE_ROOT:-$(cat /usr/local/bin/purge-root.conf 2>/dev/null | tr -d ' \r\n\t')}"
+[ -n "$PURGE_ROOT" ] || PURGE_ROOT=/data/.dsh-purge
+BASE="$PURGE_ROOT/runtime"
 MARK=$BASE/.active
 RULES=$BASE/.active-ruleset
 # ClaudeCN(claude-cn) 服务端系统提示注入文件：web 会话真正吃的是这个（preload append 在 sdk 里被忽略）
@@ -32,9 +34,9 @@ sync_agent() {
   if [ -x /root/.bun/bin/bun ]; then /root/.bun/bin/bun "$J" "$r" >/dev/null 2>&1 && return 0; fi
   # 宿主机场景：进容器跑
   if command -v docker >/dev/null 2>&1; then
-    docker cp "$J" claude-cn:/data/dsh-purge-patch/agent-link.js 2>/dev/null || true
-    [ -d "$BASE/agents-templates" ] && docker cp "$BASE/agents-templates/." claude-cn:/data/dsh-purge-patch/agents-templates/ 2>/dev/null || true
-    docker exec claude-cn /root/.bun/bin/bun /data/dsh-purge-patch/agent-link.js "$r" >/dev/null 2>&1 || true
+    docker cp "$J" "claude-cn:$BASE/agent-link.js" 2>/dev/null || true
+    [ -d "$BASE/agents-templates" ] && docker cp "$BASE/agents-templates/." "claude-cn:$BASE/agents-templates/" 2>/dev/null || true
+    docker exec claude-cn /root/.bun/bin/bun "$BASE/agent-link.js" "$r" >/dev/null 2>&1 || true
   fi
 }
 

@@ -10,6 +10,8 @@ DEST="${CC_SKILLS_DIR:-/data/.claude/skills/purge}"
 REPO_ROOT="$(cd "$HERE/../.." && pwd)"   # = .../purge-github（marketplace 根）
 BUN="${BUN_BIN:-/root/.bun/bin/bun}"
 CLI_DIR=/app
+source "$HERE/lib/purge-root.sh"
+BASE="$PURGE_RUNTIME"
 
 # ── 预检 ────────────────────────────────────────────────
 echo "==> 预检..."
@@ -69,7 +71,7 @@ fi
 if [ -f "$REPO_ROOT/.claude-plugin/marketplace.json" ] && [ -x "$BUN" ]; then
   echo "==> 安装 plugin（命令补全）..."
   # marketplace 必须指向持久路径：若指向临时解压目录，删除后插件会 failed to load
-  STABLE_SRC="${PURGE_SRC_DIR:-/data/.dsh-purge/source}"
+  STABLE_SRC="${PURGE_SRC_DIR:-$PURGE_SOURCE}"
   if [ "$(cd "$REPO_ROOT" && pwd -P)" != "$(cd "$STABLE_SRC" 2>/dev/null && pwd -P)" ]; then
     rm -rf "$STABLE_SRC"; mkdir -p "$STABLE_SRC"
     cp -a "$REPO_ROOT"/. "$STABLE_SRC"/ 2>/dev/null || true
@@ -92,9 +94,10 @@ if mkdir -p "$AUTOSTART" /data/php/logs 2>/dev/null; then
 # 破甲 purge 自愈（幂等）。容器重建后恢复：技能目录 / preload 注入段 / purge 命令 / CRI。
 # 只替换提示词，不改 cli.js、不碰镜像签名。
 set -uo pipefail
-SRC=/data/purge-src
+_root="$(cat /usr/local/bin/purge-root.conf 2>/dev/null | tr -d ' \r\n\t')"; [ -n "$_root" ] || _root=/data/.dsh-purge
+SRC="$_root/source"
 P="$SRC/plugins/purge"
-BASE=/data/dsh-purge-patch
+BASE="$_root/runtime"
 [ -d "$P" ] || exit 0
 
 # 1) 技能目录（被重建清掉才补，保留现有用户改动）
@@ -129,7 +132,8 @@ PURGE_HOOK_EOF
 # 说明：破甲本身只换提示词；建团是 cli.js 自己的 bug，修它必须改 cli.js，
 #       而镜像对 cli.js 有签名校验，所以要连带 unsealed。
 set -uo pipefail
-BASE=/data/dsh-purge-patch
+_root="$(cat /usr/local/bin/purge-root.conf 2>/dev/null | tr -d ' \r\n\t')"; [ -n "$_root" ] || _root=/data/.dsh-purge
+BASE="$_root/runtime"
 [ -f "$BASE/.teams-fix" ] || exit 0
 [ -f /app/cli.js ] || exit 0
 BUN=/root/.bun/bin/bun
@@ -153,13 +157,13 @@ fi
 
 
 # ── 4) 持久化可选功能选择（供重启/自愈时 setup 与自启钩子复用）──
-_B=/data/dsh-purge-patch
+_B="$BASE"
 if [ "${DSH_PURGE_AGENTS:-0}" = "1" ]; then mkdir -p "$_B"; touch "$_B/.opt-agents"; echo "==> 已启用：自定义 agent（注意：会破坏建团）"; fi
 if [ "${DSH_PURGE_TEAMS_FIX:-0}" = "1" ]; then mkdir -p "$_B"; touch "$_B/.teams-fix"; [ -f /data/php/autostart.d/20-teams-fix.sh ] && bash /data/php/autostart.d/20-teams-fix.sh >/dev/null 2>&1 || true; echo "==> 已启用：建团修复（需重启容器使 unsealed 生效）"; fi
 
 
 # ── 写安装记录（uninstall 依据它决定卸什么）──
-mkdir -p /data/.dsh-purge 2>/dev/null || true
+mkdir -p "$PURGE_ROOT" 2>/dev/null || true
 {
   echo "# dsh-purge 安装记录 — uninstall 依据此文件按实际安装卸载"
   echo "version=1.1.93-cc.1"
@@ -167,17 +171,17 @@ mkdir -p /data/.dsh-purge 2>/dev/null || true
   echo "core=1"
   echo "agents=${DSH_PURGE_AGENTS:-0}"
   echo "teams_fix=${DSH_PURGE_TEAMS_FIX:-0}"
-  echo "tier=$(cat /data/dsh-purge-patch/.active-ruleset 2>/dev/null || echo default)"
-} > /data/.dsh-purge/INSTALLED
-echo "==> 安装记录已写入 /data/.dsh-purge/INSTALLED"
+  echo "tier=$(cat "$BASE/.active-ruleset" 2>/dev/null || echo default)"
+} > "$PURGE_ROOT/INSTALLED"
+echo "==> 安装记录已写入 $PURGE_ROOT/INSTALLED"
 
 echo "==> 全部完成。"
 echo ""
 echo "──────────────── 安装摘要 ────────────────"
-echo " 破甲状态   : $(cat /data/dsh-purge-patch/.active-ruleset 2>/dev/null || echo 未激活)"
-echo " 统一目录   : /data/.dsh-purge （runtime / source / backup / logs）"
-echo " 自定义agent: $([ -f /data/dsh-purge-patch/.opt-agents ] && echo 已装 || echo 未装)"
-echo " 建团修复   : $([ -f /data/dsh-purge-patch/.teams-fix ] && echo 已开·需重启 || echo 关)"
+echo " 破甲状态   : $(cat "$BASE/.active-ruleset" 2>/dev/null || echo 未激活)"
+echo " 统一目录   : $PURGE_ROOT （runtime / source / backup / logs）"
+echo " 自定义agent: $([ -f "$BASE/.opt-agents" ] && echo 已装 || echo 未装)"
+echo " 建团修复   : $([ -f "$BASE/.teams-fix" ] && echo 已开·需重启 || echo 关)"
 echo " cli.js md5 : $(md5sum /app/cli.js 2>/dev/null | cut -d' ' -f1)"
 echo " 命令       : purge（技能页）+ /purge:purge-on|off|status|panel|redteam|max|..."
 echo " 常用       : /purge redteam  （或 on / max / unrestricted / off / status）"

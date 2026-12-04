@@ -66,7 +66,7 @@ CC 内：`/purge uninstall`（或 `/purge:purge-uninstall`），同样按记录�
 
 ### 文件位置（统一目录）
 破甲自产文件统一在 `/data/.dsh-purge/`：`runtime/`(运行态)·`source/`(源)·`backup/`(备份)·`logs/`。
-旧路径 `/data/dsh-purge-patch`、`/data/purge-src` 是软链。
+统一目录 `/data/.dsh-purge`（改 `lib/purge-root.conf` 一处即可；也可 `DSH_PURGE_ROOT` 覆盖）。旧路径 `/data/.dsh-purge/runtime`、`/data/purge-src` 已不再创建。
 平台/CC 写死路径（`/app/preload.ts`、`cyber-risk-instruction.md`、技能目录、插件缓存、
 `/usr/local/bin/purge|rt`、`/data/php/autostart.d/*.sh`）保持原位，只写入不移动。
 

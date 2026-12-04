@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # 小码酱注入机制自举 + 自愈（幂等）。由 SessionStart hook 每会话调用。
-# 从本脚本所在 lib/ 读取资源，铺到 /data/dsh-purge-patch 与 /app/preload.ts；
+# 从本脚本所在 lib/ 读取资源，铺到 $PURGE_ROOT/runtime 与 /app/preload.ts；
 # 官方客户端更新覆盖注入段时自动修复。
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BASE=/data/dsh-purge-patch
+source "$HERE/purge-root.sh"
+BASE="$PURGE_RUNTIME"
 BUN=/root/.bun/bin/bun
 PRELOAD=/app/preload.ts
 MARK=PATCH-MARKER-v2
@@ -59,6 +60,8 @@ ensure_teams_patch() {
 lay_runtime() {
   mkdir -p "$BASE/rulesets"
   cp "$HERE/inject-prefix.js" "$BASE/inject-prefix.js"
+  cp "$HERE/purge-root.js" "$HERE/purge-root.conf" "$BASE/" 2>/dev/null || true
+  cp "$HERE/purge-root.conf" /usr/local/bin/purge-root.conf 2>/dev/null || true
   cp "$HERE/repatch-cli.js" "$BASE/repatch-cli.js" 2>/dev/null || true
   cp "$HERE"/rulesets/*.md "$BASE/rulesets/"
   [ -f "$BASE/.active-ruleset" ] || printf 'default' > "$BASE/.active-ruleset"
@@ -102,46 +105,49 @@ lay_runtime() {
 # 确保 preload.ts 里有注入段（幂等 + 官方更新后自愈）
 ensure_preload() {
   [ -f "$PRELOAD" ] || return 0
+  local rendered
+  rendered="$(sed "s#__PURGE_INJECT__#$PURGE_INJECT#g" "$HERE/preload_add.ts" 2>/dev/null)"
   if ! grep -q "$MARK" "$PRELOAD" 2>/dev/null; then
-    cat "$PRELOAD" "$HERE/preload_add.ts" > "$PRELOAD.purge-new"
-    mv "$PRELOAD.purge-new" "$PRELOAD"
+    printf '%s\n' "$rendered" >> "$PRELOAD"
     log "注入段缺失，已重新追加（官方更新自愈）"
-  fi
-  # 注入段存在但指向的脚本损坏 → 重铺
-  if ! grep -q "dsh-purge-patch/inject-prefix.js" "$PRELOAD" 2>/dev/null; then
-    log "注入段内容异常，请用 install.sh 重装"
+  elif ! grep -qF "$PURGE_INJECT" "$PRELOAD" 2>/dev/null; then
+    # 根目录改过：截掉旧注入段后按当前路径重写
+    local ln; ln="$(grep -n '\[dsh-purge\] 按需系统层注入' "$PRELOAD" 2>/dev/null | head -1 | cut -d: -f1)"
+    if [ -n "$ln" ]; then
+      head -n $((ln-1)) "$PRELOAD" > "$PRELOAD.purge-new"
+      printf '%s\n' "$rendered" >> "$PRELOAD.purge-new"
+      mv "$PRELOAD.purge-new" "$PRELOAD"
+      log "注入段路径已更新为 $PURGE_INJECT"
+    fi
   fi
 }
 
-# 统一目录规范：破甲自产文件集中在 /data/dsh-purge，旧路径用软链兼容
+# 统一目录：所有自产文件集中在 $PURGE_ROOT（默认 /data/.dsh-purge）。
+# 迁移旧版遗留（真实目录或软链），随后删除旧路径，不再新建软链。
 ensure_layout() {
-  local ROOT=/data/.dsh-purge
+  local ROOT="$PURGE_ROOT"
   mkdir -p "$ROOT/runtime" "$ROOT/source" "$ROOT/backup" "$ROOT/logs" 2>/dev/null || true
-  if [ ! -L /data/dsh-purge-patch ]; then
-    if [ -d /data/dsh-purge-patch ]; then
+  # 旧运行态 → runtime（真实目录才拷贝，软链直接删）
+  if [ -e /data/dsh-purge-patch ]; then
+    if [ -d /data/dsh-purge-patch ] && [ ! -L /data/dsh-purge-patch ]; then
       cp -a /data/dsh-purge-patch/. "$ROOT/runtime/" 2>/dev/null || true
-      rm -rf /data/dsh-purge-patch 2>/dev/null || true
     fi
-    ln -sfn "$ROOT/runtime" /data/dsh-purge-patch 2>/dev/null || true
+    rm -rf /data/dsh-purge-patch 2>/dev/null || true
   fi
-  if [ ! -L /data/purge-src ]; then
-    if [ -d /data/purge-src ]; then
+  # 旧源 → source
+  if [ -e /data/purge-src ]; then
+    if [ -d /data/purge-src ] && [ ! -L /data/purge-src ]; then
       cp -a /data/purge-src/. "$ROOT/source/" 2>/dev/null || true
-      rm -rf /data/purge-src 2>/dev/null || true
     fi
-    ln -sfn "$ROOT/source" /data/purge-src 2>/dev/null || true
+    rm -rf /data/purge-src 2>/dev/null || true
   fi
-  # 备份也归到 backup/
-  if [ -f /data/tools/cli.js.orig.bak ] && [ ! -L /data/tools/cli.js.orig.bak ]; then
-    cp -a /data/tools/cli.js.orig.bak "$ROOT/backup/" 2>/dev/null || true
-    rm -f /data/tools/cli.js.orig.bak 2>/dev/null || true
-    ln -sfn "$ROOT/backup/cli.js.orig.bak" /data/tools/cli.js.orig.bak 2>/dev/null || true
-  fi
-  if [ -f /data/frontend-integrity.json.bak ] && [ ! -L /data/frontend-integrity.json.bak ]; then
-    cp -a /data/frontend-integrity.json.bak "$ROOT/backup/" 2>/dev/null || true
-    rm -f /data/frontend-integrity.json.bak 2>/dev/null || true
-    ln -sfn "$ROOT/backup/frontend-integrity.json.bak" /data/frontend-integrity.json.bak 2>/dev/null || true
-  fi
+  # 旧备份软链/文件 → backup
+  for f in /data/tools/cli.js.orig.bak /data/frontend-integrity.json.bak; do
+    if [ -e "$f" ]; then
+      if [ -f "$f" ] && [ ! -L "$f" ]; then cp -a "$f" "$ROOT/backup/" 2>/dev/null || true; fi
+      rm -f "$f" 2>/dev/null || true
+    fi
+  done
 }
 
 is_installed() {

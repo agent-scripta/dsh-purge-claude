@@ -1,10 +1,11 @@
 // 切档联动：按当前档同步 agent 到 CC 的 agents 目录
 // redteam → 5 个 rt-* 执行角色（清 little-code-sauce）；其它档 → 单个 little-code-sauce（清 rt-*）；off → 全清
 // 用法：bun agent-link.js <档名|off>
-// 环境变量：PURGE_BASE（默认 /data/dsh-purge-patch）、CLAUDE_AGENTS_DIR（默认 $HOME/.claude/agents）
+// 环境变量：PURGE_BASE（默认 <PURGE_ROOT>/runtime）、CLAUDE_AGENTS_DIR（默认 $HOME/.claude/agents）
 const fs=require('fs'),path=require('path');
 const r=process.argv[2]||'default';
-const BASE=process.env.PURGE_BASE||'/data/dsh-purge-patch';
+const _pr=require('./purge-root.js');
+const BASE=process.env.PURGE_BASE||_pr.PURGE_RUNTIME;
 const AGENTS=process.env.CLAUDE_AGENTS_DIR||path.join(process.env.CLAUDE_CONFIG_DIR||path.join(process.env.HOME||'/root','.claude'),'agents');
 const HERE=__dirname;
 const TPL=path.join(HERE,'agents-templates');

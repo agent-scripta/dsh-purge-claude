@@ -8,7 +8,8 @@
   try {
     const fs = require('fs');
     const path = require('path');
-    const bases = String(process.env.DSH_PURGE_DIR || '/data/dsh-purge-patch')
+    let _pr; try { _pr = require('../lib/purge-root.js'); } catch (_) { _pr = { PURGE_RUNTIME: '/data/.dsh-purge/runtime' }; }
+    const bases = String(process.env.DSH_PURGE_DIR || _pr.PURGE_RUNTIME)
       .split(path.delimiter).filter(Boolean);
     const forced = process.env.DSH_PURGE_ACTIVE === '1';
 

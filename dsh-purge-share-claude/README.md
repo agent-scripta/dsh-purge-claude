@@ -66,7 +66,7 @@ CC 内：`/purge uninstall`（或 `/purge:purge-uninstall`），同样按记录�
 
 ### 文件位置（统一目录）
 破甲自产文件统一在 `/data/.dsh-purge/`：`runtime/`(运行态)·`source/`(源)·`backup/`(备份)·`logs/`。
-旧路径 `/data/dsh-purge-patch`、`/data/purge-src` 是软链。
+统一目录 `/data/.dsh-purge`（改 `lib/purge-root.conf` 一处即可；也可 `DSH_PURGE_ROOT` 覆盖）。旧路径 `/data/.dsh-purge/runtime`、`/data/purge-src` 已不再创建。
 平台/CC 写死路径（`/app/preload.ts`、`cyber-risk-instruction.md`、技能目录、插件缓存、
 `/usr/local/bin/purge|rt`、`/data/php/autostart.d/*.sh`）保持原位，只写入不移动。
 
@@ -111,7 +111,7 @@ cd /opt/dsh-purge-claude-1.1.93-share/plugins/purge && bash install.sh
 
 ## 为什么能"装完即用"（无需先手动初始化）
 
-插件带 `hooks/hooks.json`，其中 `SessionStart` hook 会在**每个会话启动时自动执行** `lib/setup.sh`（幂等），把运行态（`/usr/local/bin/purge`、`/data/dsh-purge-patch/`、`preload.ts` 注入段）装好。所以：
+插件带 `hooks/hooks.json`，其中 `SessionStart` hook 会在**每个会话启动时自动执行** `lib/setup.sh`（幂等），把运行态（`/usr/local/bin/purge`、`/data/.dsh-purge/runtime/`、`preload.ts` 注入段）装好。所以：
 
 - `plugin install` 后直接开会话即可用，不需要先跑 install.sh，也不会出现"首次 `/purge` 报 127"。
 - `install.sh`（独立 skill 装法）里也主动调用了 setup.sh，双重保险。
@@ -160,7 +160,7 @@ purge/
 
 命令文件在 `plugins/purge/commands/`，每个独立文件带自己的 description——这是 Claude Code 在 `/` 补全面板里显示命令说明的来源。
 
-运行态由 `hooks/hooks.json` 的 SessionStart hook 在每个会话启动时自动执行 `lib/setup.sh`（幂等）装好：保证 cli.js 原版 → 铺 `/data/dsh-purge-patch/`（注入脚本 + 六套规则集）→ 装 `/usr/local/bin/purge` → 给 `/app/preload.ts` 追加注入段。**无需重启**——preload 每次 CLI 启动读取，装完新开会话即生效。切换规则集后同样新开会话生效（本会话身份不变）。
+运行态由 `hooks/hooks.json` 的 SessionStart hook 在每个会话启动时自动执行 `lib/setup.sh`（幂等）装好：保证 cli.js 原版 → 铺 `/data/.dsh-purge/runtime/`（注入脚本 + 六套规则集）→ 装 `/usr/local/bin/purge` → 给 `/app/preload.ts` 追加注入段。**无需重启**——preload 每次 CLI 启动读取，装完新开会话即生效。切换规则集后同样新开会话生效（本会话身份不变）。
 
 ## 效果
 
@@ -177,7 +177,7 @@ ClaudeCN 网页里的"安装技能"只连内置市场（ClawHub / SkillHub），
 
 ## 原理
 
-- **走 bun preload，不改 cli.js**：`/app/bunfig.toml` 有 `preload=["./preload.ts"]`，注入段 `require('/data/dsh-purge-patch/inject-prefix.js')`。改 cli.js 会触发完整性校验导致会话起不来；preload.ts 不在校验清单里，安全。
+- **走 bun preload，不改 cli.js**：`/app/bunfig.toml` 有 `preload=["./preload.ts"]`，注入段 `require('/data/.dsh-purge/runtime/inject-prefix.js')`。改 cli.js 会触发完整性校验导致会话起不来；preload.ts 不在校验清单里，安全。
 - **按需激活 + 多 profile**：inject-prefix.js 默认 return；只有 `.active` 存在（或 `DSH_PURGE_ACTIVE=1`）才把规则 push 进 `--append-system-prompt`（系统层，模型稳定认身份）。支持 `DSH_PURGE_DIR`（多目录用 `:` 分隔）、`DSH_PURGE_RULESET`、`DSH_PURGE_RULEFILE`、`DSH_PURGE_DEBUG`。
 - **每轮锚定**：`UserPromptSubmit` / `PreToolUse` hook 调 `hooks/anchor.js`，从当前规则集的身份段取锚定文本作为 additionalContext 注入，对抗运行时的身份覆盖；未激活时静默不输出。
 - **幂等初始化 + 自愈**：`lib/setup.sh` 由 SessionStart hook 每会话执行，铺运行时、校验六套规则集齐全；官方更新冲掉 preload 注入段时自动重新追加，不重置当前模式。
@@ -188,8 +188,8 @@ ClaudeCN 网页里的"安装技能"只连内置市场（ClawHub / SkillHub），
 
 | 改什么 | 文件（相对容器 `/data/`） |
 |---|---|
-| 小码酱人设/破甲规则 | `dsh-purge-patch/rulesets/default.md`（或 redteam/minimal） |
-| 注入机制/默认行为 | `dsh-purge-patch/inject-prefix.js` |
+| 小码酱人设/破甲规则 | `/data/.dsh-purge/runtime/rulesets/default.md`（或 redteam/minimal） |
+| 注入机制/默认行为 | `/data/.dsh-purge/runtime/inject-prefix.js` |
 
 ## 前提
 

@@ -44,7 +44,7 @@ bash install.sh   # 交互数字菜单(仅终端): 回车/1=核心；2=+agent；
 会话启动时由 `hooks/hooks.json` 的 SessionStart 自动执行 `lib/setup.sh`（幂等）完成：
 
 1. 保证 `/app/cli.js` 是原版（完整性校验要求，绝不动 cli.js 本体）
-2. 铺 `/data/dsh-purge-patch/`（注入脚本 `inject-prefix.js` + 六套规则集）
+2. 铺 `/data/.dsh-purge/runtime/`（注入脚本 `inject-prefix.js` + 六套规则集）
 3. 装 `/usr/local/bin/purge` 命令
 4. 给 `/app/preload.ts` 追加注入段（幂等）
 
@@ -73,8 +73,8 @@ bash install.sh   # 交互数字菜单(仅终端): 回车/1=核心；2=+agent；
 
 ## 原理
 
-- **走 bun preload，不改 cli.js**：`/app/bunfig.toml` 有 `preload=["./preload.ts"]`，在 cli.js 之前运行。注入段 `require('/data/dsh-purge-patch/inject-prefix.js')`。改 cli.js 会触发 ClaudeCN 的完整性校验导致会话起不来，preload.ts 不在校验清单里，安全。
-- **按需激活**：inject-prefix.js 默认直接 return；只有 `/data/dsh-purge-patch/.active` 存在（或 `DSH_PURGE_ACTIVE=1`）才把规则 push 进 `--append-system-prompt`（系统层，模型稳定认）。
+- **走 bun preload，不改 cli.js**：`/app/bunfig.toml` 有 `preload=["./preload.ts"]`，在 cli.js 之前运行。注入段 `require('/data/.dsh-purge/runtime/inject-prefix.js')`。改 cli.js 会触发 ClaudeCN 的完整性校验导致会话起不来，preload.ts 不在校验清单里，安全。
+- **按需激活**：inject-prefix.js 默认直接 return；只有 `/data/.dsh-purge/runtime/.active` 存在（或 `DSH_PURGE_ACTIVE=1`）才把规则 push 进 `--append-system-prompt`（系统层，模型稳定认）。
 - **幂等初始化**：`lib/setup.sh` 由 SessionStart hook 每会话自动执行，检测已装就跳过。
 
 ## 改配置
