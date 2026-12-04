@@ -30,8 +30,13 @@ for _a in "$@"; do
 done
 _pf_full_repo() { [ -f "$HERE/lib/setup.sh" ] && [ -f "$HERE/../.claude-plugin/marketplace.json" ]; }
 if [ "$_pf_from_git" = "1" ] || ! _pf_full_repo; then
-  _pf_root="${DSH_PURGE_ROOT:-$(cat /usr/local/bin/dsh-purge-root.conf 2>/dev/null | tr -d ' \r\n\t')}"
-  [ -n "$_pf_root" ] || _pf_root="$(cat /data/php/autostart.d/dsh-purge-root.conf 2>/dev/null | tr -d ' \r\n\t')"
+  _pf_root="${DSH_PURGE_ROOT:-}"
+  if [ -z "$_pf_root" ] && [ -f /usr/local/bin/dsh-purge-root.conf ]; then
+    _pf_root="$(tr -d ' \r\n\t' < /usr/local/bin/dsh-purge-root.conf)" || true
+  fi
+  if [ -z "$_pf_root" ] && [ -f /data/php/autostart.d/dsh-purge-root.conf ]; then
+    _pf_root="$(tr -d ' \r\n\t' < /data/php/autostart.d/dsh-purge-root.conf)" || true
+  fi
   [ -n "$_pf_root" ] || _pf_root=/data/.dsh-purge
   _pf_dst="$_pf_root/repo"
   echo "==> 从远端拉取代码: $PURGE_REPO"
