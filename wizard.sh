@@ -48,17 +48,21 @@ load_core() {
 ask_components() {
   {
     echo ""
-    echo "--- 可选组件（默认只装核心破甲，直接回车跳过）---"
-    echo "  1) 只装核心破甲（默认）"
-    echo "  2) 自定义 agent（子代理套小码酱 / 红队执行角色人格）"
-    echo "       ⚠ 会被 CC 建团校验拒绝，团队将无法创建"
-    echo "  3) 建团修复（修 TeamCreate 的 no-verifiable-source）"
-    echo "       ⚠ 会改 cli.js 并关闭镜像签名校验(unsealed)，需重启"
-    echo "  4) 两个都装（= 2 和 3）"
-    printf "请选择 [1-4，回车=1]: "
+    echo "  ── 可选组件 ─────────────────────────────────"
+    echo "   1) 只装核心破甲（默认）"
+    echo "        档位 / 注入 / 技能，推荐"
+    echo "   2) 自定义 agent"
+    echo "        ⚠ 会被 CC 建团校验拒绝，团队将无法创建"
+    echo "   3) 建团修复"
+    echo "        ⚠ 会改 cli.js 并关闭签名校验，需重启"
+    echo "   4) 两个都装（= 2 + 3）"
+    echo "   0) 返回上一级"
+    echo "  ─────────────────────────────────────────────"
+    printf "  请输入编号 [回车=1]："
   } >&2
   local c=""; read -r c || true
   case "${c:-1}" in
+    0) return 10;;
     2) export DSH_PURGE_AGENTS=1;;
     3) export DSH_PURGE_TEAMS_FIX=1;;
     4) export DSH_PURGE_AGENTS=1; export DSH_PURGE_TEAMS_FIX=1;;
@@ -66,7 +70,6 @@ ask_components() {
   esac
   return 0
 }
-
 do_install() {
   local v="${1:-$DEFAULT_VARIANT}"
   echo ""
@@ -77,7 +80,11 @@ do_install() {
     return 1
   fi
   load_core "$v" || return 1
-  ask_components
+  local rc=0; ask_components || rc=$?
+  if [ "$rc" = "10" ]; then
+    echo "  已返回上一级"
+    return 10
+  fi
   PURGE_NO_PROMPT=1 pc_install_all
 }
 
@@ -92,6 +99,7 @@ do_install_options() {
   printf "请选择 [1-3，回车=1]: "
   local c=""; read -r c || true
   case "${c:-1}" in
+    0) return 10;;
     2) export DSH_PURGE_TEAMS_FIX=1;;
     3) export DSH_PURGE_AGENTS=1; export DSH_PURGE_TEAMS_FIX=1;;
     *) export DSH_PURGE_AGENTS=1;;
@@ -156,52 +164,63 @@ show_state() {
 }
 
 pick_variant() {
-  local i=1 v n; n="$(echo $VARIANTS | wc -w)"
   {
     echo ""
-    echo "--- 可选版本 ---"
-    for v in $VARIANTS; do
-      printf "  %d) %-34s %-12s\n" "$i" "$v" "($(ver "$v"))"
-      printf "       %s\n" "$(desc "$v")"
-      [ "$v" = "$DEFAULT_VARIANT" ] && echo "       ← 默认"
-      i=$((i+1))
-    done
-    printf "请选择 [1-%d，回车=1]: " "$n"
+    echo "  ── 选择版本 ─────────────────────────────────"
+    printf "   1) %-32s %s   %s\n" "dsh-purge-kingcharleslzy-claude" "1.7.26" "★ 默认"
+    echo "        功能最全：12 命令 · 7 档 · 23 红队技能 · redteam 得分系统"
+    printf "   2) %-32s %s\n" "dsh-purge-share-claude" "1.1.93"
+    echo "        轻量：10 命令 · 6 档 · 无红队技能"
+    printf "   3) %-32s %s\n" "dsh-purge-evans-claude" "1.1.72"
+    echo "        轻量：10 命令 · 6 档 · 无红队技能"
+    echo "   0) 返回上一级"
+    echo "  ─────────────────────────────────────────────"
+    printf "  请输入编号 [回车=1]："
   } >&2
   local c=""; read -r c || true
   case "${c:-1}" in
+    0) printf '' ;;                       # 空串 = 返回
     2) echo dsh-purge-share-claude;;
     3) echo dsh-purge-evans-claude;;
     *) echo "$DEFAULT_VARIANT";;
   esac
 }
-
 while true; do
   echo ""
-  echo "══════════════════════════════════════════════"
-  echo " dsh-purge · Claude Code 适配版 · 安装向导"
-  echo "══════════════════════════════════════════════"
-  echo "  1) 一键安装 / 更新（默认 $DEFAULT_VARIANT）→ 会问可选组件"
-  echo "  2) 选择版本后安装 → 选完版本再问可选组件"
-  echo "  3) 只追加可选组件（已装环境，不动核心）"
-  echo "  4) 查看当前安装状态"
-  echo "  5) 卸载（按已装版本）"
-  echo "  6) 只关闭破甲（保留安装）"
-  echo "  0) 退出"
-  echo "──────────────────────────────────────────────"
-  printf "请选择 [1]: "
+  echo "  ╔═════════════════════════════════════════════╗"
+  echo "  ║   🐟 dsh-purge · Claude Code 适配版         ║"
+  echo "  ║   安装向导                                  ║"
+  echo "  ╚═════════════════════════════════════════════╝"
+  echo ""
+  echo "   1) 安装 / 更新（默认版本）"
+  echo "        装 ${DEFAULT_VARIANT}，过程中会问可选组件"
+  echo "   2) 选择版本安装"
+  echo "        三个版本挑一个，再问可选组件"
+  echo "   3) 只追加可选组件"
+  echo "        已装环境，补自定义 agent / 建团修复"
+  echo "   4) 查看当前安装状态"
+  echo "        看版本、档位、组件、自启文件"
+  echo "   5) 卸载"
+  echo "        按安装记录卸载当前版本"
+  echo "   6) 关闭破甲（保留安装）"
+  echo "        只关注入，可用 purge on 再开"
+  echo "   0) 退出安装"
+  echo ""
+  echo "  ─────────────────────────────────────────────"
+  printf "  请输入编号 [回车=1]："
   c=""; read -r c || true
   case "${c:-1}" in
-    1) do_install "$DEFAULT_VARIANT"; break;;
-    2) do_install "$(pick_variant)"; break;;
-    3) do_install_options; break;;
+    1) rc=0; do_install "$DEFAULT_VARIANT" || rc=$?; if [ "$rc" = "10" ]; then continue; fi; break;;
+    2) v="$(pick_variant)"; if [ -z "$v" ]; then continue; fi
+       rc=0; do_install "$v" || rc=$?; if [ "$rc" = "10" ]; then continue; fi; break;;
+    3) rc=0; do_install_options || rc=$?; if [ "$rc" = "10" ]; then continue; fi; break;;
     4) show_state;;
     5) do_uninstall; break;;
     6) if [ -x /usr/local/bin/purge ]; then /usr/local/bin/purge off; else
          rm -f "$ROOT/runtime/.active" /data/.claude/claude-cn/cyber-risk-instruction.md 2>/dev/null || true
          echo "已关闭破甲"; fi
        break;;
-    0) echo "退出"; exit 0;;
-    *) echo "无效选择";;
+    0) echo "  已退出"; exit 0;;
+    *) echo "  无效编号，请重试";;
   esac
 done
