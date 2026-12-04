@@ -63,3 +63,18 @@ purge switch                     # 或直接看列表
 
 > 版本超过 3 个时，菜单会显示"版本较多（N 个）"并允许直接输入版本名
 > （因为 AskUserQuestion 单次上限 4 选项）。
+
+## 改版本号（一条命令）
+
+```sh
+bash bump-version.sh                       # 列出各版本当前版本号 + 一致性检查
+bash bump-version.sh kingcharleslzy 1.8.0-cc   # 改并自动同步
+```
+
+会自动同步到：`variant.json`、`plugins/purge/.claude-plugin/plugin.json`、各 README/适配说明里的旧版本号。
+
+**版本号唯一来源 = `variant.json`**：
+- `install.sh` 从它读（读不到才退回 plugin.json，再读不到直接报错）
+- `get.sh` 从它读
+- `wizard.sh` 从它读
+- 面板/状态/switch 列表从安装记录读（安装时由它写入）

@@ -131,10 +131,14 @@ fi
 source "$HERE/lib/purge-root.sh"
 source "$HERE/lib/install-core.sh"
 
-# 版本元数据（variant.json 单一来源；读不到再退回硬编码）
+# 版本元数据：variant.json 是唯一来源；读不到退回 plugin.json；都没有则报错
 _vf="$HERE/../../variant.json"
 _vget() { sed -n "s/.*\"$1\"[[:space:]]*:[[:space:]]*\"\{0,1\}\([^\",}]*\)\"\{0,1\}.*/\1/p" "$_vf" 2>/dev/null | head -1; }
-PC_VERSION="$(_vget version)"; [ -n "$PC_VERSION" ] || PC_VERSION="1.7.26-cc"
-PC_LABEL="$(_vget desc)"; [ -n "$PC_LABEL" ] || PC_LABEL="23 技能 / 红队系统"
+PC_VERSION="$(_vget version)"
+if [ -z "$PC_VERSION" ]; then
+  PC_VERSION="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$HERE/.claude-plugin/plugin.json" 2>/dev/null | head -1)"
+fi
+[ -n "$PC_VERSION" ] || { echo "!! 读不到版本号（variant.json / plugin.json）" >&2; exit 1; }
+PC_LABEL="$(_vget desc)"
 
 pc_install_all
