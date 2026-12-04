@@ -162,7 +162,7 @@ if [ "${DSH_PURGE_TEAMS_FIX:-0}" = "1" ]; then mkdir -p "$_B"; touch "$_B/.teams
 mkdir -p /data/.dsh-purge 2>/dev/null || true
 {
   echo "# dsh-purge 安装记录 — uninstall 依据此文件按实际安装卸载"
-  echo "version=1.7.20-cc.1"
+  echo "version=1.7.26-cc.1"
   echo "date=$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || echo unknown)"
   echo "core=1"
   echo "agents=${DSH_PURGE_AGENTS:-0}"

@@ -8,7 +8,7 @@
 |---|---|---|---|
 | `dsh-purge-share-claude/` | dsh-purge v1.1.93（share） | 1.1.93-cc.1 | 6 档 + cyber-risk 注入 |
 | `dsh-purge-evans-claude/` | Evans-repo v1.1.72（基于 dsh-purge 1.1.71） | 1.1.72-cc.1 | 6 档 + cyber-risk 注入 |
-| `dsh-purge-kingcharleslzy-claude/` | dsh-purge v1.7.20（kingcharleslzy-ai 社区版，DSH-Go） | 1.7.20-cc.1 | 11 命令 + 23 红队技能 + 88 补丁→CC + 切档联动 agent |
+| `dsh-purge-kingcharleslzy-claude/` | dsh-purge v1.7.26（kingcharleslzy-ai 社区版，DSH-Go） | 1.7.26-cc.1 | 11 命令 + 23 红队技能 + 74 补丁→CC + 切档联动 agent |
 
 每个子目录是一个完整的 plugin marketplace 根，安装方式见各自 README。
 

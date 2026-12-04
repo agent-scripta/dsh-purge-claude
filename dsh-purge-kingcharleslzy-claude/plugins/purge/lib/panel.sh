@@ -31,11 +31,11 @@ row() {
 }
 
 echo "═══════════════════════════════════════════════"
-echo "  小码酱 · Purge 控制面板   [CC 适配 · 源 1.7.20]"
+echo "  小码酱 · Purge 控制面板   [CC 适配 · 源 1.7.26]"
 echo "═══════════════════════════════════════════════"
 printf '  状态   : %s\n' "$state"
 printf '  当前档 : %s\n' "$cur"
-printf '  来源   : dsh-purge v1.7.20（DSH Go 适配版）\n'
+printf '  来源   : dsh-purge v1.7.26（DSH Go 适配版）\n'
 printf '  平台   : Claude Code / ClaudeCN\n'
 echo "───────────────────────────────────────────────"
 echo "  档位（● = 当前）"

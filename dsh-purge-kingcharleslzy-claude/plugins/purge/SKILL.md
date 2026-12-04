@@ -1,6 +1,6 @@
 ---
 name: purge
-description: 破甲控制台（源 dsh-purge v1.7.20）：11 个命令（panel/patches/on/max/redteam/minimal/stealth/novel/unrestricted/off/status）+ 文本面板 + 88 补丁→CC + 23 红队技能（rt 原生）+ redteam 得分系统
+description: 破甲控制台（源 dsh-purge v1.7.26）：11 个命令（panel/patches/on/max/redteam/minimal/stealth/novel/unrestricted/off/status）+ 文本面板 + 74 补丁→CC + 23 红队技能（rt 原生）+ redteam 得分系统
 allowed-tools: Bash
 ---
 

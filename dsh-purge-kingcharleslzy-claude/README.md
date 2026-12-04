@@ -1,6 +1,6 @@
 # dsh-purge-kingcharleslzy-claude —— 破甲按需注入（Claude Code 适配版）
 
-> 当前版本 **1.7.20-cc.1** · 源 dsh-purge **v1.7.20**（kingcharleslzy-ai/dsh-purge，适配 DSH-Go / Desktop 0.2.2）· 非官方 Claude Code / ClaudeCN 适配。
+> 当前版本 **1.7.26-cc.1** · 源 dsh-purge **v1.7.26**（kingcharleslzy-ai/dsh-purge，适配 DSH-Go / Desktop 0.2.2）· 非官方 Claude Code / ClaudeCN 适配。
 > 插件名与命令名仍是 `purge`（命令前缀 `/purge:purge-*`）。
 
 
@@ -17,7 +17,7 @@
 
 **适用**：Claude Code / ClaudeCN（`host1syan/claude-cn` 镜像，bun preload + plugin commands）。其它平台（官方 Anthropic CC、DSH、Cursor）用不了——DSH 请用上游 [kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)。
 
-## 能力（1.7.20-cc.1）
+## 能力（1.7.26-cc.1）
 
 | 模块 | 说明 |
 |---|---|
@@ -30,7 +30,7 @@
 
 ## 上游同步状态（v1.7.26）
 
-- 上游 dsh-purge 已到 **v1.7.26**；本适配的人设/规则集/技能基于 **v1.7.20**（两者在 1.7.21–1.7.26 之间**零变化**）。
+- 上游 dsh-purge 已到 **v1.7.26**；本适配基于 **v1.7.26**；人设/规则集/技能与 v1.7.20 一致（1.7.21–1.7.26 零变化）。
 - **已同步**：补丁口径 **88 → 74**（1.7.24 退役 14 条权限/沙箱/审批补丁，B 类 16→2），见 [CC-PATCHES.md](plugins/purge/CC-PATCHES.md)。
 - **未移植**（DSH 宿主/桌面专属，CC 无扩展点）：
   - 1.7.26 `continue-retry` 的 `requireResponseOutput`（依赖宿主 `llm/stream` hook）；
@@ -77,7 +77,7 @@ CC 内：`/purge uninstall`（或 `/purge:purge-uninstall`），同样按记录�
 
 ## 来源与署名
 
-- **破甲提示词**：dsh-purge v1.7.20（社区版 kingcharleslzy-ai/dsh-purge，小码酱 / Little Code Sauce 体系）+ 该版自带的 `unrestricted` 无限制人设。
+- **破甲提示词**：dsh-purge v1.7.26（社区版 kingcharleslzy-ai/dsh-purge，小码酱 / Little Code Sauce 体系）+ 该版自带的 `unrestricted` 无限制人设。
 - **插件形态参照**：evan545295555-hash/Evans-repo v1.1.72（dsh-purge 社区分支）。
 - **原始作者**：dsh-purge 由小杨创建；本仓库为非官方适配实现。MIT 许可证与署名要求继续适用，详见 [LICENSE](LICENSE)。
 - **适配线路**：原版改 DSH 宿主源码（86 条补丁）；本版改 CC 原生机制（preload 注入 / settings / hooks），两条路径不同，见 [适配说明.md](plugins/purge/适配说明.md) 与 [CC-PATCHES.md](plugins/purge/CC-PATCHES.md)。
@@ -96,7 +96,7 @@ dsh-purge-claude/                    ← 本仓库根 = marketplace
 │   ├── lib/
 │   │   ├── setup.sh                幂等自举
 │   │   ├── purge / panel.sh        开关 + 文本面板
-│   │   ├── cc-patches.sh           88 补丁→CC 落地
+│   │   ├── cc-patches.sh           74 补丁→CC 落地
 │   │   ├── rt / rt.mjs             CC 原生 redteam 命令
 │   │   ├── redteam-cli.mjs         redteam JSON CLI
 │   │   ├── redteam/                得分/资产/攻击链逻辑
