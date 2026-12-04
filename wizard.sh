@@ -45,6 +45,28 @@ load_core() {
   return 0
 }
 
+ask_components() {
+  {
+    echo ""
+    echo "--- 可选组件（默认只装核心破甲，直接回车跳过）---"
+    echo "  1) 只装核心破甲（默认）"
+    echo "  2) 自定义 agent（子代理套小码酱 / 红队执行角色人格）"
+    echo "       ⚠ 会被 CC 建团校验拒绝，团队将无法创建"
+    echo "  3) 建团修复（修 TeamCreate 的 no-verifiable-source）"
+    echo "       ⚠ 会改 cli.js 并关闭镜像签名校验(unsealed)，需重启"
+    echo "  4) 两个都装（= 2 和 3）"
+    printf "请选择 [1-4，回车=1]: "
+  } >&2
+  local c=""; read -r c || true
+  case "${c:-1}" in
+    2) export DSH_PURGE_AGENTS=1;;
+    3) export DSH_PURGE_TEAMS_FIX=1;;
+    4) export DSH_PURGE_AGENTS=1; export DSH_PURGE_TEAMS_FIX=1;;
+    *) : ;;
+  esac
+  return 0
+}
+
 do_install() {
   local v="${1:-$DEFAULT_VARIANT}"
   echo ""
@@ -55,7 +77,8 @@ do_install() {
     return 1
   fi
   load_core "$v" || return 1
-  PURGE_NO_PROMPT="${PURGE_NO_PROMPT:-1}" pc_install_all
+  ask_components
+  PURGE_NO_PROMPT=1 pc_install_all
 }
 
 do_install_options() {
@@ -158,9 +181,9 @@ while true; do
   echo "══════════════════════════════════════════════"
   echo " dsh-purge · Claude Code 适配版 · 安装向导"
   echo "══════════════════════════════════════════════"
-  echo "  1) 一键安装 / 更新（默认 $DEFAULT_VARIANT，只装核心破甲）"
-  echo "  2) 选择版本后安装（只装核心破甲）"
-  echo "  3) 安装可选组件（自定义 agent / 建团修复）"
+  echo "  1) 一键安装 / 更新（默认 $DEFAULT_VARIANT）→ 会问可选组件"
+  echo "  2) 选择版本后安装 → 选完版本再问可选组件"
+  echo "  3) 只追加可选组件（已装环境，不动核心）"
   echo "  4) 查看当前安装状态"
   echo "  5) 卸载（按已装版本）"
   echo "  6) 只关闭破甲（保留安装）"
