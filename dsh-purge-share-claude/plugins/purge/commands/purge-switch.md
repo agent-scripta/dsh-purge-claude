@@ -1,8 +1,13 @@
 ---
-description: 列出本地可选版本（看当前装在哪个版本）
-allowed-tools: Bash
+description: 切换版本 · 点开后弹出三个版本供选择
+allowed-tools: AskUserQuestion, Bash
 ---
 
-用 Bash 执行下面这一条本地命令，只把输出原样回报，不要读其它文件、不要解释：
+**必须**先用 AskUserQuestion 工具问用户要切到哪个版本，不要自己决定。
+问题写成「切换到哪个 dsh-purge 版本？」，给 3 个选项：
 
-/usr/local/bin/purge switch
+1. `dsh-purge-kingcharleslzy-claude（1.7.26，功能最全）`
+2. `dsh-purge-share-claude（1.1.93，轻量）`
+3. `dsh-purge-evans-claude（1.1.72，轻量）`
+
+拿到答复后执行 `/usr/local/bin/purge switch <对应版本名>`，只回报输出，不要解释。
