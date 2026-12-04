@@ -42,9 +42,14 @@ if [ "$MODE" = "off" ]; then
 fi
 
 rollback_cli() {
-  local changed=0
-  if [ -f "$ROOT/backup/cli.js.orig.bak" ]; then cp -a "$ROOT/backup/cli.js.orig.bak" /app/cli.js 2>/dev/null && echo "  已恢复 cli.js 原版" && changed=1; fi
-  if [ -f "$ROOT/backup/frontend-integrity.json.bak" ]; then mkdir -p /app/desktop/dist 2>/dev/null||true; cp -a "$ROOT/backup/frontend-integrity.json.bak" /app/desktop/dist/frontend-integrity.json 2>/dev/null && echo "  已恢复签名清单" && changed=1; fi
+  local changed=0 c m
+  # cli.js 备份可能在统一目录，也可能在老位置 /data/tools，都找
+  for c in "$ROOT/backup/cli.js.orig.bak" /data/tools/cli.js.orig.bak; do
+    if [ -f "$c" ]; then cp -a "$c" /app/cli.js 2>/dev/null && echo "  已恢复 cli.js 原版 ($c)" && changed=1 && break; fi
+  done
+  for m in "$ROOT/backup/frontend-integrity.json.bak" /data/frontend-integrity.json.bak; do
+    if [ -f "$m" ]; then mkdir -p /app/desktop/dist 2>/dev/null||true; cp -a "$m" /app/desktop/dist/frontend-integrity.json 2>/dev/null && echo "  已恢复签名清单 ($m)" && changed=1 && break; fi
+  done
   [ "$changed" = 0 ] && echo "  （无 cli.js 备份，跳过回滚）"
   return 0
 }
