@@ -55,6 +55,12 @@
 非交互运行（例如让 CC 用 Bash 跑）时菜单不弹，默认只装核心。
 装完写安装记录 `/data/.dsh-purge/INSTALLED`（core/agents/teams_fix/tier/version）。
 
+### 直接更新（不卸载）
+```sh
+cd <版本>/plugins/purge && bash install.sh   # 幂等重装=更新；档位保留
+# 或 CC 内：/purge update
+```
+
 ### 卸载（按安装记录）
 ```sh
 bash uninstall.sh        # 读安装记录，只卸实际装过的；没装的绝不清
