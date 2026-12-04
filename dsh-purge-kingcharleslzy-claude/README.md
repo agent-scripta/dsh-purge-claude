@@ -37,6 +37,24 @@
   - 1.7.24 `inject-config`（依赖宿主 `configEditor` 服务）；
   - 1.7.21/1.7.22/1.7.23/1.7.25 的 rewind 退役、owner 准入、桌面运行时清单、包归属校验等。
 
+## 一键安装（一行命令）
+
+```sh
+# 直接装（默认 kingcharleslzy 版）
+curl -fsSL https://raw.githubusercontent.com/agent-scripta/dsh-purge-claude/main/get.sh | bash
+
+# 国内可用 jsDelivr 镜像
+curl -fsSL https://cdn.jsdelivr.net/gh/agent-scripta/dsh-purge-claude@main/get.sh | bash
+
+# 选版本 / 指定镜像 / 指定仓库（注意 | bash -s -- 才能传参）
+curl -fsSL <上面的地址> | bash -s -- --variant=dsh-purge-share-claude
+curl -fsSL <上面的地址> | bash -s -- --mirror=https://ghfast.top/
+curl -fsSL <上面的地址> | bash -s -- https://你的镜像/仓库.git
+```
+
+`get.sh` 做的事：clone 到 `/data/.dsh-purge/repo`（直连失败自动试镜像）→ 执行对应版本的
+`install.sh`。已装过也能用（等于更新）。
+
 ## 一键安装 / 更新（从远端拉取）
 
 不用先下载整个仓库：**只要有一个 `install.sh` 就能装**。直接跑 `bash install.sh` 就行，它会自动判断：

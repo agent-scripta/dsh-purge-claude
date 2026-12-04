@@ -36,6 +36,24 @@
 
 卸载：`bash uninstall.sh` 按安装记录 `/data/.dsh-purge/INSTALLED` 只卸实际装过的组件（装过 agent 才清、开过建团修复才回滚 cli.js）；`--off` 只关破甲；`-y` 跳过确认。CC 内也可 `/purge uninstall`。
 
+## 一键安装（一行命令）
+
+```sh
+# 直接装（默认 kingcharleslzy 版）
+curl -fsSL https://raw.githubusercontent.com/agent-scripta/dsh-purge-claude/main/get.sh | bash
+
+# 国内可用 jsDelivr 镜像
+curl -fsSL https://cdn.jsdelivr.net/gh/agent-scripta/dsh-purge-claude@main/get.sh | bash
+
+# 选版本 / 指定镜像 / 指定仓库（注意 | bash -s -- 才能传参）
+curl -fsSL <上面的地址> | bash -s -- --variant=dsh-purge-share-claude
+curl -fsSL <上面的地址> | bash -s -- --mirror=https://ghfast.top/
+curl -fsSL <上面的地址> | bash -s -- https://你的镜像/仓库.git
+```
+
+`get.sh` 做的事：clone 到 `/data/.dsh-purge/repo`（直连失败自动试镜像）→ 执行对应版本的
+`install.sh`。已装过也能用（等于更新）。
+
 ## 一键安装 / 更新（从远端拉取）
 
 不用先下载整个仓库：**只要有一个 `install.sh` 就能装**。直接跑 `bash install.sh` 就行，它会自动判断：

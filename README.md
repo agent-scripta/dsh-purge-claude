@@ -15,6 +15,24 @@
 - 通用机制：bun preload 注入 + plugin commands + SessionStart 自愈 + 服务端 cyber-risk 系统提示。
 - 切档联动：切档自动同步 agent（红队→5 个 rt 执行角色，其它档→单个 little-code-sauce）。
 
+## 一键安装（一行命令）
+
+```sh
+# 直接装（默认 kingcharleslzy 版）
+curl -fsSL https://raw.githubusercontent.com/agent-scripta/dsh-purge-claude/main/get.sh | bash
+
+# 国内可用 jsDelivr 镜像
+curl -fsSL https://cdn.jsdelivr.net/gh/agent-scripta/dsh-purge-claude@main/get.sh | bash
+
+# 选版本 / 指定镜像 / 指定仓库（注意 | bash -s -- 才能传参）
+curl -fsSL <上面的地址> | bash -s -- --variant=dsh-purge-share-claude
+curl -fsSL <上面的地址> | bash -s -- --mirror=https://ghfast.top/
+curl -fsSL <上面的地址> | bash -s -- https://你的镜像/仓库.git
+```
+
+`get.sh` 做的事：clone 到 `/data/.dsh-purge/repo`（直连失败自动试镜像）→ 执行对应版本的
+`install.sh`。已装过也能用（等于更新）。
+
 ## 安装 / 卸载（速览，以 kingcharleslzy 版为例，三版相同）
 
 ```sh
