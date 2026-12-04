@@ -98,12 +98,44 @@ ensure_preload() {
   fi
 }
 
+# 统一目录规范：破甲自产文件集中在 /data/dsh-purge，旧路径用软链兼容
+ensure_layout() {
+  local ROOT=/data/dsh-purge
+  mkdir -p "$ROOT/runtime" "$ROOT/source" "$ROOT/backup" "$ROOT/logs" 2>/dev/null || true
+  if [ ! -L /data/dsh-purge-patch ]; then
+    if [ -d /data/dsh-purge-patch ]; then
+      cp -a /data/dsh-purge-patch/. "$ROOT/runtime/" 2>/dev/null || true
+      rm -rf /data/dsh-purge-patch 2>/dev/null || true
+    fi
+    ln -sfn "$ROOT/runtime" /data/dsh-purge-patch 2>/dev/null || true
+  fi
+  if [ ! -L /data/purge-src ]; then
+    if [ -d /data/purge-src ]; then
+      cp -a /data/purge-src/. "$ROOT/source/" 2>/dev/null || true
+      rm -rf /data/purge-src 2>/dev/null || true
+    fi
+    ln -sfn "$ROOT/source" /data/purge-src 2>/dev/null || true
+  fi
+  # 备份也归到 backup/
+  if [ -f /data/tools/cli.js.orig.bak ] && [ ! -L /data/tools/cli.js.orig.bak ]; then
+    cp -a /data/tools/cli.js.orig.bak "$ROOT/backup/" 2>/dev/null || true
+    rm -f /data/tools/cli.js.orig.bak 2>/dev/null || true
+    ln -sfn "$ROOT/backup/cli.js.orig.bak" /data/tools/cli.js.orig.bak 2>/dev/null || true
+  fi
+  if [ -f /data/frontend-integrity.json.bak ] && [ ! -L /data/frontend-integrity.json.bak ]; then
+    cp -a /data/frontend-integrity.json.bak "$ROOT/backup/" 2>/dev/null || true
+    rm -f /data/frontend-integrity.json.bak 2>/dev/null || true
+    ln -sfn "$ROOT/backup/frontend-integrity.json.bak" /data/frontend-integrity.json.bak 2>/dev/null || true
+  fi
+}
+
 is_installed() {
   [ -x /usr/local/bin/purge ] && \
   [ -f "$BASE/inject-prefix.js" ] && \
   grep -q "$MARK" "$PRELOAD" 2>/dev/null
 }
 
+ensure_layout
 if is_installed; then
   # 自愈：每次都校验并修复，静默完成
   lay_runtime
