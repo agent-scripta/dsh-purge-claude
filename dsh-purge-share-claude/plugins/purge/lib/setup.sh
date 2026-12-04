@@ -100,7 +100,7 @@ ensure_preload() {
 
 # 统一目录规范：破甲自产文件集中在 /data/dsh-purge，旧路径用软链兼容
 ensure_layout() {
-  local ROOT=/data/dsh-purge
+  local ROOT=/data/.dsh-purge
   mkdir -p "$ROOT/runtime" "$ROOT/source" "$ROOT/backup" "$ROOT/logs" 2>/dev/null || true
   if [ ! -L /data/dsh-purge-patch ]; then
     if [ -d /data/dsh-purge-patch ]; then
