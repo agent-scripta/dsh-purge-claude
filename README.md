@@ -15,16 +15,18 @@
 - 通用机制：bun preload 注入 + plugin commands + SessionStart 自愈 + 服务端 cyber-risk 系统提示。
 - 切档联动：切档自动同步 agent（红队→5 个 rt 执行角色，其它档→单个 little-code-sauce）。
 
-## 交互向导（选版本 / 卸载）
 
-**远程拉取只由 `get.sh` 负责**；`wizard.sh` 是纯本地交互（不联网）。
+## 一键安装 / 交互向导
 
 ```sh
-# 一条命令：拉代码 + 进交互向导（可装/选版本/卸载）
-curl -fsSL https://raw.githubusercontent.com/agent-scripta/dsh-purge-claude/main/get.sh | bash -s -- --interactive
+# 默认：拉代码 + 进交互向导（选版本 / 查看 / 卸载）
+curl -fsSL https://raw.githubusercontent.com/agent-scripta/dsh-purge-claude/main/get.sh | bash
 
-# 本地已有代码时直接进向导
-bash /data/.dsh-purge/repo/wizard.sh
+# 非交互：直接装默认版本（kingcharleslzy）
+curl -fsSL https://raw.githubusercontent.com/agent-scripta/dsh-purge-claude/main/get.sh | bash -s -- --no
+
+# 国内镜像（jsDelivr）
+curl -fsSL https://cdn.jsdelivr.net/gh/agent-scripta/dsh-purge-claude@main/get.sh | bash
 ```
 
 向导菜单：
@@ -38,32 +40,21 @@ bash /data/.dsh-purge/repo/wizard.sh
  0) 退出
 ```
 
-> 三个入口（`install.sh` / `get.sh` / `wizard.sh`）互不调用，都 `source lib/install-core.sh`，逻辑只有一份。
-
-## 一键安装（一行命令）
-
-```sh
-# 默认：拉代码后进交互向导（可选版本 / 卸载）
-curl -fsSL https://raw.githubusercontent.com/agent-scripta/dsh-purge-claude/main/get.sh | bash
-
-# 非交互：直接装默认版本（kingcharleslzy）
-curl -fsSL https://raw.githubusercontent.com/agent-scripta/dsh-purge-claude/main/get.sh | bash -s -- --no
-
-# 国内镜像（jsDelivr）
-curl -fsSL https://cdn.jsdelivr.net/gh/agent-scripta/dsh-purge-claude@main/get.sh | bash
-```
-
 | 参数 | 作用 |
 |---|---|
-| （无） | 拉代码 + **进交互向导**（需要终端） |
+| （无） | 拉代码 + **进交互向导** |
 | `--no` / `-y` / `--non-interactive` | 非交互，直接装默认版本 |
 | `--variant=<名称>` | 指定版本 |
 | `--mirror=<前缀>` | 镜像加速前缀 |
 | `https://xxx.git`（位置参数） | 指定仓库地址 |
 
-> `curl ... | bash` 时 stdin 是管道，脚本会改用 `/dev/tty` 拿真实终端；
-> 若环境没有终端（如 CI / 无 -t 的 docker exec），会自动降级为非交互并提示。
+**分工**：远程拉取只由 `get.sh` 负责；`wizard.sh` 是纯本地交互（不联网，读已拉好的
+`/data/.dsh-purge/repo`）。
 
+> `curl ... | bash` 时 stdin 是管道，脚本改用 `/dev/tty` 取真实终端；没有终端
+> （CI / 无 `-t` 的 docker exec）会自动降级为非交互并提示。
+>
+> 三个入口（`install.sh` / `get.sh` / `wizard.sh`）互不调用，都 `source lib/install-core.sh`，逻辑只有一份。
 
 ## 安装 / 卸载（速览，以 kingcharleslzy 版为例，三版相同）
 
@@ -76,3 +67,33 @@ bash uninstall.sh    # 按安装记录自动卸载（装什么卸什么）；--o
 - 安装记录：`/data/.dsh-purge/INSTALLED`；破甲自产文件统一在 `/data/.dsh-purge/{runtime,source,backup,logs}`（旧路径 `/data/dsh-purge-patch`、`/data/purge-src` 为软链）。
 - CC 本体（ClaudeCN 容器）由镜像/容器管理，本仓库只管**破甲插件层**。
 - **团队**：用 CC 内置 agent 即可正常创建（插件无 `agents/` 目录时）；团队成员也带破甲（注入），无需自定义 agent。
+
+## 项目结构
+
+```
+dsh-purge-claude/                       ← 仓库根（marketplace + 一键入口）
+├── .claude-plugin/marketplace.json
+├── get.sh                              唯一远程入口：拉代码（--no 非交互）
+├── wizard.sh                           纯本地交互向导（选版本/状态/卸载）
+├── README.md / 适配说明.md
+└── <版本目录>/
+    ├── .claude-plugin/marketplace.json
+    ├── README.md / 适配说明.md / LICENSE
+    └── plugins/purge/
+        ├── .claude-plugin/plugin.json
+        ├── SKILL.md / 命令清单.md
+        ├── commands/                   /purge:purge-* 命令
+        ├── hooks/                      SessionStart 自愈
+        ├── skills/                     红队技能（仅 kingcharleslzy 版）
+        ├── lib/
+        │   ├── install-core.sh         ★ 安装/卸载公共核心（三个入口共享）
+        │   ├── autostart.d/            ★ 自启钩子模板（单一来源）
+        │   ├── purge-root.conf/.sh/.js ★ 唯一根目录配置 + 读取器
+        │   ├── setup.sh / bootstrap.sh 幂等自举与自愈
+        │   ├── inject-prefix.js        preload 注入
+        │   ├── purge / panel.sh        开关 + 文本面板
+        │   ├── rt / rt.mjs / redteam/  redteam 命令与逻辑（仅 kingcharleslzy 版）
+        │   └── rulesets/               规则集
+        ├── install.sh                 薄壳：定位/自举 + source install-core.sh
+        └── uninstall.sh               薄壳：source install-core.sh + pc_uninstall
+```

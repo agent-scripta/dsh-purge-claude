@@ -37,10 +37,13 @@
 
 卸载：`bash uninstall.sh` 按安装记录 `/data/.dsh-purge/INSTALLED` 只卸实际装过的组件（装过 agent 才清、开过建团修复才回滚 cli.js）；`--off` 只关破甲；`-y` 跳过确认。CC 内也可 `/purge uninstall`。
 
-## 一键安装（一行命令）
+
+
+
+## 一键安装 / 交互向导
 
 ```sh
-# 默认：拉代码后进交互向导（可选版本 / 卸载）
+# 默认：拉代码 + 进交互向导（选版本 / 查看 / 卸载）
 curl -fsSL https://raw.githubusercontent.com/agent-scripta/dsh-purge-claude/main/get.sh | bash
 
 # 非交互：直接装默认版本（kingcharleslzy）
@@ -48,30 +51,6 @@ curl -fsSL https://raw.githubusercontent.com/agent-scripta/dsh-purge-claude/main
 
 # 国内镜像（jsDelivr）
 curl -fsSL https://cdn.jsdelivr.net/gh/agent-scripta/dsh-purge-claude@main/get.sh | bash
-```
-
-| 参数 | 作用 |
-|---|---|
-| （无） | 拉代码 + **进交互向导**（需要终端） |
-| `--no` / `-y` / `--non-interactive` | 非交互，直接装默认版本 |
-| `--variant=<名称>` | 指定版本 |
-| `--mirror=<前缀>` | 镜像加速前缀 |
-| `https://xxx.git`（位置参数） | 指定仓库地址 |
-
-> `curl ... | bash` 时 stdin 是管道，脚本会改用 `/dev/tty` 拿真实终端；
-> 若环境没有终端（如 CI / 无 -t 的 docker exec），会自动降级为非交互并提示。
-
-
-## 交互向导（选版本 / 卸载）
-
-**远程拉取只由 `get.sh` 负责**；`wizard.sh` 是纯本地交互（不联网）。
-
-```sh
-# 一条命令：拉代码 + 进交互向导（可装/选版本/卸载）
-curl -fsSL https://raw.githubusercontent.com/agent-scripta/dsh-purge-claude/main/get.sh | bash -s -- --interactive
-
-# 本地已有代码时直接进向导
-bash /data/.dsh-purge/repo/wizard.sh
 ```
 
 向导菜单：
@@ -85,44 +64,21 @@ bash /data/.dsh-purge/repo/wizard.sh
  0) 退出
 ```
 
-> 三个入口（`install.sh` / `get.sh` / `wizard.sh`）互不调用，都 `source lib/install-core.sh`，逻辑只有一份。
-
-## 一键安装 / 更新（从远端拉取）
-
-不用先下载整个仓库：**只要有一个 `install.sh` 就能装**。直接跑 `bash install.sh` 就行，它会自动判断：
-
-| 你在哪 | `bash install.sh` 会做什么 |
+| 参数 | 作用 |
 |---|---|
-| 任意空目录（只有这一个脚本） | 自动 clone 到 `/data/.dsh-purge/repo` 再安装 |
-| 仓库根 / 版本根 | 自动定位到 `<版本>/plugins/purge/` 再安装 |
-| `<版本>/plugins/purge/` | 直接安装当前这份代码 |
+| （无） | 拉代码 + **进交互向导** |
+| `--no` / `-y` / `--non-interactive` | 非交互，直接装默认版本 |
+| `--variant=<名称>` | 指定版本 |
+| `--mirror=<前缀>` | 镜像加速前缀 |
+| `https://xxx.git`（位置参数） | 指定仓库地址 |
 
-```sh
-bash install.sh                                # 默认：需要时自动拉取
-bash install.sh --variant=dsh-purge-share-claude
-bash install.sh --from-git                     # 强制拉远端最新（即使在完整仓库里）
-PURGE_REPO=https://镜像/你的仓库.git bash install.sh
-```
+**分工**：远程拉取只由 `get.sh` 负责；`wizard.sh` 是纯本地交互（不联网，读已拉好的
+`/data/.dsh-purge/repo`）。
 
-> `--from-git` 不是必须的，只在「已在完整仓库里、但想强制拉远端最新」时才需要。
-
-可覆盖的变量：
-
-| 变量 / 参数 | 默认 | 说明 |
-|---|---|---|
-| `PURGE_REPO` / `--repo=URL` | `https://github.com/agent-scripta/dsh-purge-claude.git` | 仓库地址 |
-| `PURGE_MIRROR` | `https://ghfast.top/` | 直连失败时自动试的加速前缀 |
-| `PURGE_VARIANT` / `--variant=` | `dsh-purge-kingcharleslzy-claude` | 装哪一版 |
-
-代码落在 `/data/.dsh-purge/repo`（持久），以后更新就在它上面 `git fetch + reset`。
-
-### 更新（不卸载）
-
-```sh
-purge update          # CC 内 /purge update；会 fetch+reset 到远端最新，再幂等重装
-```
-
-档位、可选组件选择都会保留。
+> `curl ... | bash` 时 stdin 是管道，脚本改用 `/dev/tty` 取真实终端；没有终端
+> （CI / 无 `-t` 的 docker exec）会自动降级为非交互并提示。
+>
+> 三个入口（`install.sh` / `get.sh` / `wizard.sh`）互不调用，都 `source lib/install-core.sh`，逻辑只有一份。
 
 ## 安装 / 卸载
 
@@ -316,3 +272,30 @@ dsh-purge-claude-1.1.93-share/     ← 本 GitHub 仓库根 = marketplace
 ## 验证
 
 全新 ClaudeCN 容器上端到端：`plugin marketplace add` + `plugin install` → `/purge:purge-status` 触发自举（无需重启）→ `/purge:purge-redteam` → 新会话答"小码酱，红队评测模式"；`/purge:purge-off` → 恢复正常。全部通过。
+
+## 项目结构
+
+```
+<版本目录>/                             ← 本目录 = marketplace 根
+├── .claude-plugin/marketplace.json
+├── README.md / 适配说明.md / LICENSE
+└── plugins/purge/
+    ├── .claude-plugin/plugin.json
+    ├── SKILL.md / 命令清单.md
+    ├── commands/                       /purge:purge-* 命令
+    ├── hooks/                          SessionStart 自愈
+    ├── skills/                         红队技能（仅 kingcharleslzy 版）
+    ├── lib/
+    │   ├── install-core.sh             ★ 安装/卸载公共核心（与 get/wizard 共享）
+    │   ├── autostart.d/                ★ 自启钩子模板（单一来源）
+    │   ├── purge-root.conf/.sh/.js     ★ 唯一根目录配置 + 读取器
+    │   ├── setup.sh / bootstrap.sh     幂等自举与自愈
+    │   ├── inject-prefix.js            preload 注入
+    │   ├── purge / panel.sh            开关 + 文本面板
+    │   ├── rt / rt.mjs / redteam/      redteam 命令与逻辑（仅 kingcharleslzy 版）
+    │   └── rulesets/                   规则集
+    ├── install.sh                     薄壳：定位/自举 + source install-core.sh
+    └── uninstall.sh                   薄壳：source install-core.sh + pc_uninstall
+```
+
+> 仓库根还有 `get.sh`（唯一远程入口）与 `wizard.sh`（本地交互向导）。
