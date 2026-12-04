@@ -11,6 +11,16 @@ REPO_ROOT="$(cd "$HERE/../.." && pwd)"   # = .../purge-github（marketplace 根�
 BUN="${BUN_BIN:-/root/.bun/bin/bun}"
 CLI_DIR=/app
 
+# ── 就地定位：install.sh 被放在仓库根/版本根时，自动转到 plugins/purge/install.sh ──
+if [ ! -f "$HERE/lib/setup.sh" ]; then
+  for _c in "$HERE/plugins/purge" "$HERE"/*/plugins/purge; do
+    if [ -f "$_c/install.sh" ] && [ -f "$_c/lib/setup.sh" ]; then
+      echo "==> 定位到插件目录: $_c"
+      exec bash "$_c/install.sh" "$@"
+    fi
+  done
+fi
+
 # ── 自举：本脚本不在完整仓库里（或显式 --from-git）→ 先从远端拉取再装 ──
 # 用法示例：
 #   bash install.sh                          # 仓库内直接装
