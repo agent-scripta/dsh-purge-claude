@@ -73,7 +73,8 @@ do_install() {
   fetch_repo || return 1
   local inst="$DST/$v/plugins/purge/install.sh"
   [ -f "$inst" ] || { echo "!! 找不到 $inst" >&2; return 1; }
-  _DSH_PURGE_BOOTSTRAPPED=1 bash "$inst"
+  # PURGE_NO_PROMPT=1：跳过 install.sh 自己的菜单（避免和向导菜单打架，默认只装核心）
+  PURGE_NO_PROMPT=1 _DSH_PURGE_BOOTSTRAPPED=1 bash "$inst"
 }
 
 show_state() {
