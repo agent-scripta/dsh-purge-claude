@@ -39,20 +39,27 @@
 ## 一键安装（一行命令）
 
 ```sh
-# 直接装（默认 kingcharleslzy 版）
+# 默认：拉代码后进交互向导（可选版本 / 卸载）
 curl -fsSL https://raw.githubusercontent.com/agent-scripta/dsh-purge-claude/main/get.sh | bash
 
-# 国内可用 jsDelivr 镜像
-curl -fsSL https://cdn.jsdelivr.net/gh/agent-scripta/dsh-purge-claude@main/get.sh | bash
+# 非交互：直接装默认版本（kingcharleslzy）
+curl -fsSL https://raw.githubusercontent.com/agent-scripta/dsh-purge-claude/main/get.sh | bash -s -- --no
 
-# 选版本 / 指定镜像 / 指定仓库（注意 | bash -s -- 才能传参）
-curl -fsSL <上面的地址> | bash -s -- --variant=dsh-purge-share-claude
-curl -fsSL <上面的地址> | bash -s -- --mirror=https://ghfast.top/
-curl -fsSL <上面的地址> | bash -s -- https://你的镜像/仓库.git
+# 国内镜像（jsDelivr）
+curl -fsSL https://cdn.jsdelivr.net/gh/agent-scripta/dsh-purge-claude@main/get.sh | bash
 ```
 
-`get.sh` 做的事：clone 到 `/data/.dsh-purge/repo`（直连失败自动试镜像）→ 执行对应版本的
-`install.sh`。已装过也能用（等于更新）。
+| 参数 | 作用 |
+|---|---|
+| （无） | 拉代码 + **进交互向导**（需要终端） |
+| `--no` / `-y` / `--non-interactive` | 非交互，直接装默认版本 |
+| `--variant=<名称>` | 指定版本 |
+| `--mirror=<前缀>` | 镜像加速前缀 |
+| `https://xxx.git`（位置参数） | 指定仓库地址 |
+
+> `curl ... | bash` 时 stdin 是管道，脚本会改用 `/dev/tty` 拿真实终端；
+> 若环境没有终端（如 CI / 无 -t 的 docker exec），会自动降级为非交互并提示。
+
 
 ## 交互向导（选版本 / 卸载）
 
