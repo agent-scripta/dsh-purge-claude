@@ -291,6 +291,7 @@ mkdir -p "$PURGE_ROOT" 2>/dev/null || true
   echo "# dsh-purge 安装记录 — uninstall 依据此文件按实际安装卸载"
   echo "version=1.1.93-cc.1"
   echo "date=$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || echo unknown)"
+  echo "variant=$(basename "${REPO_ROOT:-$HERE/../..}")"
   echo "core=1"
   echo "agents=$([ -f "$BASE/.opt-agents" ] && echo 1 || echo "${DSH_PURGE_AGENTS:-0}")"
   echo "teams_fix=$([ -f "$BASE/.teams-fix" ] && echo 1 || echo "${DSH_PURGE_TEAMS_FIX:-0}")"
