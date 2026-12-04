@@ -23,23 +23,34 @@ if [ ! -f "$HERE/lib/setup.sh" ]; then
 fi
 
 # ── 自举：本脚本不在完整仓库里（或显式 --from-git）→ 先从远端拉取再装 ──
-# 用法示例：
-#   bash install.sh                          # 仓库内直接装
-#   bash install.sh --from-git               # 不管在哪，都拉最新代码再装
+# 用法：
+#   bash install.sh                                  # 需要时自动拉取
+#   bash install.sh https://xx.xx/仓库.git            # 位置参数直接给仓库地址
 #   bash install.sh --from-git --variant=dsh-purge-share-claude
-#   PURGE_REPO=https://... bash install.sh --from-git
+#   bash install.sh --mirror=https://ghfast.top/     # 指定加速前缀
+#   PURGE_REPO=... PURGE_MIRROR=... bash install.sh
 PURGE_REPO="${PURGE_REPO:-https://github.com/agent-scripta/dsh-purge-claude.git}"
-PURGE_MIRROR="${PURGE_MIRROR:-https://ghfast.top/}"
+PURGE_MIRROR="${PURGE_MIRROR:-}"
 PURGE_VARIANT="${PURGE_VARIANT:-dsh-purge-kingcharleslzy-claude}"
 _pf_from_git=0
 for _a in "$@"; do
   case "$_a" in
     --from-git|--update) _pf_from_git=1;;
     --repo=*) PURGE_REPO="${_a#--repo=}";;
+    --mirror=*) PURGE_MIRROR="${_a#--mirror=}";;
     --variant=*) PURGE_VARIANT="${_a#--variant=}";;
+    -*) : ;;
+    *) [ -n "$_a" ] && PURGE_REPO="$_a" ;;   # 位置参数 = 仓库地址
   esac
 done
 _pf_full_repo() { [ -f "$HERE/lib/setup.sh" ] && [ -f "$HERE/../../.claude-plugin/marketplace.json" ]; }
+_pf_usage_tail() {
+  echo "   可用的写法：" >&2
+  echo "     bash install.sh https://你的镜像/仓库.git      # 直接给仓库地址" >&2
+  echo "     bash install.sh --mirror=https://ghfast.top/   # 用加速前缀" >&2
+  echo "     PURGE_REPO=<地址> PURGE_MIRROR=<前缀> bash install.sh" >&2
+}
+_pf_norm() { case "$1" in */) printf '%s' "$1";; *) printf '%s/' "$1";; esac; }
 if [ "${_DSH_PURGE_BOOTSTRAPPED:-0}" = "1" ]; then :
 elif [ "$_pf_from_git" = "1" ] || ! _pf_full_repo; then
   _pf_root="${DSH_PURGE_ROOT:-}"
@@ -51,10 +62,10 @@ elif [ "$_pf_from_git" = "1" ] || ! _pf_full_repo; then
   fi
   [ -n "$_pf_root" ] || _pf_root=/data/.dsh-purge
   _pf_dst="$_pf_root/repo"
-  echo "==> 从远端拉取代码: $PURGE_REPO"
-  echo "    -> $_pf_dst"
   mkdir -p "$_pf_root" 2>/dev/null || true
-  _pf_ok=0
+  if ! command -v git >/dev/null 2>&1; then
+    echo "!! 未找到 git，无法从远端拉取" >&2; _pf_usage_tail; exit 1
+  fi
   _pf_try() {
     if [ -d "$_pf_dst/.git" ]; then
       git -C "$_pf_dst" fetch --depth 1 origin 2>&1 | tail -2 || return 1
@@ -65,19 +76,47 @@ elif [ "$_pf_from_git" = "1" ] || ! _pf_full_repo; then
     fi
     return 0
   }
-  if command -v git >/dev/null 2>&1; then
-    _pf_try "$PURGE_REPO" && _pf_ok=1
-    if [ "$_pf_ok" != "1" ] && [ -n "$PURGE_MIRROR" ]; then
-      echo "==> 直连失败，改用镜像: ${PURGE_MIRROR}${PURGE_REPO}"
-      _pf_try "${PURGE_MIRROR}${PURGE_REPO}" && _pf_ok=1
+  _pf_attempt() {
+    # $1=候选URL列表；成功返回0并设 _pf_used
+    local u
+    for u in $1; do
+      echo "==> 尝试: $u"
+      echo "    -> $_pf_dst"
+      if _pf_try "$u"; then _pf_ok=1; _pf_used="$u"; return 0; fi
+      echo "    （失败，换下一个）"
+    done
+    return 1
+  }
+  _pf_ok=0; _pf_used=""
+  _pf_cands="$PURGE_REPO"
+  [ -n "$PURGE_MIRROR" ] && _pf_cands="$_pf_cands $(_pf_norm "$PURGE_MIRROR")$PURGE_REPO"
+  if [ "${PURGE_NO_MIRROR:-0}" != "1" ]; then
+    for _m in https://ghfast.top/ https://ghproxy.net/ https://mirror.ghproxy.com/; do
+      _pf_cands="$_pf_cands ${_m}$PURGE_REPO"
+    done
+  fi
+  _pf_attempt "$_pf_cands" || true
+  # 都失败：交互询问镜像地址（有终端时）
+  if [ "$_pf_ok" != "1" ] && [ -t 0 ]; then
+    echo "" >&2
+    echo "!! 拉取失败：$PURGE_REPO" >&2
+    _pf_usage_tail
+    printf "   请输入可用镜像/仓库地址（直接回车放弃）：" >&2
+    _pf_in=""; read -r _pf_in || true
+    if [ -n "$_pf_in" ]; then
+      case "$_pf_in" in
+        *://*.git|*://*.git/*|*git@*) _pf_cands="$_pf_in";;
+        *) _pf_cands="$(_pf_norm "$_pf_in")$PURGE_REPO";;
+      esac
+      echo "==> 用你给的地址重试" >&2
+      _pf_attempt "$_pf_cands" || true
     fi
-  else
-    echo "!! 未找到 git，无法从远端拉取" >&2
   fi
   if [ "$_pf_ok" != "1" ]; then
-    echo "!! 拉取失败。请手动放置仓库，或设置 PURGE_MIRROR / PURGE_REPO 后重试" >&2
+    echo "!! 拉取失败，已尝试全部镜像。请手动放置仓库，或用上面任一写法重试" >&2
     exit 1
   fi
+  echo "==> 已使用: $_pf_used"
   _pf_src="$_pf_dst/$PURGE_VARIANT/plugins/purge/install.sh"
   [ -f "$_pf_src" ] || { echo "!! 仓库里找不到版本: $PURGE_VARIANT" >&2; exit 1; }
   echo "==> 执行 $_pf_src"
