@@ -68,6 +68,8 @@ elif [ "$_pf_from_git" = "1" ] || ! _pf_full_repo; then
   fi
   _pf_try() {
     if [ -d "$_pf_dst/.git" ]; then
+      # 关键：把 origin 切到本次候选地址，避免用旧地址"假成功"
+      git -C "$_pf_dst" remote set-url origin "$1" 2>/dev/null || true
       git -C "$_pf_dst" fetch --depth 1 origin 2>&1 | tail -2 || return 1
       git -C "$_pf_dst" reset --hard origin/HEAD 2>&1 | tail -1 || git -C "$_pf_dst" reset --hard origin/main 2>&1 | tail -1
     else
