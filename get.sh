@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# dsh-purge(CC 适配版) 一键安装/更新引导脚本
+# 用法：
+#   bash get.sh                                   # 默认装 kingcharleslzy 版
+#   bash get.sh --variant=dsh-purge-share-claude
+#   bash get.sh https://你的镜像/仓库.git --from-git
+#   bash get.sh --mirror=https://ghfast.top/
+#   curl -fsSL <raw 地址>/get.sh | bash
+set -uo pipefail
+
+REPO="${PURGE_REPO:-https://github.com/agent-scripta/dsh-purge-claude.git}"
+MIRROR="${PURGE_MIRROR:-}"
+VARIANT="${PURGE_VARIANT:-dsh-purge-kingcharleslzy-claude}"
+ROOT="${DSH_PURGE_ROOT:-/data/.dsh-purge}"
+FROM_GIT=0
+
+for a in "$@"; do
+  case "$a" in
+    --from-git|--update) FROM_GIT=1;;
+    --repo=*)    REPO="${a#--repo=}";;
+    --mirror=*)  MIRROR="${a#--mirror=}";;
+    --variant=*) VARIANT="${a#--variant=}";;
+    --root=*)    ROOT="${a#--root=}";;
+    -h|--help)   sed -n '2,8p' "$0"; exit 0;;
+    -*) : ;;
+    *) [ -n "$a" ] && REPO="$a" ;;
+  esac
+done
+
+DST="$ROOT/repo"
+norm() { case "$1" in */) printf '%s' "$1";; *) printf '%s/' "$1";; esac; }
+
+echo "==> dsh-purge 一键安装"
+echo "    仓库   : $REPO"
+echo "    版本   : $VARIANT"
+echo "    目标   : $DST"
+
+if ! command -v git >/dev/null 2>&1; then
+  echo "!! 需要 git，请先安装：apt-get update && apt-get install -y git" >&2
+  exit 1
+fi
+mkdir -p "$ROOT" 2>/dev/null || true
+
+CANDS="$REPO"
+[ -n "$MIRROR" ] && CANDS="$CANDS $(norm "$MIRROR")$REPO"
+[ "${PURGE_NO_MIRROR:-0}" = "1" ] || CANDS="$CANDS https://ghfast.top/$REPO https://ghproxy.net/$REPO"
+
+try() {
+  if [ -d "$DST/.git" ]; then
+    git -C "$DST" remote set-url origin "$1" 2>/dev/null || true
+    git -C "$DST" fetch --depth 1 origin 2>&1 | tail -2 || return 1
+    git -C "$DST" reset --hard origin/HEAD 2>&1 | tail -1 || git -C "$DST" reset --hard origin/main 2>&1 | tail -1
+  else
+    rm -rf "$DST"
+    git clone --depth 1 "$1" "$DST" 2>&1 | tail -3 || return 1
+  fi
+  return 0
+}
+
+OK=0; USED=""
+for u in $CANDS; do
+  echo "==> 尝试: $u"
+  if try "$u"; then OK=1; USED="$u"; break; fi
+  echo "    （失败，换下一个）"
+done
+
+if [ "$OK" != "1" ] && [ -t 0 ]; then
+  echo ""
+  echo "!! 拉取失败：$REPO"
+  printf "   请输入可用镜像前缀或仓库地址（回车放弃）："
+  IN=""; read -r IN || true
+  if [ -n "$IN" ]; then
+    case "$IN" in
+      *://*.git|*git@*) C="$IN";;
+      *) C="$(norm "$IN")$REPO";;
+    esac
+    echo "==> 用你给的地址重试"
+    try "$C" && { OK=1; USED="$C"; }
+  fi
+fi
+
+if [ "$OK" != "1" ]; then
+  echo "" >&2
+  echo "!! 拉取失败，已试过全部候选" >&2
+  echo "   可用的写法：" >&2
+  echo "     bash get.sh https://你的镜像/仓库.git" >&2
+  echo "     bash get.sh --mirror=https://ghfast.top/" >&2
+  echo "     PURGE_REPO=<地址> PURGE_MIRROR=<前缀> bash get.sh" >&2
+  exit 1
+fi
+
+echo "==> 已使用: $USED"
+INST="$DST/$VARIANT/plugins/purge/install.sh"
+if [ ! -f "$INST" ]; then
+  echo "!! 仓库里没有版本 $VARIANT，可选：$(ls -1 "$DST" 2>/dev/null | tr '\n' ' ')" >&2
+  exit 1
+fi
+echo "==> 执行安装: $INST"
+export _DSH_PURGE_BOOTSTRAPPED=1
+exec bash "$INST"
