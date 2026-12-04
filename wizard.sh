@@ -211,7 +211,7 @@ while true; do
   c=""; read -r c || true
   case "${c:-1}" in
     1) rc=0; do_install "$DEFAULT_VARIANT" || rc=$?; if [ "$rc" = "10" ]; then continue; fi; break;;
-    2) v="$(pick_variant)"; if [ -z "$v" ]; then continue; fi
+    2) v="$(pick_variant)"; if [ -z "$v" ]; then echo "  已返回上一级"; continue; fi
        rc=0; do_install "$v" || rc=$?; if [ "$rc" = "10" ]; then continue; fi; break;;
     3) rc=0; do_install_options || rc=$?; if [ "$rc" = "10" ]; then continue; fi; break;;
     4) show_state;;
