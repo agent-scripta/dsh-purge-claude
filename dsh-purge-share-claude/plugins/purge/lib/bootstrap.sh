@@ -32,6 +32,10 @@ sync_cyberrisk() {
 # 根因：source=userSettings/plugin 的 agent 缺 sourceFilePath/sourceContentHash，
 #       Ja_ 抛 "Agent preset has no verifiable source" → 任一 agent 抛错即中止整个 TeamCreate。
 ensure_teams_patch() {
+  # 【默认关闭】破甲只是替换提示词，不改 cli.js。
+  # 建团(TeamCreate)修复需要改 cli.js，而新镜像对 cli.js 有签名校验，会连带 unsealed。
+  # 所以默认不碰；确实要修建团时显式开：DSH_PURGE_TEAMS_FIX=1
+  [ "${DSH_PURGE_TEAMS_FIX:-0}" = "1" ] || return 0
   # 新镜像对 cli.js 做【签名】完整性校验，改了 cli.js 必须同时 unsealed（移除签名清单），
   # 否则 WS 预启动报 "Bundled resource failed integrity check: cli.js"。下次容器重启后生效。
   local FI=/app/desktop/dist/frontend-integrity.json

@@ -31,9 +31,14 @@ sync_cri() {
 
 sync_agent() {
   local r="${1:-}"
-  command -v docker >/dev/null 2>&1 || return 0
-  if [ -f "$BASE/agent-link.js" ]; then
-    docker cp "$BASE/agent-link.js" claude-cn:/data/dsh-purge-patch/agent-link.js 2>/dev/null || true
+  local J="$BASE/agent-link.js"
+  [ -f "$J" ] || return 0
+  # 容器内（无 docker）：直接跑 bun
+  if command -v bun >/dev/null 2>&1; then bun "$J" "$r" >/dev/null 2>&1 && return 0; fi
+  if [ -x /root/.bun/bin/bun ]; then /root/.bun/bin/bun "$J" "$r" >/dev/null 2>&1 && return 0; fi
+  # 宿主机场景：进容器跑
+  if command -v docker >/dev/null 2>&1; then
+    docker cp "$J" claude-cn:/data/dsh-purge-patch/agent-link.js 2>/dev/null || true
     [ -d "$BASE/agents-templates" ] && docker cp "$BASE/agents-templates/." claude-cn:/data/dsh-purge-patch/agents-templates/ 2>/dev/null || true
     docker exec claude-cn /root/.bun/bin/bun /data/dsh-purge-patch/agent-link.js "$r" >/dev/null 2>&1 || true
   fi

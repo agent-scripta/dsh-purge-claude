@@ -22,14 +22,17 @@ sync_cri() {
 # 切档后同步子智能体人格（失败不影响切档）
 sync_agent() {
   local r="${1:-}"
-  # 优先用随包 node 版（互斥清理更可靠）；容器内 bun/node 可用
-  local LINK="$BASE/agent-link.js"
-  if [ -f "$LINK" ]; then
-    local js=""
-    command -v bun >/dev/null 2>&1 && js="bun" || { command -v node >/dev/null 2>&1 && js="node"; }
-    if [ -n "$js" ]; then $js "$LINK" "$r" >/dev/null 2>&1 && return 0; fi
+  local J="$BASE/agent-link.js"
+  [ -f "$J" ] || return 0
+  # 容器内（无 docker）：直接跑 bun
+  if command -v bun >/dev/null 2>&1; then bun "$J" "$r" >/dev/null 2>&1 && return 0; fi
+  if [ -x /root/.bun/bin/bun ]; then /root/.bun/bin/bun "$J" "$r" >/dev/null 2>&1 && return 0; fi
+  # 宿主机场景：进容器跑
+  if command -v docker >/dev/null 2>&1; then
+    docker cp "$J" claude-cn:/data/dsh-purge-patch/agent-link.js 2>/dev/null || true
+    [ -d "$BASE/agents-templates" ] && docker cp "$BASE/agents-templates/." claude-cn:/data/dsh-purge-patch/agents-templates/ 2>/dev/null || true
+    docker exec claude-cn /root/.bun/bin/bun /data/dsh-purge-patch/agent-link.js "$r" >/dev/null 2>&1 || true
   fi
-  [ -f "$BASE/sync-agent.sh" ] && bash "$BASE/sync-agent.sh" "$r" >/dev/null 2>&1 || true
 }
 
 case "$ARG" in
