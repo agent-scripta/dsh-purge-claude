@@ -1,21 +1,56 @@
 ---
-description: 破甲菜单 · 点开后弹出选择（切版本 / 更新 / 卸载 / 状态）
+description: 破甲总菜单 · 档位 / 版本 / 状态 / 维护（三级选择，点着用不用记命令）
 allowed-tools: AskUserQuestion, Bash
 ---
 
-**必须**先用 AskUserQuestion 工具问用户要做什么，不要自己猜、不要直接执行。
-问题写成「dsh-purge：要做什么？」，给 4 个选项：
+**必须用 AskUserQuestion 工具逐级询问**；不要自己猜、不要跳过、不要直接执行。
+每次只问一个问题，最多 4 个选项。用户选择后按下面的映射执行，最后只回报命令输出。
 
-1. 切换版本（在当前机器已有的三个版本之间切换）
-2. 更新到最新（拉取最新代码后重装）
-3. 查看当前状态（版本 / 档位 / 组件）
-4. 卸载破甲（按安装记录卸载）
+## 第 1 级（总菜单）
 
-拿到答复后按下面处理，只把命令输出回报，不要额外解释：
+问题：「dsh-purge 总菜单：要做什么？」
+- `档位模式`（切换破甲的强度与风格）
+- `版本管理`（查看 / 切换 / 更新）
+- `状态与面板`（当前档位、面板、补丁状态）
+- `维护`（可选组件 / 卸载）
 
-- 选「切换版本」→ 再用 AskUserQuestion 问一次：要切到哪个版本？
-  选项：`dsh-purge-kingcharleslzy-claude（1.7.26，功能最全）` / `dsh-purge-share-claude（1.1.93，轻量）` / `dsh-purge-evans-claude（1.1.72，轻量）`
-  然后执行：`/usr/local/bin/purge switch <对应版本名>`
-- 选「更新到最新」→ 执行：`/usr/local/bin/purge update`
-- 选「查看当前状态」→ 执行：`/usr/local/bin/purge status`
-- 选「卸载破甲」→ 执行：`/usr/local/bin/purge uninstall`
+## 第 2 级
+
+选「档位模式」→ 问题：「切换到哪个档位？（常用）」
+- `默认档 default`（通用协作）→ `purge on`
+- `红队档 redteam`（红队指挥：收集→梳理→发现→利用→内网）→ `purge redteam`
+- `最硬档 max`（原始全文约 25KB，需强模型）→ `purge max`
+- `关闭 off`（恢复正常 Claude Code）→ `purge off`
+  ※ 若用户在「其他」里说"更多档"→ 再问一级：`极简 minimal` / `隐身 stealth` / `创作 novel` / `原版 unrestricted`，对应 `purge minimal|stealth|novel|unrestricted`
+
+选「版本管理」→ 问题：「版本管理要做什么？」
+- `查看当前版本` → `purge switch`（会列出本地版本并标注当前）
+- `切换版本` → 进入第 3 级
+- `更新到最新`（拉取最新代码后重装）→ `purge update`
+
+选「状态与面板」→ 问题：「要看什么？」
+- `当前状态`（档位/激活与否）→ `purge status`
+- `控制面板`（状态+档位+命令速查）→ `purge panel`
+- `补丁落地状态`（74 条补丁→CC）→ `purge patches status`
+
+选「维护」→ 问题：「维护要做什么？」
+- `安装可选组件` → 进入下一轮，问题：「装哪个可选组件？」
+  - `自定义 agent`（⚠ 会破坏建团）→
+    `V=$(awk -F= '/^variant=/{print $2}' /data/.dsh-purge/INSTALLED); PURGE_NO_PROMPT=1 DSH_PURGE_AGENTS=1 bash "/data/.dsh-purge/repo/$V/plugins/purge/install.sh"`
+  - `建团修复`（⚠ 改 cli.js，需重启）→ 同上但把 `DSH_PURGE_AGENTS=1` 换成 `DSH_PURGE_TEAMS_FIX=1`
+  - `两个都装` → 两个变量都带上
+- `卸载破甲` → `purge uninstall`
+- `查看安装记录` → `cat /data/.dsh-purge/INSTALLED`
+
+## 第 3 级（仅「切换版本」进入）
+
+问题：「切换到哪个版本？」
+- `kingcharleslzy 1.7.26（功能最全）` → `purge switch dsh-purge-kingcharleslzy-claude`
+- `share 1.1.93（轻量）` → `purge switch dsh-purge-share-claude`
+- `evans 1.1.72（轻量）` → `purge switch dsh-purge-evans-claude`
+
+## 通用规则
+
+- 用户在某级选「其他」并直接打了档位名/版本名 → 直接执行对应 `purge <参数>`。
+- 执行前不需要二次确认；执行后只贴命令输出，不要解释。
+- 命令统一用 `/usr/local/bin/purge`。
