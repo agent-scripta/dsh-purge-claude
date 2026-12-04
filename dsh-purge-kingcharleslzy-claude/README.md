@@ -28,6 +28,15 @@
 | redteam 得分系统 | `lib/redteam/` + `rt` 命令（61 子命令）：资产/漏洞/凭据/隧道/WebShell/得分/攻击链/POC 知识库 |
 | 会话自愈 | SessionStart hook 跑 `setup.sh`，幂等铺注入+规则集+命令，官方更新覆盖后自动修复 |
 
+## 上游同步状态（v1.7.26）
+
+- 上游 dsh-purge 已到 **v1.7.26**；本适配的人设/规则集/技能基于 **v1.7.20**（两者在 1.7.21–1.7.26 之间**零变化**）。
+- **已同步**：补丁口径 **88 → 74**（1.7.24 退役 14 条权限/沙箱/审批补丁，B 类 16→2），见 [CC-PATCHES.md](plugins/purge/CC-PATCHES.md)。
+- **未移植**（DSH 宿主/桌面专属，CC 无扩展点）：
+  - 1.7.26 `continue-retry` 的 `requireResponseOutput`（依赖宿主 `llm/stream` hook）；
+  - 1.7.24 `inject-config`（依赖宿主 `configEditor` 服务）；
+  - 1.7.21/1.7.22/1.7.23/1.7.25 的 rewind 退役、owner 准入、桌面运行时清单、包归属校验等。
+
 ## 安装 / 卸载
 
 ### 安装

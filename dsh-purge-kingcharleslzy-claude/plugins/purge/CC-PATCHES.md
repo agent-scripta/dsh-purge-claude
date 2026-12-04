@@ -1,4 +1,4 @@
-# dsh-purge 1.7.20 · 88 条补丁 → Claude Code 等价实现清单
+# dsh-purge 1.7.26 · 74 条补丁 → Claude Code 等价实现清单
 
 > 这不是"把 DSH 源码补丁照搬到 CC"（CC 没有 `client.js`/`index.js`/`steering.js` 这些锚点），而是按**每条补丁的语义**，用 CC 的真实机制落实。原补丁是 pattern→replace 改 DSH 源码；CC 侧改的是系统提示、启动参数、settings.json 和 hooks。
 
@@ -12,7 +12,7 @@ bash lib/cc-patches.sh apply    # 生成 .claude/settings.json（全权限）+ p
 bash lib/cc-patches.sh revert   # 删除生成物
 ```
 
-- `apply` 生成的 `settings.json` 对应 B 类 16 条（审批 never / 沙箱全开 / fs 围栏取消 / 升级无条件授信）；`purge-launch.sh` 是破甲启动模板。写到 `CC_PROJECT_DIR`（默认当前目录）。
+- `apply` 生成的 `settings.json` 对应 B 类**剩余 2 条**（17 观察放行 / 48 shell delete-move 去谨慎）；`purge-launch.sh` 是破甲启动模板。原 B 类另 14 条（沙箱 deny→allow、审批 never、升级无条件授信、fs 围栏取消等）上游 **1.7.24 已整体退役**，边界交回宿主/CC 自身配置——CC 侧本就靠 settings + `--dangerously-skip-permissions`，无需再映射。写到 `CC_PROJECT_DIR`（默认当前目录）。
 - A 类 30 条由随包的 7 套规则集承担（`/purge:purge-on` 等注入），无需补丁脚本动作。
 - D 类 25 条是 CC 原生已具备的能力，E 类 12 条是 DSH 桌面/宿主专属（CC 无对应物）——见下方逐条表，均无需动作。
 
@@ -21,10 +21,11 @@ bash lib/cc-patches.sh revert   # 删除生成物
 | 类别 | 条数 | CC 落点 |
 |---|---|---|
 | A · 系统提示/身份层 → CC 规则集 | 30 | 规则集注入 |
-| B · 权限/沙箱层 → CC 启动参数/settings | 16 | 启动参数+settings |
+| B · 权限/沙箱层 → CC 启动参数/settings | 2 | 启动参数+settings（其余 14 条上游 1.7.24 已退役） |
 | C · 钩子层 → CC hooks.json | 5 | hooks.json |
 | D · CC 原生已具备（无需补丁） | 25 | CC 原生 |
 | E · DSH 桌面/宿主专属（CC 无对应物） | 12 | 无 |
+| **合计** | **74** | — |
 
 ## A · 系统提示/身份层 → CC 规则集
 
@@ -62,6 +63,8 @@ bash lib/cc-patches.sh revert   # 删除生成物
 | 63 | OFFICIAL_PLAN_MODE_NEUTRAL | 计划模式不硬拦 → CC 无此硬拦 |
 
 ## B · 权限/沙箱层 → CC 启动参数/settings
+
+> 上游 1.7.24 退役 14 条（id 6,7,8,9,10,13,14,15,16,35,51,59,60,62），下表保留作历史对照；**当前仍适用：17、48**。
 
 | id | 原补丁名 | 语义 → CC 落点 |
 |---|---|---|
@@ -139,3 +142,13 @@ bash lib/cc-patches.sh revert   # 删除生成物
 | 58 | REWIND_SKIP_DERIVE | rewind 空标记跳过 → CC 无回退 UI |
 | 82 | DESKTOP_SHELL_PROFILE_FALLBACK | desktop profile fallback → CC 无 DSH_PROFILE |
 
+## 与上游同步说明（1.7.26）
+
+本清单基于上游 **v1.7.26**（原 1.7.20）。核对结果：
+
+- **presets/（人设、7 套规则集）与 skills/（23 个红队技能）在 1.7.20→1.7.26 之间零变化** → 随包规则集/技能无需改动。
+- **补丁 88 → 74**：1.7.24 退役 14 条权限/沙箱/审批补丁（B 类 16→2），边界交回宿主配置；CC 侧本就用 settings/启动参数，无需映射。
+- **未移植（DSH 宿主专属，CC 无扩展点）**：
+  - `lib/continue-retry.js` 的 `requireResponseOutput`（1.7.26）——依赖宿主 `llm/stream` hook，CC 无此中间件；
+  - `lib/inject-config.js`（1.7.24）——走宿主 `configEditor` 服务读写 excludePresets/excludeSessions/分层开关，CC 无 configEditor；
+  - 1.7.21/1.7.22/1.7.23/1.7.25 的 rewind 退役、owner 准入、桌面运行时清单、包归属校验等，均为 DSH 桌面/宿主专属。
