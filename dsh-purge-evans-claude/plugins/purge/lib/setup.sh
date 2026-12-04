@@ -99,6 +99,8 @@ do_install() {
   mkdir -p "$BASE/rulesets"
   cp "$HERE/inject-prefix.js" "$BASE/inject-prefix.js"
   cp "$HERE/purge-root.js" "$HERE/purge-root.conf" "$BASE/" 2>/dev/null || true
+  mkdir -p "$BASE/lib"
+  cp "$HERE/install-core.sh" "$HERE/purge-root.sh" "$BASE/lib/" 2>/dev/null || true
   cp "$HERE/purge-root.conf" /usr/local/bin/purge-root.conf 2>/dev/null || true
   cp "$HERE"/rulesets/*.md "$BASE/rulesets/"
   [ -f "$BASE/.active-ruleset" ] || printf 'default' > "$BASE/.active-ruleset"
