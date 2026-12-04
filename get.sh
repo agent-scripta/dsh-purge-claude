@@ -78,6 +78,7 @@ try() {
     git -C "$DST" remote set-url origin "$1" 2>/dev/null || true
     git -C "$DST" fetch --depth 1 origin 2>&1 | tail -2 || return 1
     git -C "$DST" reset --hard origin/HEAD 2>&1 | tail -1 || git -C "$DST" reset --hard origin/main 2>&1 | tail -1
+    git -C "$DST" clean -fd 2>&1 | tail -2 || true
   else
     rm -rf "$DST"
     git clone --depth 1 "$1" "$DST" 2>&1 | tail -3 || return 1
