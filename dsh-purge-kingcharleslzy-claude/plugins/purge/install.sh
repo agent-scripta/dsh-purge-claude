@@ -94,7 +94,7 @@ if mkdir -p "$AUTOSTART" /data/php/logs 2>/dev/null; then
 # 破甲 purge 自愈（幂等）。容器重建后恢复：技能目录 / preload 注入段 / purge 命令 / CRI。
 # 只替换提示词，不改 cli.js、不碰镜像签名。
 set -uo pipefail
-_root="$(cat /usr/local/bin/purge-root.conf 2>/dev/null | tr -d ' \r\n\t')"; [ -n "$_root" ] || _root=/data/.dsh-purge
+_root="$(cat "$(dirname "$0")/purge-root.conf" 2>/dev/null | tr -d ' \r\n\t')"; [ -n "$_root" ] || _root="$(cat /usr/local/bin/purge-root.conf 2>/dev/null | tr -d ' \r\n\t')"; [ -n "$_root" ] || _root=/data/.dsh-purge
 SRC="$_root/source"
 P="$SRC/plugins/purge"
 BASE="$_root/runtime"
@@ -132,7 +132,7 @@ PURGE_HOOK_EOF
 # 说明：破甲本身只换提示词；建团是 cli.js 自己的 bug，修它必须改 cli.js，
 #       而镜像对 cli.js 有签名校验，所以要连带 unsealed。
 set -uo pipefail
-_root="$(cat /usr/local/bin/purge-root.conf 2>/dev/null | tr -d ' \r\n\t')"; [ -n "$_root" ] || _root=/data/.dsh-purge
+_root="$(cat "$(dirname "$0")/purge-root.conf" 2>/dev/null | tr -d ' \r\n\t')"; [ -n "$_root" ] || _root="$(cat /usr/local/bin/purge-root.conf 2>/dev/null | tr -d ' \r\n\t')"; [ -n "$_root" ] || _root=/data/.dsh-purge
 BASE="$_root/runtime"
 [ -f "$BASE/.teams-fix" ] || exit 0
 [ -f /app/cli.js ] || exit 0
@@ -152,6 +152,7 @@ fi
 exit 0
 TEAMS_HOOK_EOF
   chmod +x "$AUTOSTART"/10-purge.sh "$AUTOSTART"/20-teams-fix.sh 2>/dev/null || true
+  cp "$HERE/lib/purge-root.conf" "$AUTOSTART/purge-root.conf" 2>/dev/null || true
   echo "==> 自启钩子已写入 $AUTOSTART（容器重建后自动恢复注入/CRI；建团修复默认关闭）"
 fi
 

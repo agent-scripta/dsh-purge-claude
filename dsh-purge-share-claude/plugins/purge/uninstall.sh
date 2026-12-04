@@ -95,7 +95,7 @@ rm -f /usr/local/bin/purge /usr/local/bin/rt
 rm -rf "$BASE" "$SKILL_DIR"
 rm -rf "${SKILL_DIR}.bak."* 2>/dev/null || true
 rm -rf "$PLUG/cache/lcs-skills" "$PLUG/marketplaces/lcs-skills" 2>/dev/null || true
-rm -f /data/php/autostart.d/10-purge.sh /data/php/autostart.d/20-teams-fix.sh /data/php/autostart.d/30-team-plan-fix.sh 2>/dev/null || true
+rm -f /data/php/autostart.d/10-purge.sh /data/php/autostart.d/20-teams-fix.sh /data/php/autostart.d/30-team-plan-fix.sh /data/php/autostart.d/purge-root.conf 2>/dev/null || true
 rm -rf /opt/purge-github 2>/dev/null || true
 
 # 6) 插件注册 JSON 移除 purge / lcs-skills
