@@ -41,6 +41,7 @@ printf '  状态   : %s\n' "$state"
 printf '  当前档 : %s\n' "$cur"
 printf '  来源   : dsh-purge v1.7.26（DSH Go 适配版）\n'
 printf '  平台   : Claude Code / ClaudeCN\n'
+printf '  安装于 : %s（版本 %s）\n' "$(inst_time)" "$(awk -F= '/^version=/{print $2}' "$PURGE_ROOT/INSTALLED" 2>/dev/null)"
 echo "───────────────────────────────────────────────"
 echo "  档位（● = 当前）"
 for r in default max redteam minimal stealth novel unrestricted; do row "$r" "$cur"; done

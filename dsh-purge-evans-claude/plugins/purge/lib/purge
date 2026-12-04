@@ -46,7 +46,7 @@ case "$ARG" in
     rm -f "$MARK"; sync_cri ""; sync_agent off; echo "[purge] 已关闭。新开会话恢复正常 Claude Code。" ;;
   status)
     if [ -f "$MARK" ]; then
-      echo "[purge] 小码酱已激活，规则集=$(cat "$RULES" 2>/dev/null || echo default)"
+      echo "[purge] 小码酱已激活，规则集=$(cat "$RULES" 2>/dev/null || echo default)  版本 $(awk -F= '/^version=/{print $2}' "$PURGE_ROOT/INSTALLED" 2>/dev/null)（安装于 $(inst_time)）"
     else
       echo "[purge] 未激活（正常会话）"
     fi ;;
