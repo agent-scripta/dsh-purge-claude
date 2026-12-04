@@ -14,7 +14,7 @@ cp -a dsh-purge-share-claude dsh-purge-<新来源>-claude
 {
   "id": "dsh-purge-<新来源>-claude",
   "short": "<新来源>",
-  "version": "x.y.z-cc.1",
+  "version": "x.y.z-cc",
   "source": "上游来源说明",
   "tiers": 6,
   "hasPatches": false,

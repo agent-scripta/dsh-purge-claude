@@ -1,6 +1,6 @@
 # dsh-purge-kingcharleslzy-claude —— 破甲按需注入（Claude Code 适配版）
 
-> 当前版本 **1.7.26-cc.1** · 源 dsh-purge **v1.7.26**（kingcharleslzy-ai/dsh-purge，适配 DSH-Go / Desktop 0.2.2）· 非官方 Claude Code / ClaudeCN 适配。
+> 当前版本 **1.7.26-cc** · 源 dsh-purge **v1.7.26**（kingcharleslzy-ai/dsh-purge，适配 DSH-Go / Desktop 0.2.2）· 非官方 Claude Code / ClaudeCN 适配。
 > 插件名与命令名仍是 `purge`（命令前缀 `/purge:purge-*`）。
 
 
@@ -17,7 +17,7 @@
 
 **适用**：Claude Code / ClaudeCN（`host1syan/claude-cn` 镜像，bun preload + plugin commands）。其它平台（官方 Anthropic CC、DSH、Cursor）用不了——DSH 请用上游 [kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge)。
 
-## 能力（1.7.26-cc.1）
+## 能力（1.7.26-cc）
 
 | 模块 | 说明 |
 |---|---|

@@ -1,7 +1,7 @@
 {
   "id": "dsh-purge-share-claude",
   "short": "share",
-  "version": "1.1.93-cc.1",
+  "version": "1.1.93-cc",
   "source": "dsh-purge v1.1.93",
   "tiers": 6,
   "hasPatches": false,

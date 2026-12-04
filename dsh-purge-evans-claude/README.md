@@ -1,6 +1,6 @@
 # dsh-purge-evans-claude —— 小码酱按需注入（Claude 专版）
 
-> 当前版本 **1.1.72-cc.1** · 源 Evans-repo v1.1.72 · 非官方 Claude Code / ClaudeCN 适配。
+> 当前版本 **1.1.72-cc** · 源 Evans-repo v1.1.72 · 非官方 Claude Code / ClaudeCN 适配。
 
 > 仓库名：`dsh-purge-evans-claude`（上游 [evan545295555-hash/Evans-repo](https://github.com/evan545295555-hash/Evans-repo) 的 dsh-purge Claude 专版；`-evans-repo` 标识来源版本，便于与其它来源/版本的适配区分）。注意：仓库名与插件名不同——插件/命令名仍为 `purge`（命令前缀 `/purge:purge-*` 由此而来）。
 

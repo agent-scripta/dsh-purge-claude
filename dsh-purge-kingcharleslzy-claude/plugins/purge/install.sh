@@ -134,7 +134,7 @@ source "$HERE/lib/install-core.sh"
 # 版本元数据（variant.json 单一来源；读不到再退回硬编码）
 _vf="$HERE/../../variant.json"
 _vget() { sed -n "s/.*\"$1\"[[:space:]]*:[[:space:]]*\"\{0,1\}\([^\",}]*\)\"\{0,1\}.*/\1/p" "$_vf" 2>/dev/null | head -1; }
-PC_VERSION="$(_vget version)"; [ -n "$PC_VERSION" ] || PC_VERSION="1.7.26-cc.1"
+PC_VERSION="$(_vget version)"; [ -n "$PC_VERSION" ] || PC_VERSION="1.7.26-cc"
 PC_LABEL="$(_vget desc)"; [ -n "$PC_LABEL" ] || PC_LABEL="23 技能 / 红队系统"
 
 pc_install_all

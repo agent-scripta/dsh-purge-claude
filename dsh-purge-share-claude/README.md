@@ -1,6 +1,6 @@
 # dsh-purge-share-claude —— 小码酱按需注入（Claude 专版）
 
-> 当前版本 **1.1.93-cc.1** · 源 dsh-purge v1.1.93 · 非官方 Claude Code / ClaudeCN 适配。
+> 当前版本 **1.1.93-cc** · 源 dsh-purge v1.1.93 · 非官方 Claude Code / ClaudeCN 适配。
 
 > 仓库名：`dsh-purge-share-claude`（上游 [evan545295555-hash/Evans-repo](https://github.com/evan545295555-hash/Evans-repo) 的 dsh-purge Claude 专版；`-1.1.93-share` 标识所移植的 dsh-purge 版本，便于与其它来源/版本的适配区分）。注意：仓库名与插件名不同——插件/命令名仍为 `purge`（命令前缀 `/purge:purge-*` 由此而来）。
 

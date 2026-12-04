@@ -1,6 +1,6 @@
 # dsh-purge-evans-claude / purge —— 小码酱按需注入技能（Claude 专版）
 
-> 当前版本 **1.1.72-cc.1** · 源 Evans-repo v1.1.72。
+> 当前版本 **1.1.72-cc** · 源 Evans-repo v1.1.72。
 
 > ⚠️ **仅适用于 Claude Code / ClaudeCN（`host1syan/claude-cn` 镜像）**，依赖 bun preload 与 plugin commands 机制；其它平台用不了。
 

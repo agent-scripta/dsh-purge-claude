@@ -1,7 +1,7 @@
 {
   "name": "purge",
   "description": "小码酱按需注入（Claude Code 适配版，移植自 dsh-purge）。默认正常会话，/purge:purge-on 等命令按需切换。",
-  "version": "1.1.93-cc.1",
+  "version": "1.1.93-cc",
   "author": {
     "name": "Little Code Sauce (adapted from evan545295555-hash/Evans-repo)",
     "url": "https://github.com/evan545295555-hash/Evans-repo"

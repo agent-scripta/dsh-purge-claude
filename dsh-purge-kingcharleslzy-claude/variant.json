@@ -1,7 +1,7 @@
 {
   "id": "dsh-purge-kingcharleslzy-claude",
   "short": "kingcharleslzy",
-  "version": "1.7.26-cc.1",
+  "version": "1.7.26-cc",
   "source": "dsh-purge v1.7.26",
   "tiers": 7,
   "hasPatches": true,
