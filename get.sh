@@ -5,7 +5,8 @@
 #   bash get.sh --variant=dsh-purge-share-claude
 #   bash get.sh https://你的镜像/仓库.git --from-git
 #   bash get.sh --mirror=https://ghfast.top/
-#   bash get.sh -i            # 拉完代码后进交互向导
+#   bash get.sh               # 默认：拉完进交互向导（选版本/卸载）
+#   bash get.sh --no          # 非交互：直接装默认版本
 #   curl -fsSL <raw 地址>/get.sh | bash
 set -uo pipefail
 
@@ -14,7 +15,7 @@ MIRROR="${PURGE_MIRROR:-}"
 VARIANT="${PURGE_VARIANT:-dsh-purge-kingcharleslzy-claude}"
 ROOT="${DSH_PURGE_ROOT:-/data/.dsh-purge}"
 FROM_GIT=0
-INTERACTIVE=0
+INTERACTIVE=1
 
 for a in "$@"; do
   case "$a" in
@@ -24,6 +25,7 @@ for a in "$@"; do
     --variant=*) VARIANT="${a#--variant=}";;
     --root=*)    ROOT="${a#--root=}";;
     -i|--interactive|--wizard) INTERACTIVE=1;;
+    --no|--no-interactive|--non-interactive|-y|--yes) INTERACTIVE=0;;
     -h|--help)   sed -n '2,9p' "$0"; exit 0;;
     -*) : ;;
     *) [ -n "$a" ] && REPO="$a" ;;
@@ -100,14 +102,19 @@ if [ ! -f "$SRC/lib/install-core.sh" ]; then
 fi
 
 # 交互模式：代码已拉好，交给仓库里的 wizard.sh（它本身不联网）
-if [ "${INTERACTIVE:-0}" = "1" ]; then
+if [ "${INTERACTIVE:-1}" = "1" ]; then
   W="$DST/wizard.sh"
-  if [ -f "$W" ]; then
+  [ -f "$W" ] || { echo "!! 仓库里没有 wizard.sh" >&2; exit 1; }
+  if [ -r /dev/tty ]; then
     echo "==> 进入交互向导: $W"
-    exec bash "$W"
-  else
-    echo "!! 仓库里没有 wizard.sh" >&2; exit 1
+    echo "    （非交互安装请加 --no：curl ... | bash -s -- --no）"
+    exec bash "$W" < /dev/tty
   fi
+  echo ""
+  echo "!! 当前环境没有可交互终端（/dev/tty 不可用），转为非交互安装"
+  echo "   要交互请：curl -fsSL <raw>/get.sh -o get.sh && bash get.sh"
+  echo "   显式非交互：curl ... | bash -s -- --no"
+  INTERACTIVE=0
 fi
 
 # 非交互：与 install.sh / wizard.sh 共用同一份安装核心（互不 exec）
