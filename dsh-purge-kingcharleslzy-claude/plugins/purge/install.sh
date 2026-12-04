@@ -17,9 +17,11 @@ echo "==> marketplace 根: $REPO_ROOT"
 # ── 1) 独立技能 ────────────────────────────────────────────
 mkdir -p "$(dirname "$DEST")"
 if [ -d "$DEST" ]; then
-  mv "$DEST" "$DEST.bak.$(date +%s)"
+  rm -rf "$DEST"
 fi
 cp -a "$HERE" "$DEST"
+# 清掉历史 .bak 备份（否则会在 /api/skills 里显示成 purge.bak.xxx 垃圾技能）
+rm -rf "$DEST".bak.* 2>/dev/null || true
 echo "==> 独立技能已安装到 $DEST"
 
 # ── 2) 运行态（幂等）──────────────────────────────────────
@@ -33,8 +35,16 @@ fi
 # ── 3) plugin（让 / 补全自动列出 9 个命令，幂等）────────────
 if [ -f "$REPO_ROOT/.claude-plugin/marketplace.json" ] && [ -x "$BUN" ]; then
   echo "==> 安装 plugin（命令补全）..."
+  # marketplace 必须指向持久路径：若指向临时解压目录，删除后插件会 failed to load
+  STABLE_SRC="${PURGE_SRC_DIR:-/data/purge-src}"
+  if [ "$(cd "$REPO_ROOT" && pwd -P)" != "$(cd "$STABLE_SRC" 2>/dev/null && pwd -P)" ]; then
+    rm -rf "$STABLE_SRC"; mkdir -p "$STABLE_SRC"
+    cp -a "$REPO_ROOT"/. "$STABLE_SRC"/ 2>/dev/null || true
+    echo "==> marketplace 源已固化到 $STABLE_SRC"
+  fi
   ( cd "$CLI_DIR" && \
-    CC_CN_SKIP_DOTENV=1 "$BUN" cli.js plugin marketplace add "$REPO_ROOT" 2>&1 || true; \
+    CC_CN_SKIP_DOTENV=1 "$BUN" cli.js plugin marketplace remove lcs-skills >/dev/null 2>&1 || true; \
+    CC_CN_SKIP_DOTENV=1 "$BUN" cli.js plugin marketplace add "$STABLE_SRC" 2>&1 || true; \
     CC_CN_SKIP_DOTENV=1 "$BUN" cli.js plugin install purge@lcs-skills 2>&1 || true )
 else
   echo "!! 未找到 marketplace 或 bun，跳过 plugin 安装" >&2
