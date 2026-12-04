@@ -77,6 +77,8 @@ pc_install_skills() {
 
 # ── 2) 运行态（幂等，走 lib/setup.sh）──
 pc_install_runtime() {
+  # 清掉旧的规则集，避免上游删掉的档位残留（switch 与 update 都需要）
+  rm -rf "$PURGE_RUNTIME/rulesets" 2>/dev/null || true
   if [ -f "$HERE/lib/setup.sh" ]; then
     pc_log "==> 初始化运行态..."
     bash "$HERE/lib/setup.sh"
