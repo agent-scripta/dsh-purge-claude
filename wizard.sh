@@ -22,7 +22,7 @@ vget() {  # $1=版本 id, $2=字段名
   [ -f "$f" ] || { echo ""; return; }
   sed -n "s/.*\"$2\"[[:space:]]*:[[:space:]]*\"\{0,1\}\([^\",}]*\)\"\{0,1\}.*/\1/p" "$f" 2>/dev/null | head -1
 }
-ver()   { vget "$1" version; }
+ver()   { tr -d ' \r\n\t' < "$DST/$1/VERSION" 2>/dev/null; }
 desc()  { vget "$1" desc; }
 label() { vget "$1" desc; }
 DEFAULT_VARIANT="${PURGE_VARIANT:-dsh-purge-kingcharleslzy-claude}"

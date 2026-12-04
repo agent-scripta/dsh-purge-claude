@@ -134,7 +134,8 @@ source "$HERE/lib/install-core.sh"
 # 版本元数据：variant.json 是唯一来源；读不到退回 plugin.json；都没有则报错
 _vf="$HERE/../../variant.json"
 _vget() { sed -n "s/.*\"$1\"[[:space:]]*:[[:space:]]*\"\{0,1\}\([^\",}]*\)\"\{0,1\}.*/\1/p" "$_vf" 2>/dev/null | head -1; }
-PC_VERSION="$(_vget version)"
+# 版本号唯一来源：版本根目录的 VERSION 文件（一行）；读不到退回 plugin.json
+PC_VERSION="$(tr -d ' \r\n\t' < "$HERE/../../VERSION" 2>/dev/null)"
 if [ -z "$PC_VERSION" ]; then
   PC_VERSION="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$HERE/.claude-plugin/plugin.json" 2>/dev/null | head -1)"
 fi

@@ -8,13 +8,18 @@
 cp -a dsh-purge-share-claude dsh-purge-<新来源>-claude
 ```
 
-## 2. 改 `variant.json`（唯一必改文件）
+## 2. 改 `VERSION` 文件（唯一真源，一行）
+
+```sh
+echo "x.y.z-cc" > dsh-purge-<新来源>-claude/VERSION
+```
+
+## 3. 改 `variant.json`（元数据，不含版本号）
 
 ```json
 {
   "id": "dsh-purge-<新来源>-claude",
   "short": "<新来源>",
-  "version": "x.y.z-cc",
   "source": "上游来源说明",
   "tiers": 6,
   "hasPatches": false,
@@ -29,7 +34,6 @@ cp -a dsh-purge-share-claude dsh-purge-<新来源>-claude
 |---|---|
 | `id` | 目录名，必须与目录一致 |
 | `short` | 简称（可选，用于日志） |
-| `version` | 写进安装记录、面板、菜单 |
 | `source` | 来源说明 |
 | `tiers` | 档位数（7=含 unrestricted，6=不含） |
 | `hasPatches` | 是否有 `/purge patches`（74 补丁） |
@@ -73,8 +77,9 @@ bash bump-version.sh kingcharleslzy 1.8.0-cc   # 改并自动同步
 
 会自动同步到：`variant.json`、`plugins/purge/.claude-plugin/plugin.json`、各 README/适配说明里的旧版本号。
 
-**版本号唯一来源 = `variant.json`**：
+**版本号唯一来源 = 版本根目录的 `VERSION` 文件（一行）**：
 - `install.sh` 从它读（读不到才退回 plugin.json，再读不到直接报错）
 - `get.sh` 从它读
-- `wizard.sh` 从它读
+- `wizard.sh` 从它读（版本列表/版本号）
+- `bump-version.sh` 写它，并同步 plugin.json 与文档
 - 面板/状态/switch 列表从安装记录读（安装时由它写入）

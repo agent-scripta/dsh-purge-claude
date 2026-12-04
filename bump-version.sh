@@ -11,7 +11,7 @@ list() {
   for d in "$HERE"/dsh-purge-*/; do
     [ -f "$d/variant.json" ] || continue
     id="$(basename "$d")"
-    v="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$d/variant.json" | head -1)"
+    v="$(tr -d ' \r\n\t' < "$d/VERSION" 2>/dev/null)"
     pv="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$d/plugins/purge/.claude-plugin/plugin.json" 2>/dev/null | head -1)"
     mark=""; [ "$v" = "$pv" ] || mark="  ⚠ 与 plugin.json 不一致($pv)"
     printf "  %-34s %s%s\n" "$id" "$v" "$mark"
@@ -32,11 +32,11 @@ done
 [ -n "$DIR" ] || { echo "!! 找不到版本：$WANT" >&2; list; exit 1; }
 DIR="${DIR%/}"
 
-OLD="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$DIR/variant.json" | head -1)"
+OLD="$(tr -d ' \r\n\t' < "$DIR/VERSION" 2>/dev/null)"
 echo "版本: $(basename "$DIR")  $OLD → $NEW"
 
-# 1) variant.json
-sed -i "s/\"version\": *\"[^\"]*\"/\"version\": \"$NEW\"/" "$DIR/variant.json"
+# 1) VERSION 文件（唯一真源）
+printf '%s\n' "$NEW" > "$DIR/VERSION"
 # 2) plugin.json
 sed -i "s/\"version\": *\"[^\"]*\"/\"version\": \"$NEW\"/" "$DIR/plugins/purge/.claude-plugin/plugin.json"
 # 3) 文档里的旧版本号
@@ -46,6 +46,7 @@ done
 
 echo ""
 echo "已同步："
-grep -H '"version"' "$DIR/variant.json" "$DIR/plugins/purge/.claude-plugin/plugin.json" | sed "s#$HERE/##"
+echo "  $(basename "$DIR")/VERSION: $(cat "$DIR/VERSION")"
+echo "  plugin.json:            $(sed -n 's/.*\"version\": *\"\([^\"]*\)\".*/\1/p' "$DIR/plugins/purge/.claude-plugin/plugin.json" | head -1)"
 echo ""
 echo "验证：bash bump-version.sh"
