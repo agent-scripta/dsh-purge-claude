@@ -12,7 +12,11 @@ DST="$ROOT/repo"
 MAN="$ROOT/INSTALLED"
 DEFAULT_VARIANT="dsh-purge-kingcharleslzy-claude"
 # 版本元数据全部来自各版本目录的 variant.json（加版本只需放目录，不用改本脚本）
-vlist() { for d in "$DST"/dsh-purge-*; do [ -f "$d/variant.json" ] && basename "$d"; done; }
+vlist() {  # 默认版本排第一，其余按名字；去重保证顺序稳定
+  { for d in "$DST/$DEFAULT_VARIANT"; do [ -f "$d/variant.json" ] && basename "$d"; done
+    for d in "$DST"/dsh-purge-*; do [ -f "$d/variant.json" ] && basename "$d"; done
+  } | awk '!seen[$0]++'
+}
 vget() {  # $1=版本 id, $2=字段名
   local f="$DST/$1/variant.json"
   [ -f "$f" ] || { echo ""; return; }
