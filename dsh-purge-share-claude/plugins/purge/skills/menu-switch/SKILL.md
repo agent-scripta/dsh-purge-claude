@@ -1,6 +1,6 @@
 ---
 name: menu-switch
-description: 破甲 · 交互菜单开关（on|off|status）
+description: 破甲 · 交互菜单开关（on|off|status）（/purge:menu-switch）
 allowed-tools: Bash
 ---
 

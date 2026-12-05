@@ -119,13 +119,13 @@
       };
       return b;
     }
-    var s1 = document.createElement('div'); s1.className = 'pf-sec'; s1.textContent = '切档（点击填入输入框）';
+    var s1 = document.createElement('div'); s1.className = 'pf-sec'; s1.textContent = '档位（点击填入输入框）';
     sub.appendChild(s1);
     String(DATA.tiers || '').split(/\s+/).filter(Boolean).forEach(function (k) {
       var cmdId = (k === 'default') ? 'on' : k;
       sub.appendChild(mkCmd('/purge:' + cmdId, (TIER_CN[k] || k) + '  /purge:' + cmdId));
     });
-    var s2 = document.createElement('div'); s2.className = 'pf-sec'; s2.textContent = '工具';
+    var s2 = document.createElement('div'); s2.className = 'pf-sec'; s2.textContent = '命令';
     sub.appendChild(s2);
     // 工具命令来自 DATA.tools（自启 hook 从 tools.txt 生成，加命令=改一行）
     var tools = (DATA.tools && DATA.tools.length) ? DATA.tools

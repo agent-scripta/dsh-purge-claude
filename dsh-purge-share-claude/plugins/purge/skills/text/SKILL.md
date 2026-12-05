@@ -1,6 +1,6 @@
 ---
 name: text
-description: 破甲 · 文本面板开关（on|off|status）
+description: 破甲 · 文本面板开关（on|off|status）（/purge:text）
 allowed-tools: Bash
 ---
 

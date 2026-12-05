@@ -1,6 +1,6 @@
 ---
 name: menu
-description: 破甲交互菜单（动态读取当前可用档位与命令，不写死）
+description: 破甲 · 交互菜单（动态读取档位与命令）（/purge:menu）
 allowed-tools: Bash, AskUserQuestion
 ---
 

@@ -56,6 +56,6 @@ while IFS='|' read -r _p _st; do
 done < <(/usr/local/bin/purge __panels 2>/dev/null)
 echo "───────────────────────────────────────────────"
 [ -f "$BASE/cc-patches.sh" ] && echo "  补丁落地: /purge:patches（74 条→CC 机制，见 CC-PATCHES.md）"
-echo "  提示：H5 网页/手机会话里，可用 + 菜单的「破甲面板」（可点击复制命令）"
+echo "  提示：H5 网页/手机会话里，可用 + 菜单的「破甲面板」（点击填入输入框）"
 echo "  切换后新开会话生效。规则集目录：$BASE/rulesets"
 echo "═══════════════════════════════════════════════"

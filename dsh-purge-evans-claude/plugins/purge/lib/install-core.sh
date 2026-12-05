@@ -279,12 +279,16 @@ pc_summary() {
   pc_log "──────────────── 安装摘要 ────────────────"
   pc_log " 版本       : $PC_VERSION · $(vtag)（安装于 $(inst_time)）"
   pc_log " 破甲状态   : $(cat "$PURGE_RUNTIME/.active-ruleset" 2>/dev/null || echo 未激活)"
+  _h5st="$([ "$(cat "$PURGE_RUNTIME/.ui-mode" 2>/dev/null || echo menu)" = off ] && echo 关 || echo 开)"
+  _txst="$([ -d "/data/.claude/skills/purge/skills/panel.disabled" ] && echo 关 || echo 开)"
+  _mnst="$([ -d "/data/.claude/skills/purge/skills/menu.disabled" ] && echo 关 || echo 开)"
+  pc_log " 面板状态   : H5 $_h5st · 文本 $_txst · 交互菜单 $_mnst"
   pc_log " 统一目录   : $PURGE_ROOT （runtime / source / backup / logs）"
   pc_log " 自定义agent: $([ -f "$PURGE_RUNTIME/.opt-agents" ] && echo 已装 || echo 未装)"
   pc_log " 建团修复   : $([ -f "$PURGE_RUNTIME/.teams-fix" ] && echo 已开·需重启 || echo 关)"
   pc_log " cli.js md5 : $(md5sum /app/cli.js 2>/dev/null | cut -d' ' -f1)"
-  pc_log " 常用       : /purge:redteam  （或 on / max / unrestricted / off / status）"
-  pc_log " 卸载       : purge uninstall  或  bash $HERE/uninstall.sh"
+  pc_log " 常用       : /purge:redteam（或 /purge:on、/purge:max、/purge:off、/purge:status）"
+  pc_log " 卸载       : /purge:uninstall（或 purge uninstall / bash $HERE/uninstall.sh）"
   pc_log "──────────────────────────────────────────"
 }
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# purge 总开关 + 卸载：purge [on|off|status|panel|default|redteam|minimal|stealth|novel|max|unrestricted|update|switch|uninstall]
+# purge 总开关 + 卸载：purge <子命令>（on/off/status/panel/redteam/.../update/switch/ui/text/menu-switch/uninstall）
 # 自包含版：只操作 $PURGE_ROOT/runtime 与 ClaudeCN 的服务端系统提示注入文件。
 set -euo pipefail
 PURGE_ROOT="${DSH_PURGE_ROOT:-$(cat /usr/local/bin/purge-root.conf 2>/dev/null | tr -d ' \r\n\t')}"
@@ -11,7 +11,7 @@ RULES=$BASE/.active-ruleset
 CRI=/data/.claude/claude-cn/cyber-risk-instruction.md
 ARG="${1:-}"
 # ── 命令注册表（单一来源）：加一个面板/help 里出现的命令，只改这里一行 id|中文名 ──
-PURGE_CMDS='panel|打开面板
+PURGE_CMDS='panel|控制面板
 status|查看状态
 update|更新破甲
 switch|列出版本
@@ -113,7 +113,7 @@ case "$ARG" in
     }
     if [ -z "$WANT" ] || [ "$WANT" = "status" ]; then
       echo "[purge] 文本面板（/purge:panel）: $(_text_state)"
-      echo "  用法: purge text on|off"
+      echo "  用法: purge text on|off（或 /purge:text on|off）"
       exit 0
     fi
     _n=0; _d=""
@@ -144,7 +144,7 @@ case "$ARG" in
     }
     if [ -z "$WANT" ] || [ "$WANT" = "status" ]; then
       echo "[purge] 交互菜单（/purge:menu）: $(_text_state)"
-      echo "  用法: purge menu on|off"
+      echo "  用法: purge menu-switch on|off（或 /purge:menu-switch on|off）"
       exit 0
     fi
     _n=0; _d=""
@@ -194,11 +194,11 @@ case "$ARG" in
     done <<< "$PURGE_CMDS"
     printf '[%s]\n' "$_o"; exit 0 ;;
   help|--help|-h|"")
-    echo "[purge] 破甲命令（/purge <子命令>）"
+    echo "[purge] 破甲命令（写法 /purge:<子命令>）"
     echo "  当前档位: $(cat "$RULES" 2>/dev/null || echo 未激活)   版本: $(awk -F= '/^version=/{print $2}' "$PURGE_ROOT/INSTALLED" 2>/dev/null)"
     echo "  可用档位: $(ls "$BASE/rulesets" 2>/dev/null | sed 's/\.md$//' | tr '\n' ' ')"
     echo "  可用命令:$(_avail_cmds)"
-    echo "  例: /purge redteam   /purge switch share   /purge ui off   /purge cmd on"
+    echo "  例: /purge:redteam   /purge:switch   /purge:ui off   /purge:text on"
     ;;
   menu)
     echo "[purge] 交互菜单请在聊天里发 /purge menu（或直接 /purge），由模型弹出选择框。"
@@ -311,7 +311,7 @@ case "$ARG" in
     echo "[purge] 已切换到 $WANT；新开会话生效"
     ;;
   cmd|command|menu-cmd)
-    echo "[purge] 菜单已并入 /purge menu，不再需要开关。"
+    echo "[purge] 交互菜单已并入 /purge:menu，无需开关。"
     exit 0
     ;;
   ui)
