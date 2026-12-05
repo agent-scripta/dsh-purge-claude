@@ -56,7 +56,20 @@
       '<div class="pf-row"><span class="pf-k">安装</span>' + esc(DATA.date) + '</div>' +
       '<div class="pf-row"><span class="pf-k">档位</span>' + esc(DATA.tier) + (String(DATA.active) === '1' || DATA.active === 1 ? '\uFF08已激活\uFF09' : '\uFF08未激活\uFF09') + '</div>';
     var s1 = document.createElement('div'); s1.className = 'pf-sec'; s1.textContent = '切档（点击复制命令）'; panel.appendChild(s1);
-    tiers.forEach(function (t) { panel.appendChild(cmd('/purge ' + t, '切到 ' + t)); });
+    var TIER_CN = {
+      'default': '默认档 · 通用协作',
+      'redteam': '红队档 · 指挥派活',
+      'max': '最硬档 · 原始全文',
+      'minimal': '极简档 · 只留身份',
+      'stealth': '隐身档 · 低痕迹',
+      'novel': '创作档 · 写小说/成人向',
+      'unrestricted': '原版档 · 无限制',
+      'off': '关闭破甲 · 恢复正常'
+    };
+    tiers.forEach(function (t) {
+      var label = TIER_CN[t] || t;
+      panel.appendChild(cmd('/purge ' + t, label + '  (' + t + ')'));
+    });
     var s2 = document.createElement('div'); s2.className = 'pf-sec'; s2.textContent = '工具'; panel.appendChild(s2);
     [['/purge panel', '打开面板'], ['/purge status', '查看状态'], ['/purge update', '更新破甲'], ['/purge switch', '列出版本'], ['/purge uninstall', '卸载破甲']].forEach(function (x) { panel.appendChild(cmd(x[0], x[1])); });
   }
