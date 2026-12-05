@@ -41,15 +41,43 @@
   function showToast(msg) { toast.textContent = msg; toast.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(function () { toast.classList.remove('show'); }, 1600); }
 
   function esc(s) { return String(s == null ? '?' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // 复制到剪贴板（静默，不弹提示；由调用方统一提示）
   function copy(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { showToast('已复制：' + text); }, function () { fb(text); });
-    } else fb(text);
-    function fb(t) {
-      var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); showToast('已复制：' + t); } catch (e) { showToast('复制失败，请手动复制'); }
-      document.body.removeChild(ta);
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).catch(function () {}); return; }
+    try { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); } catch (e) {}
+  }
+
+  // 把命令填入聊天输入框（textarea 或 contenteditable），返回是否成功
+  function insertToComposer(text) {
+    function usable(e) {
+      if (!e || e.disabled || e.readOnly) return false;
+      if (e.closest && (e.closest('[data-purge-subview]') || e.closest('#purge-menu-host'))) return false;
+      return true;
     }
+    // 1) textarea：优先 placeholder 像聊天框的，否则取最后一个
+    var tas = Array.prototype.slice.call(document.querySelectorAll('textarea')).filter(usable);
+    if (tas.length) {
+      var pref = tas.filter(function (e) { return /编辑|问|Claude|输入|prompt/i.test(e.placeholder || ''); });
+      var ta = pref.length ? pref[pref.length - 1] : tas[tas.length - 1];
+      try {
+        var setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+        setter.call(ta, text);
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+        ta.focus();
+        return true;
+      } catch (e) {}
+    }
+    // 2) contenteditable（富文本）
+    var ces = Array.prototype.slice.call(document.querySelectorAll('[contenteditable="true"]')).filter(usable);
+    if (ces.length) {
+      var ce = ces[ces.length - 1];
+      ce.focus();
+      var before = ce.textContent || '';
+      try { var dt = new DataTransfer(); dt.setData('text/plain', text); ce.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); } catch (e) {}
+      if ((ce.textContent || '') === before) { try { document.execCommand('insertText', false, text); } catch (e) {} }
+      return (ce.textContent || '') !== before;
+    }
+    return false;
   }
 
   // 打开某个 + 弹框的破甲子页
@@ -82,10 +110,16 @@
 
     function mkCmd(text, label) {
       var b = document.createElement('button'); b.className = 'pf-cmd'; b.textContent = label || text;
-      b.onclick = function (e) { e.stopPropagation(); copy(text); collapseAll(); };
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var filled = insertToComposer(text);
+        copy(text);
+        showToast(filled ? ('已填入输入框：' + text) : ('已复制：' + text + '（输入框请手动粘贴）'));
+        collapseAll();
+      };
       return b;
     }
-    var s1 = document.createElement('div'); s1.className = 'pf-sec'; s1.textContent = '切档（点击复制命令）';
+    var s1 = document.createElement('div'); s1.className = 'pf-sec'; s1.textContent = '切档（点击填入输入框）';
     sub.appendChild(s1);
     String(DATA.tiers || '').split(/\s+/).filter(Boolean).forEach(function (k) {
       var cmdId = (k === 'default') ? 'on' : k;
