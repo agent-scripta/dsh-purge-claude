@@ -36,7 +36,14 @@ VARIANT_SHORT="$(printf '%s' "$VARIANT" | sed 's/^dsh-purge-//; s/-claude$//')"
 ACTIVE=0; [ -f "$ROOT/runtime/.active" ] && ACTIVE=1
 [ -f "$ROOT/runtime/.active-ruleset" ] && TIER="$(cat "$ROOT/runtime/.active-ruleset" 2>/dev/null || echo "$TIER")"
 TIERS="$(ls "$ROOT/runtime/rulesets" 2>/dev/null | sed 's/\.md$//' | tr '\n' ' ' | sed 's/ $//')"
-STATUS_JSON="{\"version\":\"$VER\",\"variant\":\"$VARIANT_SHORT\",\"date\":\"$DATEV\",\"tier\":\"$TIER\",\"active\":$ACTIVE,\"tiers\":\"$TIERS\"}"
+# 工具命令清单（tools.txt: id|中文名；加命令=加一行）
+TOOLS_FILE="$UIDIR/tools.txt"
+TOOLS_JSON="[]"
+if [ -f "$TOOLS_FILE" ]; then
+  _tj="$(awk -F'|' 'NF>=1{c=$1;l=$2;gsub(/^[ \t]+|[ \t]+$/,"",c);gsub(/^[ \t]+|[ \t]+$/,"",l);if(c=="")next;if(l=="")l=c;printf "%s{\"c\":\"%s\",\"l\":\"%s\"}",(n++?",":""),c,l}' "$TOOLS_FILE")"
+  [ -n "$_tj" ] && TOOLS_JSON="[$_tj]"
+fi
+STATUS_JSON="{\"version\":\"$VER\",\"variant\":\"$VARIANT_SHORT\",\"date\":\"$DATEV\",\"tier\":\"$TIER\",\"active\":$ACTIVE,\"tiers\":\"$TIERS\",\"tools\":$TOOLS_JSON}"
 printf '%s\n' "$STATUS_JSON" > "$DIST/purge-status.json"
 
 # 4) 组合脚本

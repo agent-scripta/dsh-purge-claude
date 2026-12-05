@@ -76,17 +76,17 @@ pc_ask_ui() {
   pc_log ""
   pc_log "──────────────────────────────────────────────"
   pc_log " 可选组件（H5 页面面板 / 破甲总菜单命令）"
-  pc_log "   1) 两个都装（推荐）"
-  pc_log "   2) 只装 H5 面板（+ 菜单里的破甲面板）"
+  pc_log "   1) 只装 H5 面板（+ 菜单里的破甲面板）   ← 默认"
+  pc_log "   2) 两个都装（H5 面板 + 破甲总菜单命令）"
   pc_log "   3) 只装 破甲总菜单命令（/purge:purge-menu）"
   pc_log "   4) 都不装"
   pc_log "──────────────────────────────────────────────"
   local sel=""; read -r -p " 输入 1-4 [回车=1]: " sel || true
   case "${sel:-1}" in
-    2) export DSH_PURGE_UI=on;  export DSH_PURGE_CMD=off;;
+    2) export DSH_PURGE_UI=on;  export DSH_PURGE_CMD=on;;
     3) export DSH_PURGE_UI=off; export DSH_PURGE_CMD=on;;
     4) export DSH_PURGE_UI=off; export DSH_PURGE_CMD=off;;
-    *) export DSH_PURGE_UI=on;  export DSH_PURGE_CMD=on;;
+    *) export DSH_PURGE_UI=on;  export DSH_PURGE_CMD=off;;
   esac
   pc_log ""
   return 0
@@ -94,7 +94,7 @@ pc_ask_ui() {
 
 # 命令开关：按 DSH_PURGE_CMD（默认 on）启用/禁用 /purge:purge-menu
 pc_apply_cmd() {
-  local want="${DSH_PURGE_CMD:-on}"
+  local want="${DSH_PURGE_CMD:-off}"
   local f n=0
   local files=(
     "$PURGE_SOURCE/plugins/purge/commands/purge-menu.md"
@@ -180,7 +180,7 @@ pc_install_autostart() {
   if [ -f "$HERE/lib/ui/hook.sh" ]; then
     # UI 文件铺到 runtime/ui（hook 的运行时兜底目录，source 缺失也能用）
     mkdir -p "$PURGE_RUNTIME/ui" 2>/dev/null || true
-    cp "$HERE/lib/ui/"*.js "$PURGE_RUNTIME/ui/" 2>/dev/null || true
+    cp "$HERE/lib/ui/"*.js "$HERE/lib/ui/"*.txt "$PURGE_RUNTIME/ui/" 2>/dev/null || true
     # 模式：安装时选（DSH_PURGE_UI，默认 menu）
     local _ui="${DSH_PURGE_UI:-on}"
     case "$_ui" in

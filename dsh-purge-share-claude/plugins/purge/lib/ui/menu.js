@@ -91,8 +91,13 @@
     });
     var s2 = document.createElement('div'); s2.className = 'pf-sec'; s2.textContent = '工具';
     sub.appendChild(s2);
-    [['/purge panel', '打开面板'], ['/purge status', '查看状态'], ['/purge update', '更新破甲'], ['/purge switch', '列出版本'], ['/purge uninstall', '卸载破甲']]
-      .forEach(function (it) { sub.appendChild(mkCmd(it[0], it[1] + '  ' + it[0])); });
+    // 工具命令来自 DATA.tools（自启 hook 从 tools.txt 生成，加命令=改一行）
+    var tools = (DATA.tools && DATA.tools.length) ? DATA.tools
+      : [{ c: 'panel', l: '打开面板' }, { c: 'status', l: '查看状态' }, { c: 'update', l: '更新破甲' }, { c: 'switch', l: '列出版本' }, { c: 'uninstall', l: '卸载破甲' }];
+    tools.forEach(function (t) {
+      var c = '/purge ' + t.c;
+      sub.appendChild(mkCmd(c, (t.l || t.c) + '  ' + c));
+    });
     return sub;
   }
 

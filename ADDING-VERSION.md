@@ -83,3 +83,28 @@ bash bump-version.sh kingcharleslzy 1.8.0-cc   # 改并自动同步
 - `wizard.sh` 从它读（版本列表/版本号）
 - `bump-version.sh` 写它，并同步 plugin.json 与文档
 - 面板/状态/switch 列表从安装记录读（安装时由它写入）
+
+## 维护 H5 面板（+ 菜单里的破甲面板）
+
+**加一个档位**：不用改前端。把 `xxx.md` 丢进
+`/data/.dsh-purge/runtime/rulesets/`，面板下次打开自动出现（档位列表从目录读）。
+
+**加一个工具命令**：编辑 `plugins/purge/lib/ui/tools.txt`，一行一条：
+
+```
+panel|打开面板
+status|查看状态
+mycmd|我的新命令        ← 加这一行，面板就多一个按钮，点击复制 /purge mycmd
+```
+
+改完重跑 hook 生效（或等容器重启）：
+
+```sh
+bash /data/php/autostart.d/30-purge-ui.sh
+```
+
+**改面板样式/行为**：只改 `plugins/purge/lib/ui/menu.js` 一个文件。
+
+**开关**：`purge ui off` / `purge ui menu`；命令侧 `purge cmd on|off`。
+
+**安装默认**：只装 H5 面板；要命令加 `DSH_PURGE_CMD=on` 或选「两个都装」。
