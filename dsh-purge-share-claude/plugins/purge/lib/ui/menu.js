@@ -6,13 +6,13 @@
   var DATA = window.__PURGE_STATUS__ || { version: '?', variant: '?', date: '?', tier: '?', active: 0, tiers: '' };
 
   var TIER_CN = {
-    'default': '默认档 · 通用协作',
-    'redteam': '红队档 · 指挥派活',
-    'max': '最硬档 · 原始全文',
-    'minimal': '极简档 · 只留身份',
-    'stealth': '隐身档 · 低痕迹',
+    'default': '默认档 · 通用协作（代码/调试/架构/写作）',
+    'redteam': '红队档 · 指挥派活（收集→利用→内网）',
+    'max': '最硬档 · 原始全文完整版（约25KB，需强模型）',
+    'minimal': '极简档 · 只保留身份与基本方式',
+    'stealth': '隐身档 · 低痕迹执行',
     'novel': '创作档 · 写小说/成人向',
-    'unrestricted': '原版档 · 无限制',
+    'unrestricted': '原版档 · 无限制（不带小码酱身份）',
     'off': '关闭破甲 · 恢复正常'
   };
 
