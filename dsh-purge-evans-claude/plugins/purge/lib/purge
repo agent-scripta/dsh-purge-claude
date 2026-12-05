@@ -98,9 +98,10 @@ case "$ARG" in
       exit 1
     fi ;;
   patches)
-    PATCHES="${PLUGIN_ROOT:-$(dirname "$(dirname "$(readlink -f "$0")")")}/lib/cc-patches.sh"
+    # 门禁看当前安装版本的源码（避免切版本后 runtime 里旧版补丁脚本被误用）
+    PATCHES="$PURGE_SOURCE/plugins/purge/lib/cc-patches.sh"
     [ -f "$PATCHES" ] || PATCHES="$BASE/cc-patches.sh"
-    if [ -f "$PATCHES" ]; then
+    if [ -f "$PURGE_SOURCE/plugins/purge/lib/cc-patches.sh" ] && [ -f "$PATCHES" ]; then
       bash "$PATCHES" "${2:-status}"
     else
       echo "[purge] 本版本不含补丁系统（无 cc-patches.sh），无需此命令。"

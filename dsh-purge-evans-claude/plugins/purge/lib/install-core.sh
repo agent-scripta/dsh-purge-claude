@@ -127,8 +127,11 @@ pc_install_skills() {
 
 # ── 2) 运行态（幂等，走 lib/setup.sh）──
 pc_install_runtime() {
-  # 清掉旧的规则集，避免上游删掉的档位残留（switch 与 update 都需要）
-  rm -rf "$PURGE_RUNTIME/rulesets" 2>/dev/null || true
+  # 清掉旧版本专属的 runtime 产物，避免切版本后残留（如 kc 的补丁/redteam 被 share 误用）
+  rm -rf "$PURGE_RUNTIME/rulesets" \
+         "$PURGE_RUNTIME/cc-patches.sh" "$PURGE_RUNTIME/redteam" \
+         "$PURGE_RUNTIME/redteam-cli.mjs" "$PURGE_RUNTIME/path-boundary.js" \
+         "$PURGE_RUNTIME/remove-tree.js" "$PURGE_RUNTIME/agents-templates" 2>/dev/null || true
   if [ -f "$HERE/lib/setup.sh" ]; then
     pc_log "==> 初始化运行态..."
     bash "$HERE/lib/setup.sh"

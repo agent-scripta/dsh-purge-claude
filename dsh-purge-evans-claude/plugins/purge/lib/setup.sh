@@ -126,11 +126,8 @@ do_install() {
 }
 
 ensure_layout
-if is_installed; then
-  echo "[purge-bootstrap] 已安装，跳过自举"
-else
-  do_install
-fi
+# 总是执行铺设（幂等）：切版本/升级时也要补齐本版 rulesets 与脚本
+do_install
 
 ensure_teams_patch
 sync_cyberrisk

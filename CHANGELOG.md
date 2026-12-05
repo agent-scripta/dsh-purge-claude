@@ -1,5 +1,11 @@
 # 变更记录
 
+## 修复（三版）
+- 切版本后 runtime 残留旧版产物（cc-patches.sh / redteam）导致 share/evans 误用 kc 的补丁系统
+  → 安装前清理版本专属 runtime 产物；`purge patches` 门禁改看当前版本源码
+- evans 的 setup 只在「首次运行」铺文件，从别的版本切过去时 rulesets 不铺（档位=0）
+  → 改为每次幂等铺设
+
 ## 1.7.26-cc / 1.1.93-cc / 1.1.72-cc
 - 三版统一版本号格式（去 .1），版本号集中到各版 `VERSION` 文件，`bump-version.sh` 一键改
 - 抽 `lib/install-core.sh` 公共核心；`install/get/wizard` 都 source 它，互不调用
