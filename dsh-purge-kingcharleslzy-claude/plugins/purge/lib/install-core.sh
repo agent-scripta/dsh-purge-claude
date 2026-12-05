@@ -72,21 +72,23 @@ pc_ask_options() {
 
 # ── H5 破甲 UI 选择（数字菜单；非交互用 DSH_PURGE_UI 预设）──
 pc_ask_ui() {
-  [ -t 0 ] && [ "${PURGE_NO_PROMPT:-0}" != "1" ] && [ -z "${DSH_PURGE_UI:-}${DSH_PURGE_TEXT:-}" ] || return 0
+  [ -t 0 ] && [ "${PURGE_NO_PROMPT:-0}" != "1" ] && [ -z "${DSH_PURGE_UI:-}${DSH_PURGE_TEXT:-}${DSH_PURGE_MENU:-}" ] || return 0
   pc_log ""
   pc_log "──────────────────────────────────────────────"
-  pc_log " 可选面板（H5 面板 / 文本面板）："
-  pc_log "   1) 两个都装（H5 + 文本）   ← 默认"
-  pc_log "   2) 只装 H5 面板（+ 菜单里的破甲面板）"
-  pc_log "   3) 只装 文本面板（/purge:panel）"
-  pc_log "   4) 都不装"
+  pc_log " 可选面板（H5 / 文本 / 交互菜单）："
+  pc_log "   1) 只装 H5 面板（+ 菜单里的破甲面板）   ← 默认"
+  pc_log "   2) H5 面板 + 文本面板（/purge:panel）"
+  pc_log "   3) H5 面板 + 交互菜单（/purge:menu）"
+  pc_log "   4) 三个都装"
+  pc_log "   5) 都不装"
   pc_log "──────────────────────────────────────────────"
-  local sel=""; read -r -p " 输入 1-4 [回车=1]: " sel || true
+  local sel=""; read -r -p " 输入 1-5 [回车=1]: " sel || true
   case "${sel:-1}" in
-    2) export DSH_PURGE_UI=on;  export DSH_PURGE_TEXT=off;;
-    3) export DSH_PURGE_UI=off; export DSH_PURGE_TEXT=on;;
-    4) export DSH_PURGE_UI=off; export DSH_PURGE_TEXT=off;;
-    *) export DSH_PURGE_UI=on;  export DSH_PURGE_TEXT=on;;
+    2) export DSH_PURGE_UI=on;  export DSH_PURGE_TEXT=on;  export DSH_PURGE_MENU=off;;
+    3) export DSH_PURGE_UI=on;  export DSH_PURGE_TEXT=off; export DSH_PURGE_MENU=on;;
+    4) export DSH_PURGE_UI=on;  export DSH_PURGE_TEXT=on;  export DSH_PURGE_MENU=on;;
+    5) export DSH_PURGE_UI=off; export DSH_PURGE_TEXT=off; export DSH_PURGE_MENU=off;;
+    *) export DSH_PURGE_UI=on;  export DSH_PURGE_TEXT=off; export DSH_PURGE_MENU=off;;
   esac
   pc_log ""
   return 0
@@ -94,16 +96,41 @@ pc_ask_ui() {
 
 # 文本面板开关：按 DSH_PURGE_TEXT（默认 on）启用/禁用 /purge:panel 技能
 pc_apply_text() {
-  local want="${DSH_PURGE_TEXT:-on}"
+  # env 显式设了才动；未设时：有旧安装则保持，全新安装默认关
+  local want="${DSH_PURGE_TEXT:-}"
+  if [ -z "$want" ]; then
+    [ -f "$PURGE_ROOT/INSTALLED" ] && return 0
+    want=off
+  fi
   local dirs=( "$PURGE_SOURCE/plugins/purge/skills/panel" "/data/.claude/skills/purge/skills/panel" )
   local d n=0
   for d in /data/.claude/plugins/cache/lcs-skills/purge/*/skills/panel; do [ -d "$d" ] && dirs+=("$d"); done
   if [ "$want" = "off" ]; then
     for d in "${dirs[@]}"; do [ -d "$d" ] && mv -f "$d" "${d}.disabled" 2>/dev/null && n=$((n+1)); done
-    pc_log "==> 文本面板已关闭（/purge:panel 不可用，移走 $n 处）"
+    pc_log "==> 文本面板$( [ "$n" -gt 0 ] && echo "已关闭（移走 $n 处）" || echo "保持关闭")"
   else
     for d in "${dirs[@]}"; do [ -d "${d}.disabled" ] && mv -f "${d}.disabled" "$d" 2>/dev/null && n=$((n+1)); done
-    [ "$n" -gt 0 ] && pc_log "==> 文本面板已恢复（$n 处）"
+    pc_log "==> 文本面板已开启（恢复 $n 处）"
+  fi
+  return 0
+}
+
+# 交互菜单开关：同 text 逻辑，路径 skills/menu
+pc_apply_menu() {
+  local want="${DSH_PURGE_MENU:-}"
+  if [ -z "$want" ]; then
+    [ -f "$PURGE_ROOT/INSTALLED" ] && return 0
+    want=off
+  fi
+  local dirs=( "$PURGE_SOURCE/plugins/purge/skills/menu" "/data/.claude/skills/purge/skills/menu" )
+  local d n=0
+  for d in /data/.claude/plugins/cache/lcs-skills/purge/*/skills/menu; do [ -d "$d" ] && dirs+=("$d"); done
+  if [ "$want" = "off" ]; then
+    for d in "${dirs[@]}"; do [ -d "$d" ] && mv -f "$d" "${d}.disabled" 2>/dev/null && n=$((n+1)); done
+    pc_log "==> 交互菜单$( [ "$n" -gt 0 ] && echo "已关闭（移走 $n 处）" || echo "保持关闭")"
+  else
+    for d in "${dirs[@]}"; do [ -d "${d}.disabled" ] && mv -f "${d}.disabled" "$d" 2>/dev/null && n=$((n+1)); done
+    pc_log "==> 交互菜单已开启（恢复 $n 处）"
   fi
   return 0
 }
@@ -182,12 +209,12 @@ pc_install_autostart() {
     mkdir -p "$PURGE_RUNTIME/ui" 2>/dev/null || true
     cp "$HERE/lib/ui/"*.js "$HERE/lib/ui/"*.txt "$PURGE_RUNTIME/ui/" 2>/dev/null || true
     # 模式：安装时选（DSH_PURGE_UI，默认 menu）
-    local _ui="${DSH_PURGE_UI:-on}"
-    case "$_ui" in
-      on|menu) _ui="menu";;
-      off) _ui="off";;
-      *) _ui="menu";;
-    esac
+    local _ui="${DSH_PURGE_UI:-}"
+    if [ -z "$_ui" ]; then
+      if [ -f "$PURGE_RUNTIME/.ui-mode" ]; then _ui="$(tr -d ' 
+	' < "$PURGE_RUNTIME/.ui-mode")"; else _ui="menu"; fi
+    fi
+    case "$_ui" in on|menu) _ui="menu";; off) _ui="off";; *) _ui="menu";; esac
     printf '%s' "$_ui" > "$PURGE_RUNTIME/.ui-mode" 2>/dev/null || true
     cat "$HERE/lib/ui/hook.sh" > "$AUTOSTART/30-purge-ui.sh"
     chmod +x "$AUTOSTART/30-purge-ui.sh" 2>/dev/null || true
@@ -263,6 +290,7 @@ pc_install_all() {
   pc_install_plugin
   pc_install_autostart
   pc_apply_text
+  pc_apply_menu
   pc_apply_cmd
   pc_persist_flags
   pc_write_manifest
