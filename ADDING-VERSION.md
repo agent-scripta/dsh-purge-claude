@@ -89,13 +89,20 @@ bash bump-version.sh kingcharleslzy 1.8.0-cc   # 改并自动同步
 **加一个档位**：不用改前端。把 `xxx.md` 丢进
 `/data/.dsh-purge/runtime/rulesets/`，面板下次打开自动出现（档位列表从目录读）。
 
-**加一个工具命令**：编辑 `plugins/purge/lib/ui/tools.txt`，一行一条：
+**加一个命令（面板 + help 自动引用，只改一处）**：编辑 `plugins/purge/lib/purge`
+里的 `PURGE_CMDS` 注册表，加一行 `id|中文名`：
 
 ```
-panel|打开面板
+PURGE_CMDS='panel|打开面板
 status|查看状态
-mycmd|我的新命令        ← 加这一行，面板就多一个按钮，点击复制 /purge mycmd
+update|更新破甲
+switch|列出版本
+mycmd|我的新命令      ← 加这一行
+uninstall|卸载破甲'
 ```
+
+再在同一个脚本的 `case "$ARG" in` 里给 `mycmd)` 加处理（真正执行逻辑）。
+面板和 `/purge help` 都从 `purge __list` 读这张表，**不用再去面板/菜单单独加**。
 
 改完重跑 hook 生效（或等容器重启）：
 

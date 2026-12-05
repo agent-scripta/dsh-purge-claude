@@ -36,13 +36,19 @@ VARIANT_SHORT="$(printf '%s' "$VARIANT" | sed 's/^dsh-purge-//; s/-claude$//')"
 ACTIVE=0; [ -f "$ROOT/runtime/.active" ] && ACTIVE=1
 [ -f "$ROOT/runtime/.active-ruleset" ] && TIER="$(cat "$ROOT/runtime/.active-ruleset" 2>/dev/null || echo "$TIER")"
 TIERS="$(ls "$ROOT/runtime/rulesets" 2>/dev/null | sed 's/\.md$//' | tr '\n' ' ' | sed 's/ $//')"
-# 工具命令清单（tools.txt: id|中文名；加命令=加一行）
-TOOLS_FILE="$UIDIR/tools.txt"
-TOOLS_JSON="[]"
-if [ -f "$TOOLS_FILE" ]; then
-  _tj="$(awk -F'|' 'NF>=1{c=$1;l=$2;gsub(/^[ \t]+|[ \t]+$/,"",c);gsub(/^[ \t]+|[ \t]+$/,"",l);if(c=="")next;if(l=="")l=c;printf "%s{\"c\":\"%s\",\"l\":\"%s\"}",(n++?",":""),c,l}' "$TOOLS_FILE")"
-  [ -n "$_tj" ] && TOOLS_JSON="[$_tj]"
+# 工具命令清单：优先从 purge 脚本的注册表取（单一来源），取不到再退回 tools.txt
+TOOLS_JSON=""
+if [ -x /usr/local/bin/purge ]; then
+  TOOLS_JSON="$(/usr/local/bin/purge __list 2>/dev/null)"
 fi
+if [ -z "$TOOLS_JSON" ] || [ "$TOOLS_JSON" = "[]" ]; then
+  TOOLS_FILE="$UIDIR/tools.txt"
+  if [ -f "$TOOLS_FILE" ]; then
+    _tj="$(awk -F'|' 'NF>=1{c=$1;l=$2;gsub(/^[ \t]+|[ \t]+$/,"",c);gsub(/^[ \t]+|[ \t]+$/,"",l);if(c=="")next;if(l=="")l=c;printf "%s{\"c\":\"%s\",\"l\":\"%s\"}",(n++?",":""),c,l}' "$TOOLS_FILE")"
+    [ -n "$_tj" ] && TOOLS_JSON="[$_tj]"
+  fi
+fi
+[ -n "$TOOLS_JSON" ] || TOOLS_JSON="[]"
 STATUS_JSON="{\"version\":\"$VER\",\"variant\":\"$VARIANT_SHORT\",\"date\":\"$DATEV\",\"tier\":\"$TIER\",\"active\":$ACTIVE,\"tiers\":\"$TIERS\",\"tools\":$TOOLS_JSON}"
 printf '%s\n' "$STATUS_JSON" > "$DIST/purge-status.json"
 

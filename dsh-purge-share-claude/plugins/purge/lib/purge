@@ -10,6 +10,13 @@ RULES=$BASE/.active-ruleset
 # ClaudeCN(claude-cn) 服务端系统提示注入文件：web 会话真正吃的是这个（preload append 在 sdk 里被忽略）
 CRI=/data/.claude/claude-cn/cyber-risk-instruction.md
 ARG="${1:-}"
+# ── 命令注册表（单一来源）：加一个面板/help 里出现的命令，只改这里一行 id|中文名 ──
+PURGE_CMDS='panel|打开面板
+status|查看状态
+update|更新破甲
+switch|列出版本
+uninstall|卸载破甲'
+
 PURGE_RUNTIME="${PURGE_RUNTIME:-$PURGE_ROOT/runtime}"
 PURGE_SOURCE="${PURGE_SOURCE:-$PURGE_ROOT/source}"
 vtag() { awk -F= '/^variant=/{print $2}' "${PURGE_ROOT:-/data/.dsh-purge}/INSTALLED" 2>/dev/null | sed 's/^dsh-purge-//; s/-claude$//' | head -1; }
@@ -63,11 +70,15 @@ if [ -n "$ARG" ] && [ -f "$BASE/rulesets/$ARG.md" ]; then
 fi
 
 case "$ARG" in
+  __list)
+    # 输出命令注册表的 JSON（面板/hook 引用同一来源，勿手改面板）
+    _o=""; while IFS='|' read -r _c _l; do [ -z "$_c" ] && continue; [ -n "$_o" ] && _o="$_o,"; _o="$_o{\"c\":\"$_c\",\"l\":\"$_l\"}"; done <<< "$PURGE_CMDS"; printf '[%s]\n' "$_o"; exit 0 ;;
   help|--help|-h|"")
     echo "[purge] 破甲命令（/purge <子命令>）"
     echo "  当前档位: $(cat "$RULES" 2>/dev/null || echo 未激活)   版本: $(awk -F= '/^version=/{print $2}' "$PURGE_ROOT/INSTALLED" 2>/dev/null)"
     echo "  可用档位: $(ls "$BASE/rulesets" 2>/dev/null | sed 's/\.md$//' | tr '\n' ' ')"
     echo "  子命令: on off status panel patches update switch ui cmd uninstall help"
+    echo "  注册命令: $(echo "$PURGE_CMDS" | awk -F"|" "NF{printf \"%s \",\$1}")"
     echo "  例: /purge redteam   /purge switch share   /purge ui off   /purge cmd on"
     ;;
   off)
@@ -257,6 +268,7 @@ case "$ARG" in
   *)
     echo "[purge] 未知子命令: $ARG" >&2
     echo "  可用档位: $(ls "$BASE/rulesets" 2>/dev/null | sed 's/\.md$//' | tr '\n' ' ')" >&2
-    echo "  子命令: on off status panel patches update switch ui cmd uninstall help" >&2
+    echo "  子命令: on off status panel patches update switch ui cmd uninstall help"
+    echo "  注册命令: $(echo "$PURGE_CMDS" | awk -F"|" "NF{printf \"%s \",\$1}")" >&2
     exit 1 ;;
 esac
