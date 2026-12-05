@@ -104,7 +104,7 @@ dsh-purge-claude/                       ← 仓库根（marketplace + 一键入�
     └── plugins/purge/
         ├── .claude-plugin/plugin.json
         ├── SKILL.md / 命令清单.md
-        ├── commands/                   /purge:purge <子命令> 命令
+        ├── commands/                   /purge <子命令> 命令
         ├── hooks/                      SessionStart 自愈
         ├── skills/                     红队技能（仅 kingcharleslzy 版）
         ├── lib/

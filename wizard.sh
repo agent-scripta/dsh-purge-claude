@@ -53,19 +53,15 @@ load_core() {
 DEFAULT_VARIANT="${PURGE_VARIANT:-dsh-purge-kingcharleslzy-claude}"
 
 ask_components() {
-  # 默认：核心 + H5 控制面板（命令关）
   export DSH_PURGE_UI="${DSH_PURGE_UI:-on}"
-  export DSH_PURGE_CMD="${DSH_PURGE_CMD:-off}"
   {
     echo ""
     echo "  ── 可选组件 ─────────────────────────────────"
     echo "   1) 核心 + H5 控制面板（+ 菜单里的破甲面板）  ← 默认"
     echo "   2) 只装核心破甲（不要面板）"
-    echo "   3) 核心 + 破甲总菜单命令（/purge:purge-menu）"
-    echo "   4) 核心 + 面板 + 总菜单命令"
-    echo "   5) 自定义 agent（⚠ 会被 CC 建团校验拒绝）"
-    echo "   6) 建团修复（⚠ 会改 cli.js，需重启）"
-    echo "   7) agent + 建团修复"
+    echo "   3) 自定义 agent（⚠ 会被 CC 建团校验拒绝）"
+    echo "   4) 建团修复（⚠ 会改 cli.js，需重启）"
+    echo "   5) agent + 建团修复"
     echo "   0) 返回上一级"
     echo "  ─────────────────────────────────────────────"
     printf "  请输入编号 [回车=1]："
@@ -73,13 +69,11 @@ ask_components() {
   local c=""; read -r c || true
   case "${c:-1}" in
     0) return 10;;
-    2) export DSH_PURGE_UI=off; export DSH_PURGE_CMD=off;;
-    3) export DSH_PURGE_UI=off; export DSH_PURGE_CMD=on;;
-    4) export DSH_PURGE_UI=on;  export DSH_PURGE_CMD=on;;
-    5) export DSH_PURGE_AGENTS=1;;
-    6) export DSH_PURGE_TEAMS_FIX=1;;
-    7) export DSH_PURGE_AGENTS=1; export DSH_PURGE_TEAMS_FIX=1;;
-    *) export DSH_PURGE_UI=on; export DSH_PURGE_CMD=off;;
+    2) export DSH_PURGE_UI=off;;
+    3) export DSH_PURGE_AGENTS=1;;
+    4) export DSH_PURGE_TEAMS_FIX=1;;
+    5) export DSH_PURGE_AGENTS=1; export DSH_PURGE_TEAMS_FIX=1;;
+    *) export DSH_PURGE_UI=on;;
   esac
   return 0
 }
@@ -103,24 +97,19 @@ do_install() {
 
 do_install_options() {
   export DSH_PURGE_UI="${DSH_PURGE_UI:-on}"
-  export DSH_PURGE_CMD="${DSH_PURGE_CMD:-off}"
   echo ""
   echo "--- 追加 / 调整组件 ---"
-  echo "  1) H5 控制面板（+ 菜单里的破甲面板）"
+  echo "  1) 装 H5 控制面板（+ 菜单里的破甲面板）"
   echo "  2) 关闭 H5 控制面板"
-  echo "  3) 开启 破甲总菜单命令（/purge:purge-menu）"
-  echo "  4) 关闭 破甲总菜单命令"
-  echo "  5) 自定义 agent（⚠ 破坏建团）"
-  echo "  6) 建团修复（⚠ 改 cli.js）"
-  printf "请选择 [1-6，回车=1]: "
+  echo "  3) 自定义 agent（⚠ 破坏建团）"
+  echo "  4) 建团修复（⚠ 改 cli.js）"
+  printf "请选择 [1-4，回车=1]: "
   local c=""; read -r c || true
   case "${c:-1}" in
     0) return 10;;
     2) export DSH_PURGE_UI=off;;
-    3) export DSH_PURGE_CMD=on;;
-    4) export DSH_PURGE_CMD=off;;
-    5) export DSH_PURGE_AGENTS=1;;
-    6) export DSH_PURGE_TEAMS_FIX=1;;
+    3) export DSH_PURGE_AGENTS=1;;
+    4) export DSH_PURGE_TEAMS_FIX=1;;
     *) export DSH_PURGE_UI=on;;
   esac
   local v; v="$(awk -F= '/^variant=/{print $2}' "$MAN" 2>/dev/null)"

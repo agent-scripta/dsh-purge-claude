@@ -118,7 +118,7 @@ bash bump-version.sh <版简称> <新版本号> "本次改了什么"
 - 安装记录 `/data/.dsh-purge/INSTALLED`（version/date/variant/tier/agents/teams_fix）
 - 自启钩子 `/data/php/autostart.d/`：`10-dsh-purge.sh`、`20-dsh-purge-teams-fix.sh`、`30-purge-ui.sh`、`dsh-purge-root.conf`
 - H5 面板开关：`/data/.dsh-purge/runtime/.ui-mode`（`menu`/`off`）；容器 bun 带 preload，注入脚本须落盘执行
-- 命令开关：`purge cmd on|off`（移走/恢复 `commands/purge-menu.md`）
+- 交互菜单已并入 `/purge menu`（由 SKILL.md 的 AskUserQuestion 段实现，无需命令开关）
 - 改前端需 unsealed（hook 自动删 `frontend-integrity.json`），改完需重启容器让 gate 不 arm
 
 ---

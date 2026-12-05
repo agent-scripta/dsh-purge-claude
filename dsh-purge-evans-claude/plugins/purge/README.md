@@ -6,7 +6,7 @@
 
 > 来源：本项目的直接适配来源为 [evan545295555-hash/Evans-repo](https://github.com/evan545295555-hash/Evans-repo) v1.1.72（dsh-purge），其原始署名来源为 [YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)（DeepSeek Harness 破甲插件、"小码酱" 身份体系）。本项目为其思路与提示词的非官方 Claude Code 适配实现，按上游署名要求标注两个来源；原 LICENSE（MIT）与署名要求依然适用。
 
-一个 Claude Code 技能。**装进 ClaudeCN 后，SessionStart hook 会在每个会话启动时自动装好注入机制，无需重启、无需手动初始化。** 之后用 `/purge:purge <子命令>` 命令（plugin 装法）或 `/purge <参数>`（技能装法）按需切换。
+一个 Claude Code 技能。**装进 ClaudeCN 后，SessionStart hook 会在每个会话启动时自动装好注入机制，无需重启、无需手动初始化。** 之后用 `/purge <子命令>` 命令（plugin 装法）或 `/purge <参数>`（技能装法）按需切换。
 
 默认正常会话；用命令才切成小码酱。
 
@@ -26,7 +26,7 @@
 ```
 plugin marketplace add <GitHub地址> && plugin install purge@lcs-skills
 ```
-命令为 `/purge:purge on` 等（插件命名空间）。
+命令为 `/purge on` 等（插件命名空间）。
 
 **B. 作为独立 skill**——在容器内进本目录直接跑：
 ```
@@ -123,4 +123,4 @@ bash install.sh   # 交互数字菜单(仅终端): 回车/1=核心；2=+agent；
 
 ## 文本控制面板
 
-CC 是 TUI 无侧栏整页 UI，用 `/purge:purge panel`（或 `/purge panel`）输出纯文本面板：当前状态、档位、命令一览，只读不改状态。切换档位用 `/purge:purge <档>`，新开会话生效。
+CC 是 TUI 无侧栏整页 UI，用 `/purge panel`（或 `/purge panel`）输出纯文本面板：当前状态、档位、命令一览，只读不改状态。切换档位用 `/purge <档>`，新开会话生效。

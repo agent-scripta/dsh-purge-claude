@@ -45,7 +45,7 @@ echo "────────────────────────�
 echo "  档位（● = 当前）"
 for r in default max redteam minimal stealth novel; do row "$r" "$cur"; done
 echo "───────────────────────────────────────────────"
-echo "  命令（写法：/purge <子命令>；/purge:purge <子命令> 也等价）"
+echo "  命令（写法：/purge <子命令>；/purge <子命令> 也等价）"
 echo "    /purge panel     显示本面板"
 echo "    /purge on        默认档"
 echo "    /purge max       最硬档"

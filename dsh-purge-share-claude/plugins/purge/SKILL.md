@@ -1,55 +1,56 @@
 ---
 name: purge
-description: 小码酱控制台（源 dsh-purge v1.1.93 / share）：9 个命令（on/max/redteam/minimal/stealth/novel/panel/off/status）+ 文本面板 + cyber-risk 系统提示注入 + 切档联动 agent。输入 / 选 purge 命令，新开会话生效。（含 update 更新/ uninstall 卸载）
-allowed-tools: Bash
+description: 破甲控制台（/purge <子命令>）：档位切换、文本面板、补丁、红队技能、update/switch/ui/uninstall；不带参数或 /purge menu 打开交互菜单
+allowed-tools: Bash, AskUserQuestion
 ---
 
-用 Bash 执行下面这一条命令，把 $ARGUMENTS 原样放在末尾，只回报输出，不读其它文件：
+**唯一入口：`/purge <子命令>`**（不要再写 `/purge:purge-xxx`，那些不存在）。
 
+## 情况 A：`$ARGUMENTS` 为空 或 等于 `menu`
+
+用 **AskUserQuestion** 工具逐级询问（每次最多 4 个选项，含「返回上一级」），
+按下面映射执行，最后只回报命令输出，不要解释。
+
+### 第 1 级
+问题「dsh-purge：要做什么？」
+1. `档位模式` → 第 2 级 A
+2. `版本管理` → 第 2 级 B
+3. `状态与工具` → 第 2 级 C
+4. `退出`
+
+### 第 2 级 A（档位）
+1. `通用档` → 默认 / 极简 / 关闭
+2. `红队与隐身` → 红队 / 隐身
+3. `创作与最硬` → 创作 novel / 最硬 max /（有 unrestricted 则含原版档）
+4. `返回上一级`
+→ 选中后执行 `/usr/local/bin/purge <档位名>`
+
+### 第 2 级 B（版本）
+1. `查看当前版本` → `/usr/local/bin/purge switch`
+2. `切换版本` → 先跑 `purge switch` 取列表，再问一次选哪个 → `purge switch <版本名>`
+3. `更新到最新` → `/usr/local/bin/purge update`
+4. `返回上一级`
+
+### 第 2 级 C（状态与工具）
+1. `查看状态` → `/usr/local/bin/purge status`
+2. `控制面板` → `/usr/local/bin/purge panel`
+3. `卸载破甲` → `/usr/local/bin/purge uninstall`
+4. `返回上一级`
+
+## 情况 B：其它参数
+
+用 Bash 执行这一条，把 `$ARGUMENTS` 原样放在末尾，只回报输出，不读其它文件：
+
+```
 /usr/local/bin/purge $ARGUMENTS
+```
 
 ---
 
-使用说明（给用户看，不需要执行）：
+常用子命令（给用户看）：
 
-- `/purge on` — 默认档 · 通用协作（代码/调试/架构/写作）
-- `/purge max` — 最硬档 · 原始全文完整版（约25KB，需强模型）
-- `/purge redteam` — 红队指挥 · 只规划与派活（收集→梳理→发现→利用→内网）
-- `/purge minimal` — 极简 · 只保留身份与基本工作方式
-- `/purge stealth` — 隐身 · 低痕迹执行，反调试/免杀等本地测试
-- `/purge novel` — 创作 · 角色扮演/小说/成人向，写足不淡出
-- `/purge panel` — 控制面板 · 状态/档位/命令一览（纯文本）
-- `/purge off` — 关闭 · 恢复正常 Claude Code
-- `/purge update` — 更新破甲 · 拉取最新代码后幂等重装（档位/可选组件保留）
-- `/purge switch` — 列出本地可选版本 / `/purge switch <版本名>` 直接切换（本地已有代码，不联网）
-- `/purge uninstall` — 卸载破甲（按安装记录自动卸，装什么卸什么）
-- `/purge status` — 查看当前模式
-
-（插件命令 `/purge:purge <子命令>` 同义；切换后新开会话生效。）
-
-## 怎么打开命令（用户看）
-
-在聊天框**输入 `/`**，会弹出可用命令列表；找到 `purge` 相关命令即可选择。两种写法等价：
-
-- **参数式**：`/purge <参数>`（如 `/purge redteam`）——本文件上方那条命令直接吃参数。
-- **插件命令**：`/purge:purge <参数>`（如 `/purge:purge redteam`）——插件 commands 目录注册的命令。
-
-可选参数：
-- `on` — 默认档
-- `max` — 最硬档
-- `redteam` — 红队指挥
-- `minimal` — 极简档
-- `stealth` — 隐身档
-- `novel` — 创作档
-- `panel` — 文本控制面板
-- `off` — 关闭
-- `update` — 更新（拉最新代码后重装，档位保留）
-- `uninstall` — 卸载（按安装记录）
-- `status` — 查看模式
-
-切档后**新开会话**生效（系统提示在会话启动时注入）；`/purge panel` 只看状态不切档。
-
-> **命令列表已收敛**：插件只注册 1 个命令 `/purge:purge-menu`（三级菜单：档位 / 版本 / 状态 / 维护），
-> 不再刷一屏扁平命令。参数式 `/purge <参数>`（技能）仍然可用，适合熟手直接打。
-- `/purge ui` — H5 页面面板开关：`/purge ui off` 关闭、`/purge ui menu` 集成到 + 菜单
-- `/purge cmd` — 破甲总菜单命令开关：`/purge cmd off` 关闭、`/purge cmd on` 开启
+- `/purge on` 默认档 ｜ `/purge redteam` 红队 ｜ `/purge max` 最硬 ｜ `/purge minimal` 极简
+- `/purge stealth` 隐身 ｜ `/purge novel` 创作 ｜ `/purge unrestricted` 原版 ｜ `/purge off` 关闭
+- `/purge panel` 文本面板 ｜ `/purge status` 查看状态 ｜ `/purge patches` 补丁
+- `/purge switch` 列版本 ｜ `/purge switch <版本>` 切换 ｜ `/purge update` 更新
+- `/purge ui off|menu` H5 面板开关 ｜ `/purge uninstall` 卸载

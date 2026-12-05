@@ -81,6 +81,10 @@ case "$ARG" in
     echo "  注册命令: $(echo "$PURGE_CMDS" | awk -F"|" "NF{printf \"%s \",\$1}")"
     echo "  例: /purge redteam   /purge switch share   /purge ui off   /purge cmd on"
     ;;
+  menu)
+    echo "[purge] 交互菜单请在聊天里发 /purge menu（或直接 /purge），由模型弹出选择框。"
+    exit 0
+    ;;
   off)
     rm -f "$MARK"; sync_cri ""; sync_agent off
     echo "[purge] 已关闭。新开会话恢复正常 Claude Code。" ;;
@@ -188,45 +192,8 @@ case "$ARG" in
     echo "[purge] 已切换到 $WANT；新开会话生效"
     ;;
   cmd|command|menu-cmd)
-    # 破甲总菜单命令（/purge:purge-menu）开关：on / off / status
-    WANT="${2:-}"
-    FILES=(
-      "$PURGE_SOURCE/plugins/purge/commands/purge-menu.md"
-      /data/.claude/skills/purge/commands/purge-menu.md
-    )
-    for d in /data/.claude/plugins/cache/lcs-skills/purge/*/commands; do
-      [ -d "$d" ] && FILES+=("$d/purge-menu.md")
-    done
-    _cmd_state() {
-      local on=0 off=0 f
-      for f in "${FILES[@]}"; do
-        [ -f "$f" ] && on=1
-        [ -f "${f}.disabled" ] && off=1
-      done
-      if [ "$on" = "1" ]; then echo on; elif [ "$off" = "1" ]; then echo off; else echo missing; fi
-    }
-    if [ -z "$WANT" ] || [ "$WANT" = "status" ]; then
-      echo "[purge] 破甲总菜单命令（/purge:purge-menu）: $(_cmd_state)"
-      echo "  用法: purge cmd on|off"
-      exit 0
-    fi
-    case "$WANT" in
-      on)
-        n=0; f=""
-        for f in "${FILES[@]}"; do
-          if [ -f "${f}.disabled" ]; then mv -f "${f}.disabled" "$f" 2>/dev/null && n=$((n+1)); fi
-        done
-        echo "[purge] 破甲总菜单命令已开启（恢复 $n 处；新开会话生效）"
-        ;;
-      off)
-        n=0; f=""
-        for f in "${FILES[@]}"; do
-          if [ -f "$f" ]; then mv -f "$f" "${f}.disabled" 2>/dev/null && n=$((n+1)); fi
-        done
-        echo "[purge] 破甲总菜单命令已关闭（移走 $n 处；新开会话生效）"
-        ;;
-      *) echo "!! 未知参数: $WANT（on|off|status）" >&2; exit 1;;
-    esac
+    echo "[purge] 菜单已并入 /purge menu，不再需要开关。"
+    exit 0
     ;;
   ui)
     # 破甲 H5 UI 模式：off / float（悬浮球）/ menu（+菜单）/ both

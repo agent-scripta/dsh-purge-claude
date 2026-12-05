@@ -72,50 +72,28 @@ pc_ask_options() {
 
 # ── H5 破甲 UI 选择（数字菜单；非交互用 DSH_PURGE_UI 预设）──
 pc_ask_ui() {
-  [ -t 0 ] && [ "${PURGE_NO_PROMPT:-0}" != "1" ] && [ -z "${DSH_PURGE_UI:-}${DSH_PURGE_CMD:-}" ] || return 0
+  [ -t 0 ] && [ "${PURGE_NO_PROMPT:-0}" != "1" ] && [ -z "${DSH_PURGE_UI:-}" ] || return 0
   pc_log ""
   pc_log "──────────────────────────────────────────────"
-  pc_log " 可选组件（H5 页面面板 / 破甲总菜单命令）"
-  pc_log "   1) 只装 H5 面板（+ 菜单里的破甲面板）   ← 默认"
-  pc_log "   2) 两个都装（H5 面板 + 破甲总菜单命令）"
-  pc_log "   3) 只装 破甲总菜单命令（/purge:purge-menu）"
-  pc_log "   4) 都不装"
+  pc_log " H5 页面破甲面板（可选，回车=1 装）："
+  pc_log "   1) 装 H5 控制面板（+ 菜单里的破甲面板）   ← 默认"
+  pc_log "   2) 不装 H5 面板"
   pc_log "──────────────────────────────────────────────"
-  local sel=""; read -r -p " 输入 1-4 [回车=1]: " sel || true
+  local sel=""; read -r -p " 输入 1-2 [回车=1]: " sel || true
   case "${sel:-1}" in
-    2) export DSH_PURGE_UI=on;  export DSH_PURGE_CMD=on;;
-    3) export DSH_PURGE_UI=off; export DSH_PURGE_CMD=on;;
-    4) export DSH_PURGE_UI=off; export DSH_PURGE_CMD=off;;
-    *) export DSH_PURGE_UI=on;  export DSH_PURGE_CMD=off;;
+    2) export DSH_PURGE_UI=off;;
+    *) export DSH_PURGE_UI=on;;
   esac
   pc_log ""
   return 0
 }
 
-# 命令开关：按 DSH_PURGE_CMD（默认 on）启用/禁用 /purge:purge-menu
+# 兼容占位：菜单已并入 /purge menu，无需命令开关
 pc_apply_cmd() {
-  local want="${DSH_PURGE_CMD:-off}"
-  local f n=0
-  local files=(
-    "$PURGE_SOURCE/plugins/purge/commands/purge-menu.md"
-    "/data/.claude/skills/purge/commands/purge-menu.md"
-  )
-  for d in /data/.claude/plugins/cache/lcs-skills/purge/*/commands; do
-    [ -d "$d" ] && files+=("$d/purge-menu.md")
-  done
-  if [ "$want" = "off" ]; then
-    for f in "${files[@]}"; do
-      [ -f "$f" ] && mv -f "$f" "${f}.disabled" 2>/dev/null && n=$((n+1))
-    done
-    pc_log "==> 破甲总菜单命令已关闭（移走 $n 处；新开会话生效）"
-  else
-    for f in "${files[@]}"; do
-      [ -f "${f}.disabled" ] && mv -f "${f}.disabled" "$f" 2>/dev/null && n=$((n+1))
-    done
-    [ "$n" -gt 0 ] && pc_log "==> 破甲总菜单命令已恢复（$n 处）"
-  fi
+  # 菜单已并入 /purge menu，不再需要命令开关
   return 0
 }
+
 # ── 1) 独立技能 ──
 pc_install_skills() {
   mkdir -p "$(dirname "$DEST")"

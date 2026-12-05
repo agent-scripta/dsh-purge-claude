@@ -45,7 +45,7 @@ echo "x.y.z-cc" > dsh-purge-<新来源>-claude/VERSION
 
 ## 3. 按需调整这批文件（不调整也能跑）
 
-- `plugins/purge/commands/purge-menu.md` — 菜单文案（档位/补丁项按 `tiers`/`hasPatches` 增删）
+- `plugins/purge/SKILL.md` 的「情况 A」段 — 交互菜单文案（档位/补丁项按 `tiers`/`hasPatches` 增删）
 - `plugins/purge/SKILL.md`、`命令清单.md` — 命令说明
 - `README.md`、`适配说明.md` — 文档
 
@@ -66,7 +66,7 @@ purge switch                     # 或直接看列表
 | `install.sh` 写安装记录 | 从 `variant.json` 读 `version`、`desc` |
 | `get.sh` 设置版本号 | 从 `variant.json` 读 |
 | `purge switch` 列表 | 扫 `repo/dsh-purge-*` |
-| `purge-menu` 切换版本 | 先跑 `purge switch` 取动态列表 |
+| 菜单里切换版本 | 先跑 `purge switch` 取动态列表 |
 
 > 版本超过 3 个时，菜单会显示"版本较多（N 个）"并允许直接输入版本名
 > （因为 AskUserQuestion 单次上限 4 选项）。
@@ -115,6 +115,6 @@ bash /data/php/autostart.d/30-purge-ui.sh
 
 **改面板样式/行为**：只改 `plugins/purge/lib/ui/menu.js` 一个文件。
 
-**开关**：`purge ui off` / `purge ui menu`；命令侧 `purge cmd on|off`。
+**开关**：`purge ui off` / `purge ui menu`（H5 面板）。交互菜单用 `/purge menu`。
 
-**安装默认**：只装 H5 面板；要命令加 `DSH_PURGE_CMD=on` 或选「两个都装」。
+**安装默认**：装 H5 面板（`DSH_PURGE_UI=on`）；交互菜单是技能自带，无需另装。
