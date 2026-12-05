@@ -32,6 +32,24 @@ vtag() { awk -F= '/^variant=/{print $2}' "${PURGE_ROOT:-/data/.dsh-purge}/INSTAL
 inst_time() { awk -F= '/^date=/{print $2}' "${PURGE_ROOT:-/data/.dsh-purge}/INSTALLED" 2>/dev/null | sed 's/T/ /; s/Z$//' | head -1; }
 
 
+# 在完整仓库里直接跑 install.sh 时，把整仓库铺到 $PURGE_ROOT/repo，保证 purge switch 能用
+pc_seed_repo() {
+  [ -n "$REPO_ROOT" ] || return 0
+  local parent; parent="$(cd "$REPO_ROOT/.." 2>/dev/null && pwd)" || return 0
+  [ -d "$parent" ] || return 0
+  local n; n="$(ls -d "$parent"/dsh-purge-* 2>/dev/null | wc -l)"
+  [ "$n" -ge 2 ] || return 0   # 父目录得有多个版本才算"完整仓库"
+  # 已经在 repo 里跑（REPO_ROOT 的父就是 repo）则不重复铺
+  [ "$parent" = "$(cd "$PURGE_ROOT/repo" 2>/dev/null && pwd)" ] && return 0
+  if [ ! -d "$PURGE_ROOT/repo/$(basename "$REPO_ROOT")/plugins/purge" ]; then
+    mkdir -p "$PURGE_ROOT" 2>/dev/null || return 0
+    rm -rf "$PURGE_ROOT/repo"; mkdir -p "$PURGE_ROOT/repo"
+    cp -a "$parent"/. "$PURGE_ROOT/repo"/ 2>/dev/null || true
+    pc_log "==> 已把整仓库铺到 $PURGE_ROOT/repo（purge switch 可用）"
+  fi
+  return 0
+}
+
 # ── 预检 ──
 pc_preflight() {
   pc_log "==> 预检..."
@@ -282,6 +300,7 @@ pc_clean_agents() {
 # ── 全流程 ──
 pc_install_all() {
   pc_preflight || return 1
+  pc_seed_repo
   pc_ask_options
   pc_ask_ui
   pc_install_skills
