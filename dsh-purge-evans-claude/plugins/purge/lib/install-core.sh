@@ -72,22 +72,41 @@ pc_ask_options() {
 
 # ── H5 破甲 UI 选择（数字菜单；非交互用 DSH_PURGE_UI 预设）──
 pc_ask_ui() {
-  [ -t 0 ] && [ "${PURGE_NO_PROMPT:-0}" != "1" ] && [ -z "${DSH_PURGE_UI:-}" ] || return 0
+  [ -t 0 ] && [ "${PURGE_NO_PROMPT:-0}" != "1" ] && [ -z "${DSH_PURGE_UI:-}${DSH_PURGE_TEXT:-}" ] || return 0
   pc_log ""
   pc_log "──────────────────────────────────────────────"
-  pc_log " H5 页面破甲面板（可选，回车=1 装）："
-  pc_log "   1) 装 H5 控制面板（+ 菜单里的破甲面板）   ← 默认"
-  pc_log "   2) 不装 H5 面板"
+  pc_log " 可选面板（H5 面板 / 文本面板）："
+  pc_log "   1) 两个都装（H5 + 文本）   ← 默认"
+  pc_log "   2) 只装 H5 面板（+ 菜单里的破甲面板）"
+  pc_log "   3) 只装 文本面板（/purge:panel）"
+  pc_log "   4) 都不装"
   pc_log "──────────────────────────────────────────────"
-  local sel=""; read -r -p " 输入 1-2 [回车=1]: " sel || true
+  local sel=""; read -r -p " 输入 1-4 [回车=1]: " sel || true
   case "${sel:-1}" in
-    2) export DSH_PURGE_UI=off;;
-    *) export DSH_PURGE_UI=on;;
+    2) export DSH_PURGE_UI=on;  export DSH_PURGE_TEXT=off;;
+    3) export DSH_PURGE_UI=off; export DSH_PURGE_TEXT=on;;
+    4) export DSH_PURGE_UI=off; export DSH_PURGE_TEXT=off;;
+    *) export DSH_PURGE_UI=on;  export DSH_PURGE_TEXT=on;;
   esac
   pc_log ""
   return 0
 }
 
+# 文本面板开关：按 DSH_PURGE_TEXT（默认 on）启用/禁用 /purge:panel 技能
+pc_apply_text() {
+  local want="${DSH_PURGE_TEXT:-on}"
+  local dirs=( "$PURGE_SOURCE/plugins/purge/skills/panel" "/data/.claude/skills/purge/skills/panel" )
+  local d n=0
+  for d in /data/.claude/plugins/cache/lcs-skills/purge/*/skills/panel; do [ -d "$d" ] && dirs+=("$d"); done
+  if [ "$want" = "off" ]; then
+    for d in "${dirs[@]}"; do [ -d "$d" ] && mv -f "$d" "${d}.disabled" 2>/dev/null && n=$((n+1)); done
+    pc_log "==> 文本面板已关闭（/purge:panel 不可用，移走 $n 处）"
+  else
+    for d in "${dirs[@]}"; do [ -d "${d}.disabled" ] && mv -f "${d}.disabled" "$d" 2>/dev/null && n=$((n+1)); done
+    [ "$n" -gt 0 ] && pc_log "==> 文本面板已恢复（$n 处）"
+  fi
+  return 0
+}
 # 兼容占位：菜单已并入 /purge:menu，无需命令开关
 pc_apply_cmd() {
   # 菜单已并入 /purge:menu，不再需要命令开关
@@ -243,6 +262,7 @@ pc_install_all() {
   pc_clean_agents
   pc_install_plugin
   pc_install_autostart
+  pc_apply_text
   pc_apply_cmd
   pc_persist_flags
   pc_write_manifest

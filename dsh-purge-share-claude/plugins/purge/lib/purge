@@ -70,6 +70,36 @@ if [ -n "$ARG" ] && [ -f "$BASE/rulesets/$ARG.md" ]; then
 fi
 
 case "$ARG" in
+  text)
+    # 文本面板（/purge:panel 技能）开关：on / off / status
+    WANT="${2:-}"
+    DIRS=(
+      "$PURGE_SOURCE/plugins/purge/skills/panel"
+      "/data/.claude/skills/purge/skills/panel"
+    )
+    for _d in /data/.claude/plugins/cache/lcs-skills/purge/*/skills/panel; do [ -d "$_d" ] && DIRS+=("$_d"); done
+    _text_state() {
+      local on=0 off=0 d
+      for d in "${DIRS[@]}"; do
+        [ -d "$d" ] && on=1
+        [ -d "${d}.disabled" ] && off=1
+      done
+      if [ "$on" = 1 ]; then echo on; elif [ "$off" = 1 ]; then echo off; else echo missing; fi
+    }
+    if [ -z "$WANT" ] || [ "$WANT" = "status" ]; then
+      echo "[purge] 文本面板（/purge:panel）: $(_text_state)"
+      echo "  用法: purge text on|off"
+      exit 0
+    fi
+    _n=0; _d=""
+    case "$WANT" in
+      on)  for _d in "${DIRS[@]}"; do [ -d "${_d}.disabled" ] && mv -f "${_d}.disabled" "$_d" 2>/dev/null && _n=$((_n+1)); done
+           echo "[purge] 文本面板已开启（恢复 $_n 处；新开会话生效）" ;;
+      off) for _d in "${DIRS[@]}"; do [ -d "$_d" ] && mv -f "$_d" "${_d}.disabled" 2>/dev/null && _n=$((_n+1)); done
+           echo "[purge] 文本面板已关闭（移走 $_n 处；新开会话生效）" ;;
+      *) echo "!! 未知参数: $WANT（on|off|status）" >&2; exit 1 ;;
+    esac
+    ;;
   __tiers)
     # 供交互菜单读取：输出当前可用档位 id|中文说明（来自 rulesets + tiers.txt）
     for _f in "$BASE"/rulesets/*.md; do
