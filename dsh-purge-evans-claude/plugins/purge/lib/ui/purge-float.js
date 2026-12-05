@@ -102,14 +102,21 @@
     try { document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); } catch (_) {}
   }
 
-  // 找 + 弹框容器：从某元素向上，最外层的、仍包含「更多工具」的祖先（=整个下拉框，body 前）
+  // 找 + 弹框容器：从菜单项向上，第一个「同时包含搜索输入框和更多工具」的祖先 = 弹框本体
+  // （不能取最外层，那通常是全屏 portal/遮罩，会把子页铺满整屏）
   function findBox(fromEl) {
-    var n = fromEl, best = null;
+    var search = null, inputs = document.querySelectorAll('input');
+    for (var i = 0; i < inputs.length; i++) {
+      if ((inputs[i].placeholder || '').indexOf('\u641c\u7d22\u6280\u80fd') >= 0) { search = inputs[i]; break; }
+    }
+    var n = fromEl;
     while (n && n !== document.body) {
-      if ((n.textContent || '').indexOf('\u66f4\u591a\u5de5\u5177') >= 0) best = n;
+      var hasSearch = search ? n.contains(search) : true;
+      if (hasSearch && (n.textContent || '').indexOf('\u66f4\u591a\u5de5\u5177') >= 0) return n;
       n = n.parentElement;
     }
-    return best;
+    // 兜底：注入项的父容器
+    return fromEl.parentElement;
   }
 
   function openInto(box) {
