@@ -68,6 +68,54 @@ bash uninstall.sh    # 按安装记录自动卸载（装什么卸什么）；--o
 - CC 本体（ClaudeCN 容器）由镜像/容器管理，本仓库只管**破甲插件层**。
 - **团队**：用 CC 内置 agent 即可正常创建（插件无 `agents/` 目录时）；团队成员也带破甲（注入），无需自定义 agent。
 
+## 三版维护边界（代码 vs 内容）
+
+三个版本**功能代码共用一份，内容各管各的**。改之前先看这张表：
+
+### ① 代码：三版必须一致 → 由脚本同步
+
+`install.sh` / `uninstall.sh` / `lib/install-core.sh` / `lib/purge` /
+`lib/ui/{menu.js,hook.sh,tools.txt}` / `lib/purge-root.conf` /
+`lib/agent-link.js` / `lib/preload_add.ts` / `lib/repatch-cli.js` /
+`lib/autostart.d/10-dsh-purge.sh` / `commands/purge.md`
+
+改法：**只改 kingcharleslzy 版**，然后
+
+```sh
+bash tools/sync-common.sh          # 同步到 share / evans
+bash tools/sync-common.sh --check  # 只检查是否漂移
+```
+
+### ② 内容：各版本本来就不同 → 同步绝不碰
+
+| 文件 / 目录 | kingcharleslzy | share | evans |
+|---|---|---|---|
+| `VERSION` | 1.7.26-cc | 1.1.93-cc | 1.1.72-cc |
+| `variant.json` | 功能最全 | 轻量 | 轻量 |
+| `lib/rulesets/` | 7 档（含 unrestricted） | 6 档 | 6 档 |
+| `skills/` | 23 个红队技能 | 无 | 无 |
+| `lib/cc-patches.sh` + `CC-PATCHES.md` | 有（74 补丁） | 无 | 无 |
+| `lib/redteam/` | 有 | 无 | 无 |
+| `SKILL.md` / `README.md` / `lib/panel.sh` | 各写各的 | 各写各的 | 各写各的 |
+
+改法：**只改对应那一版**，不要同步。
+
+### ③ 提交前自检
+
+```sh
+bash tools/check.sh     # shell 语法 + JS 语法 + JSON 合法性 + 三版一致性
+```
+
+### 决策速查
+
+| 你要改什么 | 改哪里 | 要同步吗 |
+|---|---|---|
+| 功能/逻辑/面板/命令 | kingcharleslzy 的代码 | ✅ 跑 sync-common.sh |
+| 某版档位、技能、版本号、文档 | 那一版自己 | ❌ 不要 |
+| 加一个档位 | 丢 `lib/rulesets/xxx.md` | ❌ 不要 |
+| 加一个命令 | `lib/purge` 的 `PURGE_CMDS` + case | ✅ 跑 sync-common.sh |
+| 改版本号 | `bash bump-version.sh <版> <新号>` | ❌ 自动只改该版 |
+
 ## 项目结构
 
 ```
