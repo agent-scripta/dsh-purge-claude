@@ -51,7 +51,11 @@
     var b = document.createElement('button');
     b.className = 'pf-cmd';
     b.textContent = label || text;
-    b.onclick = function (e) { e.stopPropagation(); copy(text); };
+    b.onclick = function (e) {
+      e.stopPropagation();
+      copy(text);
+      panel.classList.remove('open');   // 复制后自动关闭
+    };
     return b;
   }
 
@@ -121,21 +125,13 @@
     if (!leaf) return;
     injecting = true;
     try {
-      // 纯结构找"行"和"列表"（不依赖布局/高度，jsdom 与真机都适用）
-      var row = leaf, list = null;
-      for (var d = 0; d < 7 && row.parentElement; d++) {
-        var par = row.parentElement;
-        var kids = Array.prototype.slice.call(par.children);
-        if (kids.length >= 3) {
-          var slim = kids.filter(function (k) {
-            var tx = (k.textContent || '').trim();
-            return tx.length > 0 && tx.length <= 14 && tx.indexOf('\n') < 0;
-          });
-          if (slim.length === kids.length) { list = par; break; }
-        }
-        row = par;
+      // 找"单行 item"：向上爬到 textContent 恰好只等于该标签的最高层（再上一层就混入别的项了）
+      var row = leaf;
+      while (row.parentElement && (row.parentElement.textContent || '').trim() === MENU_LABEL) {
+        row = row.parentElement;
       }
-      if (!list) return;
+      var container = row.parentElement;
+      if (!container) return;
       var clone = row.cloneNode(true);
       clone.setAttribute('data-purge-menu-item', '1');
       var subs = clone.querySelectorAll('*');
@@ -154,7 +150,8 @@
         try { document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); } catch (_) {}
         toggle();
       }, true);
-      list.appendChild(clone);
+      if (row.nextSibling) container.insertBefore(clone, row.nextSibling);
+      else container.appendChild(clone);
     } finally {
       injecting = false;
     }
