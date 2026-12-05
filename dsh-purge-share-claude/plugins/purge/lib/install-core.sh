@@ -278,8 +278,11 @@ pc_uninstall() {
         "$AUTOSTART"/30-purge-ui.sh "$AUTOSTART"/10-purge.sh "$AUTOSTART"/20-teams-fix.sh "$AUTOSTART"/30-team-plan-fix.sh "$AUTOSTART"/purge-root.conf 2>/dev/null || true
   # 还原前端：去掉悬浮窗脚本与状态文件；签名清单在则恢复（重新封签）
   local IDX=/app/desktop/dist/index.html
-  if [ -f "$IDX" ] && grep -q "/purge-float.js" "$IDX" 2>/dev/null; then
-    cp "$IDX.purge-pre.bak" "$IDX" 2>/dev/null || sed -i '/purge-float\.js/d' "$IDX"
+  if [ -f "$IDX" ] && grep -q "PURGE_FLOAT_BEGIN" "$IDX" 2>/dev/null; then
+    cp "$IDX.purge-pre.bak" "$IDX" 2>/dev/null || true
+    if grep -q "PURGE_FLOAT_BEGIN" "$IDX" 2>/dev/null; then
+      sed -i '/PURGE_FLOAT_BEGIN/,/PURGE_FLOAT_END/d' "$IDX" 2>/dev/null || true
+    fi
   fi
   rm -f /app/desktop/dist/purge-float.js /app/desktop/dist/purge-status.json "$IDX.purge-pre.bak" 2>/dev/null || true
   if [ -f "$PURGE_BACKUP/frontend-integrity.json.bak" ]; then
