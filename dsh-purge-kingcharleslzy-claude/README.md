@@ -80,6 +80,32 @@ curl -fsSL https://cdn.jsdelivr.net/gh/agent-scripta/dsh-purge-claude@main/get.s
 >
 > 三个入口（`install.sh` / `get.sh` / `wizard.sh`）互不调用，都 `source lib/install-core.sh`，逻辑只有一份。
 
+## 让 AI 代劳安装（把下面这段发给它）
+
+在装了 Claude Code 的容器里，直接把这句话发给 AI 即可（它需要 **Bash 权限**，容器要能联网）：
+
+> 帮我装 dsh-purge（Claude Code 适配版）。
+> 执行：`curl -fsSL https://raw.githubusercontent.com/agent-scripta/dsh-purge-claude/main/get.sh | bash -s -- --no`
+> 装完把 `/data/.dsh-purge/INSTALLED` 的内容，和 `curl -o /dev/null -w '%{http_code}' http://127.0.0.1:3456/` 的结果发我。
+
+想选版本/面板，加参数即可：
+
+```sh
+# 指定版本
+curl -fsSL .../get.sh | bash -s -- --no --variant=dsh-purge-share-claude
+# 面板选择（默认只装 H5）
+DSH_PURGE_UI=on DSH_PURGE_TEXT=off DSH_PURGE_MENU=off curl -fsSL .../get.sh | bash -s -- --no
+```
+
+**没网/拉不动 GitHub 时**，让 AI 用本地代码装：
+
+> `git clone https://github.com/agent-scripta/dsh-purge-claude /data/_cc`
+> `bash /data/_cc/dsh-purge-kingcharleslzy-claude/plugins/purge/install.sh`
+
+（直接跑 install.sh 也会自动把整仓库铺到 `/data/.dsh-purge/repo`，`purge switch`/`purge update` 照常可用）
+
+> AI 装完要**新开一个会话**，`/purge:on`、`/purge:panel` 这些技能才会出现在 `/` 列表里。
+
 ## 安装 / 卸载
 
 ### 安装
