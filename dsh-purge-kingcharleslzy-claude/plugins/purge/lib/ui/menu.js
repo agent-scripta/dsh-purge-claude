@@ -87,7 +87,8 @@
     var s1 = document.createElement('div'); s1.className = 'pf-sec'; s1.textContent = '切档（点击复制命令）';
     sub.appendChild(s1);
     String(DATA.tiers || '').split(/\s+/).filter(Boolean).forEach(function (k) {
-      sub.appendChild(mkCmd('/purge ' + k, (TIER_CN[k] || k) + '  /purge ' + k));
+      var cmdId = (k === 'default') ? 'on' : k;
+      sub.appendChild(mkCmd('/purge:' + cmdId, (TIER_CN[k] || k) + '  /purge:' + cmdId));
     });
     var s2 = document.createElement('div'); s2.className = 'pf-sec'; s2.textContent = '工具';
     sub.appendChild(s2);
@@ -95,7 +96,7 @@
     var tools = (DATA.tools && DATA.tools.length) ? DATA.tools
       : [{ c: 'panel', l: '打开面板' }, { c: 'status', l: '查看状态' }, { c: 'update', l: '更新破甲' }, { c: 'switch', l: '列出版本' }, { c: 'uninstall', l: '卸载破甲' }];
     tools.forEach(function (t) {
-      var c = '/purge ' + t.c;
+      var c = '/purge:' + t.c;
       sub.appendChild(mkCmd(c, (t.l || t.c) + '  ' + c));
     });
     return sub;
