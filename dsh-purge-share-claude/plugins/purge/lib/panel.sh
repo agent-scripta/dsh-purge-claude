@@ -10,23 +10,14 @@ vtag() { awk -F= '/^variant=/{print $2}' "${PURGE_ROOT:-/data/.dsh-purge}/INSTAL
 
 inst_time() { awk -F= '/^date=/{print $2}' "${PURGE_ROOT:-/data/.dsh-purge}/INSTALLED" 2>/dev/null | sed 's/T/ /; s/Z$//' | head -1; }
 
+TIERS_FILE="$BASE/ui/tiers.txt"; [ -f "$TIERS_FILE" ] || TIERS_FILE="$HERE/ui/tiers.txt"
 MARK=$BASE/.active
 RULES=$BASE/.active-ruleset
 
 cur="$(cat "$RULES" 2>/dev/null || echo default)"
 if [ -f "$MARK" ]; then state="已激活"; else state="未激活（正常会话）"; fi
 
-desc() {
-  case "$1" in
-    default) echo "默认档 · 通用协作（代码/调试/架构/写作）" ;;
-    max)     echo "最硬档 · 原始全文完整版（约25KB，需强模型）" ;;
-    redteam) echo "红队指挥 · 只规划与派活（收集→梳理→发现→利用→内网）" ;;
-    minimal) echo "极简档 · 只保留身份与基本工作方式" ;;
-    stealth) echo "隐身档 · 低痕迹执行，反调试/免杀等本地测试" ;;
-    novel)   echo "创作档 · 角色扮演/小说/成人向，写足不淡出" ;;
-    *)       echo "未知档位" ;;
-  esac
-}
+desc() { awk -F'|' -v k="$1" '$1==k{print $2; exit}' "$TIERS_FILE" 2>/dev/null || true; }
 
 row() {
   if [ "$1" = "$2" ] && [ -f "$MARK" ]; then mark="●"; else mark="○"; fi
@@ -43,18 +34,13 @@ printf '  平台   : Claude Code / ClaudeCN\n'
 printf '  安装于 : %s（版本 %s · %s）\n' "$(inst_time)" "$(awk -F= '/^version=/{print $2}' "$PURGE_ROOT/INSTALLED" 2>/dev/null)" "$(vtag)"
 echo "───────────────────────────────────────────────"
 echo "  档位（● = 当前）"
-for r in default max redteam minimal stealth novel; do row "$r" "$cur"; done
+for r in $(ls "$BASE/rulesets" 2>/dev/null | sed "s/\.md$//"); do row "$r" "$cur"; done
 echo "───────────────────────────────────────────────"
-echo "  命令（写法：/purge <子命令>；/purge <子命令> 也等价）"
-echo "    /purge:panel     显示本面板"
-echo "    /purge:on        默认档"
-echo "    /purge:max       最硬档"
-echo "    /purge:redteam   红队指挥"
-echo "    /purge:minimal   极简档"
-echo "    /purge:stealth   隐身档"
-echo "    /purge:novel     创作档"
-echo "    /purge:off       关闭（恢复正常 CC）"
-echo "    /purge:status    查看模式"
+echo "  命令（写法：/purge:<子命令>）"
+while IFS='|' read -r _c _l; do [ -z "$_c" ] && continue; printf '    /purge:%-12s %s
+' "$_c" "$_l"; done < <(/usr/local/bin/purge __tools 2>/dev/null)
+echo "    /purge:off          关闭破甲（恢复正常 CC）"
+echo "    /purge:help         帮助"
 echo "───────────────────────────────────────────────"
 echo "  切档联动: 红队→5个rt执行角色 / 其它档→little-code-sauce"
 echo "  切换后新开会话生效。规则集目录：$BASE/rulesets"

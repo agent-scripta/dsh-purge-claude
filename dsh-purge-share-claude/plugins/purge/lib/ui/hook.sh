@@ -49,7 +49,12 @@ if [ -z "$TOOLS_JSON" ] || [ "$TOOLS_JSON" = "[]" ]; then
   fi
 fi
 [ -n "$TOOLS_JSON" ] || TOOLS_JSON="[]"
-STATUS_JSON="{\"version\":\"$VER\",\"variant\":\"$VARIANT_SHORT\",\"date\":\"$DATEV\",\"tier\":\"$TIER\",\"active\":$ACTIVE,\"tiers\":\"$TIERS\",\"tools\":$TOOLS_JSON}"
+TIER_JSON="{}"
+if [ -f "$UIDIR/tiers.txt" ]; then
+  _td="$(awk -F'|' 'NF>=2{printf "%s\"%s\":\"%s\"",(n++?",":""),$1,$2}' "$UIDIR/tiers.txt" 2>/dev/null)"
+  [ -n "$_td" ] && TIER_JSON="{$_td}"
+fi
+STATUS_JSON="{\"version\":\"$VER\",\"variant\":\"$VARIANT_SHORT\",\"date\":\"$DATEV\",\"tier\":\"$TIER\",\"active\":$ACTIVE,\"tiers\":\"$TIERS\",\"tools\":$TOOLS_JSON,\"tierDesc\":$TIER_JSON}"
 printf '%s\n' "$STATUS_JSON" > "$DIST/purge-status.json"
 
 # 4) 组合脚本

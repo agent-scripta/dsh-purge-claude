@@ -70,6 +70,9 @@ if [ -n "$ARG" ] && [ -f "$BASE/rulesets/$ARG.md" ]; then
 fi
 
 case "$ARG" in
+  __tools)
+    # 供文本面板读取：输出 PURGE_CMDS 原样（id|中文名 每行一条）
+    echo "$PURGE_CMDS"; exit 0 ;;
   __list)
     # 输出命令注册表的 JSON（面板/hook 引用同一来源，勿手改面板）
     _o=""; while IFS='|' read -r _c _l; do [ -z "$_c" ] && continue; [ -n "$_o" ] && _o="$_o,"; _o="$_o{\"c\":\"$_c\",\"l\":\"$_l\"}"; done <<< "$PURGE_CMDS"; printf '[%s]\n' "$_o"; exit 0 ;;

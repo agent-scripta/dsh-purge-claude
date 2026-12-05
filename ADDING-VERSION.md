@@ -118,3 +118,11 @@ bash /data/php/autostart.d/30-purge-ui.sh
 **开关**：`purge ui off` / `purge ui menu`（H5 面板）。交互菜单用 `/purge:menu`。
 
 **安装默认**：装 H5 面板（`DSH_PURGE_UI=on`）；交互菜单是技能自带，无需另装。
+
+## 面板内容单一来源（改一处，两面板都变）
+
+- **档位说明**：`plugins/purge/lib/ui/tiers.txt`（每行 `id|中文说明`）。
+  文本面板 `panel.sh` 和 H5 面板 `menu.js` 都读它；加档位说明只改这里一行。
+- **工具命令**：`lib/purge` 的 `PURGE_CMDS`（每行 `id|中文名`）。
+  文本面板读 `purge __tools`，H5 面板读 `purge __list`，同一份注册表。
+- 加一个可用档位 = 往 `lib/rulesets/` 丢 `xxx.md`（说明再加一行到 tiers.txt）。

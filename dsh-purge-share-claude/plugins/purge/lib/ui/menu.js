@@ -15,6 +15,7 @@
     'unrestricted': '原版档 · 无限制（不带小码酱身份）',
     'off': '关闭破甲 · 恢复正常'
   };
+  if (DATA && DATA.tierDesc) { for (var _tk in DATA.tierDesc) { if (DATA.tierDesc[_tk]) TIER_CN[_tk] = DATA.tierDesc[_tk]; } }
 
   var CSS = [
     '.pf-subview{position:absolute;top:0;right:0;bottom:0;left:0;background:#fff;color:#222;z-index:6;overflow:auto;padding:12px 14px;box-sizing:border-box;font-size:13px;line-height:1.6;font-family:inherit}',
