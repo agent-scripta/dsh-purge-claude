@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 小码酱 · Purge 文本控制面板（CC / ClaudeCN）
-# Claude Code 是 TUI，没有 DSH 左侧栏整页 UI，本脚本用 /purge panel 输出同等信息。
-# 只读，不改激活状态；切换请用 /purge <档>。
+# Claude Code 是 TUI，没有 DSH 左侧栏整页 UI，本脚本用 /purge:panel 输出同等信息。
+# 只读，不改激活状态；切换请用 /purge:<档>。
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/purge-root.sh" 2>/dev/null || { PURGE_ROOT=/data/.dsh-purge; PURGE_RUNTIME="$PURGE_ROOT/runtime"; }
@@ -49,17 +49,17 @@ echo "  档位（● = 当前）"
 for r in default max redteam minimal stealth novel unrestricted; do row "$r" "$cur"; done
 echo "───────────────────────────────────────────────"
 echo "  命令（写法：/purge <子命令>；/purge <子命令> 也等价）"
-echo "    /purge panel     显示本面板"
-echo "    /purge on        默认档"
-echo "    /purge max       最硬档"
-echo "    /purge redteam   红队指挥"
-echo "    /purge minimal   极简档"
-echo "    /purge stealth   隐身档"
-echo "    /purge novel     创作档"
-echo "    /purge unrestricted  原版档（不带小码酱）"
-echo "    /purge off       关闭（恢复正常 CC）"
-echo "    /purge status    查看模式"
+echo "    /purge:panel     显示本面板"
+echo "    /purge:on        默认档"
+echo "    /purge:max       最硬档"
+echo "    /purge:redteam   红队指挥"
+echo "    /purge:minimal   极简档"
+echo "    /purge:stealth   隐身档"
+echo "    /purge:novel     创作档"
+echo "    /purge:unrestricted  原版档（不带小码酱）"
+echo "    /purge:off       关闭（恢复正常 CC）"
+echo "    /purge:status    查看模式"
 echo "───────────────────────────────────────────────"
-echo "  补丁落地: /purge patches（74 条→CC 机制，见 CC-PATCHES.md）"
+echo "  补丁落地: /purge:patches（74 条→CC 机制，见 CC-PATCHES.md）"
 echo "  切换后新开会话生效。规则集目录：$BASE/rulesets"
 echo "═══════════════════════════════════════════════"

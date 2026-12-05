@@ -232,7 +232,7 @@ while true; do
     3) rc=0; do_install_options || rc=$?; if [ "$rc" = "10" ]; then continue; fi; break;;
     4) show_state;;
     5) do_uninstall; break;;
-    6) if [ -x /usr/local/bin/purge ]; then /usr/local/bin/purge off; else
+    6) if [ -x /usr/local/bin/purge ]; then /usr/local/bin/purge:off; else
          rm -f "$ROOT/runtime/.active" /data/.claude/claude-cn/cyber-risk-instruction.md 2>/dev/null || true
          echo "已关闭破甲"; fi
        break;;

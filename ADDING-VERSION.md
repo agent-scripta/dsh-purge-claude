@@ -39,7 +39,7 @@ echo "x.y.z-cc" > dsh-purge-<新来源>-claude/VERSION
 | `short` | 简称（可选，用于日志） |
 | `source` | 来源说明 |
 | `tiers` | 档位数（7=含 unrestricted，6=不含） |
-| `hasPatches` | 是否有 `/purge patches`（74 补丁） |
+| `hasPatches` | 是否有 `/purge:patches`（74 补丁） |
 | `hasSkills` | 是否有 23 个红队技能 |
 | `desc` | 菜单里显示的一行说明 |
 
@@ -105,7 +105,7 @@ uninstall|卸载破甲'
 ```
 
 再在同一个脚本的 `case "$ARG" in` 里给 `mycmd)` 加处理（真正执行逻辑）。
-面板和 `/purge help` 都从 `purge __list` 读这张表，**不用再去面板/菜单单独加**。
+面板和 `/purge:help` 都从 `purge __list` 读这张表，**不用再去面板/菜单单独加**。
 
 改完重跑 hook 生效（或等容器重启）：
 
@@ -115,6 +115,6 @@ bash /data/php/autostart.d/30-purge-ui.sh
 
 **改面板样式/行为**：只改 `plugins/purge/lib/ui/menu.js` 一个文件。
 
-**开关**：`purge ui off` / `purge ui menu`（H5 面板）。交互菜单用 `/purge menu`。
+**开关**：`purge ui off` / `purge ui menu`（H5 面板）。交互菜单用 `/purge:menu`。
 
 **安装默认**：装 H5 面板（`DSH_PURGE_UI=on`）；交互菜单是技能自带，无需另装。

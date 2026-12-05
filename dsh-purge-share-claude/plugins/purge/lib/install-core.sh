@@ -88,9 +88,9 @@ pc_ask_ui() {
   return 0
 }
 
-# 兼容占位：菜单已并入 /purge menu，无需命令开关
+# 兼容占位：菜单已并入 /purge:menu，无需命令开关
 pc_apply_cmd() {
-  # 菜单已并入 /purge menu，不再需要命令开关
+  # 菜单已并入 /purge:menu，不再需要命令开关
   return 0
 }
 
@@ -219,7 +219,7 @@ pc_summary() {
   pc_log " 自定义agent: $([ -f "$PURGE_RUNTIME/.opt-agents" ] && echo 已装 || echo 未装)"
   pc_log " 建团修复   : $([ -f "$PURGE_RUNTIME/.teams-fix" ] && echo 已开·需重启 || echo 关)"
   pc_log " cli.js md5 : $(md5sum /app/cli.js 2>/dev/null | cut -d' ' -f1)"
-  pc_log " 常用       : /purge redteam  （或 on / max / unrestricted / off / status）"
+  pc_log " 常用       : /purge:redteam  （或 on / max / unrestricted / off / status）"
   pc_log " 卸载       : purge uninstall  或  bash $HERE/uninstall.sh"
   pc_log "──────────────────────────────────────────"
 }

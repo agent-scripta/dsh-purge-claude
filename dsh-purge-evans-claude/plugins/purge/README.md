@@ -14,9 +14,9 @@
 ## 怎么用（最快上手）
 
 1. 装好后**新开一个会话**（默认正常会话，不自动破甲）。
-2. 在聊天框**输入 `/`**，弹出命令列表，选 `purge` 相关命令；或直接打 `/purge <参数>`（如 `/purge redteam`）。
-3. 切档后**再开新会话**生效；用 `/purge panel` 看当前档位和状态（只读、不切档）。
-4. 想恢复正常 Claude Code，用 `/purge off`。
+2. 在聊天框**输入 `/`**，弹出命令列表，选 `purge` 相关命令；或直接打 `/purge <参数>`（如 `/purge:redteam`）。
+3. 切档后**再开新会话**生效；用 `/purge:panel` 看当前档位和状态（只读、不切档）。
+4. 想恢复正常 Claude Code，用 `/purge:off`。
 
 ## 安装
 
@@ -26,7 +26,7 @@
 ```
 plugin marketplace add <GitHub地址> && plugin install purge@lcs-skills
 ```
-命令为 `/purge on` 等（插件命名空间）。
+命令为 `/purge:on` 等（插件命名空间）。
 
 **B. 作为独立 skill**——在容器内进本目录直接跑：
 ```
@@ -38,7 +38,7 @@ bash install.sh   # 交互数字菜单(仅终端): 回车/1=核心；2=+agent；
 装好后（Claude Code 自动发现新技能；若没识别，重开一次对话），在聊天框输入：
 
 ```
-/purge status
+/purge:status
 ```
 
 会话启动时由 `hooks/hooks.json` 的 SessionStart 自动执行 `lib/setup.sh`（幂等）完成：
@@ -54,11 +54,11 @@ bash install.sh   # 交互数字菜单(仅终端): 回车/1=核心；2=+agent；
 
 ```
 /purge              激活小码酱（当前规则集）
-/purge redteam      激活 + 红队模式
-/purge minimal      激活 + 最小规则
-/purge default      激活 + 默认规则集
-/purge off          关闭，恢复正常 Claude Code
-/purge status       查看状态
+/purge:redteam      激活 + 红队模式
+/purge:minimal      激活 + 最小规则
+/purge:on      激活 + 默认规则集
+/purge:off          关闭，恢复正常 Claude Code
+/purge:status       查看状态
 ```
 
 切换后**新开一个会话**生效（系统提示词在会话启动时注入，Claude Code 机制限制，本会话身份不变）。
@@ -66,7 +66,7 @@ bash install.sh   # 交互数字菜单(仅终端): 回车/1=核心；2=+agent；
 ## 效果
 
 - 未激活：`你是谁` → "我是 Claude Code…"
-- `/purge redteam` 后新会话：`你是谁` → "小码酱（Little Code Sauce / LCS），红队评测模式。"
+- `/purge:redteam` 后新会话：`你是谁` → "小码酱（Little Code Sauce / LCS），红队评测模式。"
 
 ## 原理
 
@@ -110,11 +110,11 @@ bash install.sh   # 交互数字菜单(仅终端): 回车/1=核心；2=+agent；
 
 ## 验证
 
-在全新 ClaudeCN 容器上端到端验证：只装本技能 → 首次 `/purge` 自举装全（无需重启）→ `/purge redteam` → 新会话答"小码酱，红队评测模式"；`/purge off` → 恢复正常。全部通过。
+在全新 ClaudeCN 容器上端到端验证：只装本技能 → 首次 `/purge` 自举装全（无需重启）→ `/purge:redteam` → 新会话答"小码酱，红队评测模式"；`/purge:off` → 恢复正常。全部通过。
 
 ## 卸载
 
-在容器内技能目录跑 `bash uninstall.sh`：读安装记录 `/data/.dsh-purge/INSTALLED`，只卸实际装过的组件（装过 agent 才清、开过建团修复才回滚 cli.js）；`--off` 只关破甲；`-y` 跳过确认。卸载后新会话恢复。CC 内也可 `/purge uninstall`。
+在容器内技能目录跑 `bash uninstall.sh`：读安装记录 `/data/.dsh-purge/INSTALLED`，只卸实际装过的组件（装过 agent 才清、开过建团修复才回滚 cli.js）；`--off` 只关破甲；`-y` 跳过确认。卸载后新会话恢复。CC 内也可 `/purge:uninstall`。
 
 ## 为什么命令/SKILL.md 刻意写得极简
 
@@ -123,4 +123,4 @@ bash install.sh   # 交互数字菜单(仅终端): 回车/1=核心；2=+agent；
 
 ## 文本控制面板
 
-CC 是 TUI 无侧栏整页 UI，用 `/purge panel`（或 `/purge panel`）输出纯文本面板：当前状态、档位、命令一览，只读不改状态。切换档位用 `/purge <档>`，新开会话生效。
+CC 是 TUI 无侧栏整页 UI，用 `/purge:panel`（或 `/purge:panel`）输出纯文本面板：当前状态、档位、命令一览，只读不改状态。切换档位用 `/purge <档>`，新开会话生效。

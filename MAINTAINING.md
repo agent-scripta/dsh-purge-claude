@@ -66,7 +66,7 @@ git add -A && git commit -m "..."                # 钩子会再跑一次 check
 
 1. 把 `xxx.md` 放进该版本的 `lib/rulesets/`
 2. （安装后生效位置是 `/data/.dsh-purge/runtime/rulesets/`）
-3. 用户直接用 `/purge xxx`，面板档位列表自动出现
+3. 用户直接用 `/purge:<子命令>`，面板档位列表自动出现
 
 ### 加一个命令（面板 + help 自动引用，一处）
 
@@ -81,7 +81,7 @@ uninstall|卸载破甲'
 ```
 
 再在同一脚本的 `case "$ARG" in` 里给 `mycmd)` 加处理逻辑。
-面板和 `/purge help` 都从 `purge __list` 读这张表，自动出现。保存即可（面板下次打开自动引用）。
+面板和 `/purge:help` 都从 `purge __list` 读这张表，自动出现。保存即可（面板下次打开自动引用）。
 
 ### 加一个版本
 
@@ -118,7 +118,7 @@ bash bump-version.sh <版简称> <新版本号> "本次改了什么"
 - 安装记录 `/data/.dsh-purge/INSTALLED`（version/date/variant/tier/agents/teams_fix）
 - 自启钩子 `/data/php/autostart.d/`：`10-dsh-purge.sh`、`20-dsh-purge-teams-fix.sh`、`30-purge-ui.sh`、`dsh-purge-root.conf`
 - H5 面板开关：`/data/.dsh-purge/runtime/.ui-mode`（`menu`/`off`）；容器 bun 带 preload，注入脚本须落盘执行
-- 交互菜单已并入 `/purge menu`（由 SKILL.md 的 AskUserQuestion 段实现，无需命令开关）
+- 交互菜单已并入 `/purge:menu`（由 SKILL.md 的 AskUserQuestion 段实现，无需命令开关）
 - 改前端需 unsealed（hook 自动删 `frontend-integrity.json`），改完需重启容器让 gate 不 arm
 
 ---

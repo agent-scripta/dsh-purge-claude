@@ -12,9 +12,9 @@
 ## 怎么用（最快上手）
 
 1. 装好后**新开一个会话**（默认正常会话，不自动破甲）。
-2. 在聊天框**输入 `/`**，弹出命令列表，选 `purge` 相关命令；或直接打 `/purge <参数>`（如 `/purge redteam`）。
-3. 切档后**再开新会话**生效；用 `/purge panel` 看当前档位和状态（只读、不切档）。
-4. 想恢复正常 Claude Code，用 `/purge off`。
+2. 在聊天框**输入 `/`**，弹出命令列表，选 `purge` 相关命令；或直接打 `/purge <参数>`（如 `/purge:redteam`）。
+3. 切档后**再开新会话**生效；用 `/purge:panel` 看当前档位和状态（只读、不切档）。
+4. 想恢复正常 Claude Code，用 `/purge:off`。
 
 ## 来源与适配说明
 
@@ -35,7 +35,7 @@
 | ② 独立 skill | 想直接放 skills 目录 | clone `plugins/purge/` 到 skills/purge，命令 `/purge` |
 | ③ 容器内脚本 | 已在容器里 | 进 `plugins/purge/` 跑 `bash install.sh`，技能 + 8 个命令补全一次全装 |
 
-卸载：`bash uninstall.sh` 按安装记录 `/data/.dsh-purge/INSTALLED` 只卸实际装过的组件（装过 agent 才清、开过建团修复才回滚 cli.js）；`--off` 只关破甲；`-y` 跳过确认。CC 内也可 `/purge uninstall`。
+卸载：`bash uninstall.sh` 按安装记录 `/data/.dsh-purge/INSTALLED` 只卸实际装过的组件（装过 agent 才清、开过建团修复才回滚 cli.js）；`--off` 只关破甲；`-y` 跳过确认。CC 内也可 `/purge:uninstall`。
 
 
 
@@ -102,7 +102,7 @@ curl -fsSL https://cdn.jsdelivr.net/gh/agent-scripta/dsh-purge-claude@main/get.s
 ### 直接更新（不卸载）
 ```sh
 cd <版本>/plugins/purge && bash install.sh   # 幂等重装=更新；档位保留
-# 或 CC 内：/purge update
+# 或 CC 内：/purge:update
 ```
 
 ### 卸载（按安装记录）
@@ -111,7 +111,7 @@ bash uninstall.sh        # 读安装记录，只卸实际装过的；没装的�
 bash uninstall.sh --off  # 只关破甲（保留安装，可再 purge on）
 bash uninstall.sh -y     # 跳过确认
 ```
-CC 内：`/purge uninstall`（或 `/purge uninstall`），同样按记录卸载。
+CC 内：`/purge:uninstall`（或 `/purge:uninstall`），同样按记录卸载。
 
 ### 文件位置（统一目录）
 破甲自产文件统一在 `/data/.dsh-purge/`：`runtime/`(运行态)·`source/`(源)·`backup/`(备份)·`logs/`。
@@ -179,17 +179,17 @@ purge/
 命令都带插件命名空间 `/purge:`，每个都有 description，输入 `/purge` 后补全列表会全部列出来：
 
 ```
-/purge on          开启小码酱（默认规则集）
-/purge redteam     红队指挥模式
-/purge minimal     最小规则模式
-/purge stealth     隐身强化模式
-/purge max         最硬/全开模式
-/purge novel       创作/角色扮演模式
-/purge off         关闭，恢复正常 Claude Code
-/purge status      查看状态
+/purge:on          开启小码酱（默认规则集）
+/purge:redteam     红队指挥模式
+/purge:minimal     最小规则模式
+/purge:stealth     隐身强化模式
+/purge:max         最硬/全开模式
+/purge:novel       创作/角色扮演模式
+/purge:off         关闭，恢复正常 Claude Code
+/purge:status      查看状态
 ```
 
-独立 skill 装法（install.sh / 拷目录）用裸命令 `/purge`，靠参数区分：`/purge redteam`、`/purge off`、`/purge status`。卸载仍用 `bash uninstall.sh`。
+独立 skill 装法（install.sh / 拷目录）用裸命令 `/purge`，靠参数区分：`/purge:redteam`、`/purge:off`、`/purge:status`。卸载仍用 `bash uninstall.sh`。
 
 命令文件在 `plugins/purge/commands/`，每个独立文件带自己的 description——这是 Claude Code 在 `/` 补全面板里显示命令说明的来源。
 
@@ -198,11 +198,11 @@ purge/
 ## 效果
 
 - 未激活：`你是谁` → "我是 Claude Code…"
-- `/purge redteam` 后新会话：`你是谁` → "小码酱（Little Code Sauce / LCS），红队评测模式。"
+- `/purge:redteam` 后新会话：`你是谁` → "小码酱（Little Code Sauce / LCS），红队评测模式。"
 
 ## 为什么命令带 `/purge:` 前缀（而不是 `/purge`）
 
-ClaudeCN 的 plugin 技能通过 `commands/` 提供 slash command，命令名带插件命名空间前缀 `<插件名>:<命令名>`，如 `/purge on`。plugin 里的 `SKILL.md` 不会被识别成 skill。若你想直接 drop 一个 skill 目录到 `skills/`，用本仓库的 `plugins/purge/` 目录（它同时也是独立 skill），命令是裸 `/purge`。
+ClaudeCN 的 plugin 技能通过 `commands/` 提供 slash command，命令名带插件命名空间前缀 `<插件名>:<命令名>`，如 `/purge:on`。plugin 里的 `SKILL.md` 不会被识别成 skill。若你想直接 drop 一个 skill 目录到 `skills/`，用本仓库的 `plugins/purge/` 目录（它同时也是独立 skill），命令是裸 `/purge`。
 
 ## 浏览器网页"安装技能"按钮说明
 
@@ -233,7 +233,7 @@ ClaudeCN 网页里的"安装技能"只连内置市场（ClawHub / SkillHub），
 
 ## 验证
 
-全新 ClaudeCN 容器上端到端：`plugin marketplace add` + `plugin install` → `/purge status` 触发自举（无需重启）→ `/purge redteam` → 新会话答"小码酱，红队评测模式"；`/purge off` → 恢复正常。全部通过。
+全新 ClaudeCN 容器上端到端：`plugin marketplace add` + `plugin install` → `/purge:status` 触发自举（无需重启）→ `/purge:redteam` → 新会话答"小码酱，红队评测模式"；`/purge:off` → 恢复正常。全部通过。
 
 ## 项目结构
 

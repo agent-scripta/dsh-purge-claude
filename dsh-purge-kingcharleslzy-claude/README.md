@@ -7,9 +7,9 @@
 ## 怎么用（最快上手）
 
 1. 装好后**新开一个会话**（默认正常会话，不自动破甲）。
-2. 在聊天框**输入 `/`**，弹出命令列表，选 `purge` 相关命令；或直接打 `/purge <参数>`（如 `/purge redteam`）。
-3. 切档后**再开新会话**生效；用 `/purge panel` 看当前档位和状态（只读、不切档）。
-4. 想恢复正常 Claude Code，用 `/purge off`。
+2. 在聊天框**输入 `/`**，弹出命令列表，选 `purge` 相关命令；或直接打 `/purge <参数>`（如 `/purge:redteam`）。
+3. 切档后**再开新会话**生效；用 `/purge:panel` 看当前档位和状态（只读、不切档）。
+4. 想恢复正常 Claude Code，用 `/purge:off`。
 
 ## 这是什么
 
@@ -22,8 +22,8 @@
 | 模块 | 说明 |
 |---|---|
 | 8 档规则集 | on(default) / max(最硬) / redteam(红队指挥) / minimal / stealth / novel / **unrestricted(原版无限制，不带小码酱身份)** / off |
-| 文本控制面板 | `/purge panel` —— CC 无侧栏整页 UI，用文本面板列状态/档位/命令 |
-| 74 条补丁→CC | `/purge patches` —— 按语义转 CC 配置（A30 提示词→规则集 / B2 权限→settings+启动参数（其余14条上游1.7.24退役） / C5 钩子 / D25 CC原生 / E12 无对应物），详见 [CC-PATCHES.md](plugins/purge/CC-PATCHES.md) |
+| 文本控制面板 | `/purge:panel` —— CC 无侧栏整页 UI，用文本面板列状态/档位/命令 |
+| 74 条补丁→CC | `/purge:patches` —— 按语义转 CC 配置（A30 提示词→规则集 / B2 权限→settings+启动参数（其余14条上游1.7.24退役） / C5 钩子 / D25 CC原生 / E12 无对应物），详见 [CC-PATCHES.md](plugins/purge/CC-PATCHES.md) |
 | 23 个红队技能 | `skills/<name>/SKILL.md`，覆盖收集→发现→利用→内网；原版 `redteam_*` 工具已改为 `rt` 命令 |
 | redteam 得分系统 | `lib/redteam/` + `rt` 命令（61 子命令）：资产/漏洞/凭据/隧道/WebShell/得分/攻击链/POC 知识库 |
 | 会话自愈 | SessionStart hook 跑 `setup.sh`，幂等铺注入+规则集+命令，官方更新覆盖后自动修复 |
@@ -102,7 +102,7 @@ curl -fsSL https://cdn.jsdelivr.net/gh/agent-scripta/dsh-purge-claude@main/get.s
 ### 直接更新（不卸载）
 ```sh
 cd <版本>/plugins/purge && bash install.sh   # 幂等重装=更新；档位保留
-# 或 CC 内：/purge update
+# 或 CC 内：/purge:update
 ```
 
 ### 卸载（按安装记录）
@@ -111,7 +111,7 @@ bash uninstall.sh        # 读安装记录，只卸实际装过的；没装的�
 bash uninstall.sh --off  # 只关破甲（保留安装，可再 purge on）
 bash uninstall.sh -y     # 跳过确认
 ```
-CC 内：`/purge uninstall`（或 `/purge uninstall`），同样按记录卸载。
+CC 内：`/purge:uninstall`（或 `/purge:uninstall`），同样按记录卸载。
 
 ### 文件位置（统一目录）
 破甲自产文件统一在 `/data/.dsh-purge/`：`runtime/`(运行态)·`source/`(源)·`backup/`(备份)·`logs/`。
@@ -122,7 +122,7 @@ CC 内：`/purge uninstall`（或 `/purge uninstall`），同样按记录卸载�
 
 ## 命令一览
 
-见 [命令清单.md](plugins/purge/命令清单.md)。速查：`/purge panel` / `patches` / `on` / `max` / `redteam` / `minimal` / `stealth` / `novel` / `unrestricted` / `off` / `status`。参数式 `/purge <档>` 等价。
+见 [命令清单.md](plugins/purge/命令清单.md)。速查：`/purge:panel` / `patches` / `on` / `max` / `redteam` / `minimal` / `stealth` / `novel` / `unrestricted` / `off` / `status`。参数式 `/purge <档>` 等价。
 
 ## 来源与署名
 
