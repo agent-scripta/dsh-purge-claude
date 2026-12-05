@@ -81,6 +81,12 @@ curl -fsSL https://cdn.jsdelivr.net/gh/agent-scripta/dsh-purge-claude@main/get.s
 > 三个入口（`install.sh` / `get.sh` / `wizard.sh`）互不调用，都 `source lib/install-core.sh`，逻辑只有一份。
 
 ## 让 AI 代劳安装（把下面这段发给它）
+> **只给库地址也行**：把 `https://github.com/agent-scripta/dsh-purge-claude` 发给 AI 说
+> 「装这个项目的 kingcharleslzy 版」即可——AI 自己 clone 后跑
+> `bash dsh-purge-kingcharleslzy-claude/plugins/purge/install.sh`。
+> 没有终端时脚本会自动降级为非交互安装，不会卡在向导。
+
+
 
 在装了 Claude Code 的容器里，直接把这句话发给 AI 即可（它需要 **Bash 权限**，容器要能联网）：
 

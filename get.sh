@@ -128,7 +128,8 @@ fi
 if [ "${INTERACTIVE:-1}" = "1" ]; then
   W="$DST/wizard.sh"
   [ -f "$W" ] || { echo "!! 仓库里没有 wizard.sh" >&2; exit 1; }
-  if [ -r /dev/tty ]; then
+  # 真正尝试打开 /dev/tty（AI/无终端环境下 -r 仍为真，但 open 会失败）
+  if [ -r /dev/tty ] && ( : < /dev/tty ) 2>/dev/null; then
     step "进入交互向导"
     printf '    %s非交互安装请加 --no：curl ... | bash -s -- --no%s\n' "$C_DIM" "$C_RST"
     exec bash "$W" < /dev/tty
