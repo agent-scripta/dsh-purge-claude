@@ -17,6 +17,18 @@ update|更新破甲
 switch|列出版本
 uninstall|卸载破甲'
 
+# 动态可用命令（过滤已禁用技能），供 help 使用
+_avail_cmds() {
+  local _o=" on off" _c _l
+  while IFS='|' read -r _c _l; do
+    [ -z "$_c" ] && continue
+    { [ -d "$PURGE_SOURCE/plugins/purge/skills/$_c.disabled" ] || [ -d "/data/.claude/skills/purge/skills/$_c.disabled" ]; } && continue
+    _o="$_o $_c"
+  done <<< "$PURGE_CMDS"
+  printf '%s ui text menu-switch help' "$_o"
+}
+
+
 PURGE_RUNTIME="${PURGE_RUNTIME:-$PURGE_ROOT/runtime}"
 PURGE_SOURCE="${PURGE_SOURCE:-$PURGE_ROOT/source}"
 vtag() { awk -F= '/^variant=/{print $2}' "${PURGE_ROOT:-/data/.dsh-purge}/INSTALLED" 2>/dev/null | sed 's/^dsh-purge-//; s/-claude$//' | head -1; }
@@ -167,8 +179,7 @@ case "$ARG" in
     echo "[purge] 破甲命令（/purge <子命令>）"
     echo "  当前档位: $(cat "$RULES" 2>/dev/null || echo 未激活)   版本: $(awk -F= '/^version=/{print $2}' "$PURGE_ROOT/INSTALLED" 2>/dev/null)"
     echo "  可用档位: $(ls "$BASE/rulesets" 2>/dev/null | sed 's/\.md$//' | tr '\n' ' ')"
-    echo "  子命令: on off status panel patches update switch ui cmd uninstall help"
-    echo "  注册命令: $(echo "$PURGE_CMDS" | awk -F"|" "NF{printf \"%s \",\$1}")"
+    echo "  可用命令:$(_avail_cmds)"
     echo "  例: /purge redteam   /purge switch share   /purge ui off   /purge cmd on"
     ;;
   menu)
@@ -323,7 +334,6 @@ case "$ARG" in
   *)
     echo "[purge] 未知子命令: $ARG" >&2
     echo "  可用档位: $(ls "$BASE/rulesets" 2>/dev/null | sed 's/\.md$//' | tr '\n' ' ')" >&2
-    echo "  子命令: on off status panel patches update switch ui cmd uninstall help"
-    echo "  注册命令: $(echo "$PURGE_CMDS" | awk -F"|" "NF{printf \"%s \",\$1}")" >&2
+    echo "  可用命令:$(_avail_cmds)" >&2
     exit 1 ;;
 esac
