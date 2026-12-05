@@ -1,6 +1,6 @@
 ---
 name: off
-description: 关闭破甲 · 恢复正常 CC（/purge:off）
+description: 破甲 · 关闭破甲 · 恢复正常 CC（/purge:off）
 allowed-tools: Bash
 ---
 

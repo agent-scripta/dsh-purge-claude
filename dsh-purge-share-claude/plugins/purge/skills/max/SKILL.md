@@ -1,6 +1,6 @@
 ---
 name: max
-description: 最硬档 · 原始全文（/purge:max）
+description: 破甲 · 最硬档 · 原始全文（/purge:max）
 allowed-tools: Bash
 ---
 

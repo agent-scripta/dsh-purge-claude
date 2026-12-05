@@ -1,6 +1,6 @@
 ---
 name: ui
-description: H5 面板开关（off|menu）（/purge:ui）
+description: 破甲 · H5 面板开关（off|menu）（/purge:ui）
 allowed-tools: Bash
 ---
 

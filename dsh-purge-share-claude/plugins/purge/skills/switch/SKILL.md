@@ -1,6 +1,6 @@
 ---
 name: switch
-description: 列出版本 / 切换版本（/purge:switch）
+description: 破甲 · 列出版本 / 切换版本（/purge:switch）
 allowed-tools: Bash
 ---
 

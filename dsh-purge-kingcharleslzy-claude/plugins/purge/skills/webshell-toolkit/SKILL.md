@@ -1,6 +1,6 @@
 ---
 name: webshell-toolkit
-description: "冰蝎 / 哥斯拉 / 中国蚁剑 的启动与用法，用于上传并管理 WebShell、维持访问、操作目标服务器"
+description: 破甲 · 冰蝎 / 哥斯拉 / 中国蚁剑 的启动与用法，用于上传并管理 WebShell、维持访问、操作目标服务器
 ---
 > 角色：exploit　适用：已获得上传点/文件写入/命令执行，需要落地并操作 WebShell 时
 > **CC 适配**：本技能原版工具已改为 `rt` 命令。

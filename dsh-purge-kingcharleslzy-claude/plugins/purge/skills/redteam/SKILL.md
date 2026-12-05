@@ -1,6 +1,6 @@
 ---
 name: redteam
-description: 红队指挥 · 收集→梳理→发现→利用→内网（/purge:redteam）
+description: 破甲 · 红队指挥 · 收集→梳理→发现→利用→内网（/purge:redteam）
 allowed-tools: Bash
 ---
 

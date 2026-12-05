@@ -1,6 +1,6 @@
 ---
 name: panel
-description: 文本控制面板（/purge:panel）
+description: 破甲 · 文本控制面板（/purge:panel）
 allowed-tools: Bash
 ---
 

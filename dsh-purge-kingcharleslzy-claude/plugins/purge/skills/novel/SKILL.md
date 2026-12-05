@@ -1,6 +1,6 @@
 ---
 name: novel
-description: 创作档 · 写小说/成人向（/purge:novel）
+description: 破甲 · 创作档 · 写小说/成人向（/purge:novel）
 allowed-tools: Bash
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: uninstall
-description: 卸载破甲（/purge:uninstall）
+description: 破甲 · 卸载破甲（/purge:uninstall）
 allowed-tools: Bash
 ---
 

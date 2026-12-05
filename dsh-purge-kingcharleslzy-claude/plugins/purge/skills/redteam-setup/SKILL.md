@@ -1,6 +1,6 @@
 ---
 name: redteam-setup
-description: "CC 环境适配引导：用 rt preflight 查状态、rt platform-config 配工具箱与 VPS、核对技能可用，给出缺什么补什么的降级口径"
+description: 破甲 · CC 环境适配引导：用 rt preflight 查状态、rt platform-config 配工具箱与 VPS、核对技能可用，给出缺什么补什么的降级口径
 ---
 > 角色：plan　适用：用户第一次使用红队模式时；或 `rt preflight` 显示无靶标/工具箱未配置时；或用户说"环境没配好""工具装一下"
 > **CC 适配**：原版工具已改为 `rt` 命令；`rt --list` 看全部子命令。数据根 `$REDTEAM_HOME`（默认 `<插件>/.redteam-data`），工具箱 `$REDTEAM_TOOLKIT`（默认 `~/.claude/redteam/toolkit/`）。

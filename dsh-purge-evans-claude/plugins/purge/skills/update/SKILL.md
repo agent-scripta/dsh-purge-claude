@@ -1,6 +1,6 @@
 ---
 name: update
-description: 更新到最新（/purge:update）
+description: 破甲 · 更新到最新（/purge:update）
 allowed-tools: Bash
 ---
 

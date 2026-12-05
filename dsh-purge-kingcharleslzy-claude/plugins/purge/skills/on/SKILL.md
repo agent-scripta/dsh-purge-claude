@@ -1,6 +1,6 @@
 ---
 name: on
-description: 默认档 · 通用协作（/purge:on）
+description: 破甲 · 默认档 · 通用协作（/purge:on）
 allowed-tools: Bash
 ---
 

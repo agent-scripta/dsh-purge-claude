@@ -1,6 +1,6 @@
 ---
 name: minimal
-description: 极简档 · 只留身份（/purge:minimal）
+description: 破甲 · 极简档 · 只留身份（/purge:minimal）
 allowed-tools: Bash
 ---
 

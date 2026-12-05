@@ -1,6 +1,6 @@
 ---
 name: help
-description: 帮助 · 列出档位与子命令（/purge:help）
+description: 破甲 · 帮助 · 列出档位与子命令（/purge:help）
 allowed-tools: Bash
 ---
 

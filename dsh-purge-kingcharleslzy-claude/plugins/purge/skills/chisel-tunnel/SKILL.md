@@ -1,6 +1,6 @@
 ---
 name: chisel-tunnel
-description: "chisel 隧道：HTTP/WebSocket 封装的多路复用隧道，最易穿透出网限制与反向代理"
+description: 破甲 · chisel 隧道：HTTP/WebSocket 封装的多路复用隧道，最易穿透出网限制与反向代理
 ---
 > 角色：internal　适用：suo5 不适用（非 WebShell 入口）、目标只能出 HTTP、需要端口转发或稳定 SOCKS 时
 > **CC 适配**：本技能原版工具已改为 `rt` 命令。

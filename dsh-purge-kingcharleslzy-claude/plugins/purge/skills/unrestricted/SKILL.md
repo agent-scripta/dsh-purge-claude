@@ -1,6 +1,6 @@
 ---
 name: unrestricted
-description: 原版档 · 无限制（/purge:unrestricted）
+description: 破甲 · 原版档 · 无限制（/purge:unrestricted）
 allowed-tools: Bash
 ---
 

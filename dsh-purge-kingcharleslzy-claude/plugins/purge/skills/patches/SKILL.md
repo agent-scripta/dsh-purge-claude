@@ -1,6 +1,6 @@
 ---
 name: patches
-description: 补丁落地（74 条→CC）（/purge:patches）
+description: 破甲 · 补丁落地（74 条→CC）（/purge:patches）
 allowed-tools: Bash
 ---
 

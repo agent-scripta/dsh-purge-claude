@@ -1,6 +1,6 @@
 ---
 name: web-fingerprint
-description: "Web 服务指纹识别：框架、中间件、CMS、组件版本"
+description: 破甲 · Web 服务指纹识别：框架、中间件、CMS、组件版本
 ---
 > 角色：recon　适用：已发现 HTTP/HTTPS 服务，需要识别技术栈时
 

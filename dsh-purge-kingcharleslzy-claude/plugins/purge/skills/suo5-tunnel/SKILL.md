@@ -1,6 +1,6 @@
 ---
 name: suo5-tunnel
-description: "用 suo5 通过 WebShell/HTTP 建立 SOCKS5 隧道，把内网流量代理出来（内网突破核心工具）"
+description: 破甲 · 用 suo5 通过 WebShell/HTTP 建立 SOCKS5 隧道，把内网流量代理出来（内网突破核心工具）
 ---
 > 角色：internal　适用：已拿到一台机器（WebShell/RCE）需要进入内网扫描与横向时
 > **CC 适配**：本技能原版工具已改为 `rt` 命令。

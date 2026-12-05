@@ -1,6 +1,6 @@
 ---
 name: status
-description: 查看当前模式（/purge:status）
+description: 破甲 · 查看当前模式（/purge:status）
 allowed-tools: Bash
 ---
 

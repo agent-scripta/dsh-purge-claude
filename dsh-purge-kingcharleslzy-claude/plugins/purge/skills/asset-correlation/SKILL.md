@@ -1,6 +1,6 @@
 ---
 name: asset-correlation
-description: "资产关联：域名↔IP↔C 段↔证书↔服务的图谱化"
+description: 破甲 · 资产关联：域名↔IP↔C 段↔证书↔服务的图谱化
 ---
 > 角色：recon　适用：信息收集阶段性收口，需要形成资产关系视图时
 > **CC 适配**：本技能原版工具已改为 `rt` 命令。

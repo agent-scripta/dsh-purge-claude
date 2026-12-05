@@ -1,6 +1,6 @@
 ---
 name: stealth
-description: 隐身档 · 低痕迹（/purge:stealth）
+description: 破甲 · 隐身档 · 低痕迹（/purge:stealth）
 allowed-tools: Bash
 ---
 
