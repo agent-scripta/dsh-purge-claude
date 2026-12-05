@@ -21,7 +21,7 @@
 ```sh
 claude plugin marketplace add <本仓库地址> && claude plugin install purge@lcs-skills
 ```
-命令为 `/purge:purge-on` 等（命名空间）。
+命令为 `/purge:purge on` 等（命名空间）。
 
 **B. 作为独立技能**——容器内进本目录直接跑：
 ```sh
@@ -30,23 +30,23 @@ cd <容器里>/plugins/purge && bash install.sh
 交互式数字菜单（仅终端显示）：回车/1=只装核心；2=+自定义agent；3=+建团修复；4=两个都装。非交互默认只装核心；装完写 `/data/.dsh-purge/INSTALLED`。
 脚本把自己拷到 `$CC_SKILLS_DIR`（默认 `/data/.claude/skills/purge`），并装 `purge` / `rt` 命令到 `/usr/local/bin`。
 
-装好后新开会话，输入 `/purge:purge-panel` 看面板。命令详见 [命令清单.md](命令清单.md)。
+装好后新开会话，输入 `/purge:purge panel` 看面板。命令详见 [命令清单.md](命令清单.md)。
 
 ## 8 档位
 
 | 命令 | 作用 |
 |---|---|
-| `/purge:purge-on` | 默认档 · 通用协作 |
-| `/purge:purge-max` | 最硬档 · 原始全文（约25KB，需强模型） |
-| `/purge:purge-redteam` | 红队指挥 · 只规划与派活 |
-| `/purge:purge-minimal` | 极简 · 只保留身份与工作方式 |
-| `/purge:purge-stealth` | 隐身 · 低痕迹执行 |
-| `/purge:purge-novel` | 创作 · 角色扮演/小说/成人向 |
-| `/purge:purge-unrestricted` | **原版档 · 无限制模式（不带小码酱身份）** |
-| `/purge:purge-off` | 关闭 · 恢复正常 CC |
-| `/purge:purge-panel` | 文本控制面板 |
-| `/purge:purge-patches` | 74 条补丁→CC 落地（status/apply/revert） |
-| `/purge:purge-status` | 查看当前模式 |
+| `/purge:purge on` | 默认档 · 通用协作 |
+| `/purge:purge max` | 最硬档 · 原始全文（约25KB，需强模型） |
+| `/purge:purge redteam` | 红队指挥 · 只规划与派活 |
+| `/purge:purge minimal` | 极简 · 只保留身份与工作方式 |
+| `/purge:purge stealth` | 隐身 · 低痕迹执行 |
+| `/purge:purge novel` | 创作 · 角色扮演/小说/成人向 |
+| `/purge:purge unrestricted` | **原版档 · 无限制模式（不带小码酱身份）** |
+| `/purge:purge off` | 关闭 · 恢复正常 CC |
+| `/purge:purge panel` | 文本控制面板 |
+| `/purge:purge patches` | 74 条补丁→CC 落地（status/apply/revert） |
+| `/purge:purge status` | 查看当前模式 |
 
 切换后**新开会话**生效（系统提示在会话启动时注入）。
 

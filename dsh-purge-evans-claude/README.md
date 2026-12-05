@@ -2,7 +2,7 @@
 
 > 当前版本 **1.1.72-cc** · 源 Evans-repo v1.1.72 · 非官方 Claude Code / ClaudeCN 适配。
 
-> 仓库名：`dsh-purge-evans-claude`（上游 [evan545295555-hash/Evans-repo](https://github.com/evan545295555-hash/Evans-repo) 的 dsh-purge Claude 专版；`-evans-repo` 标识来源版本，便于与其它来源/版本的适配区分）。注意：仓库名与插件名不同——插件/命令名仍为 `purge`（命令前缀 `/purge:purge-*` 由此而来）。
+> 仓库名：`dsh-purge-evans-claude`（上游 [evan545295555-hash/Evans-repo](https://github.com/evan545295555-hash/Evans-repo) 的 dsh-purge Claude 专版；`-evans-repo` 标识来源版本，便于与其它来源/版本的适配区分）。注意：仓库名与插件名不同——插件/命令名仍为 `purge`（命令前缀 `/purge:purge <子命令>` 由此而来）。
 
 > ⚠️ **运行环境限定：本插件是 Claude Code / ClaudeCN（`host1syan/claude-cn` 镜像）专版，依赖其 bun `preload.ts` 机制与 plugin `commands/` 目录规范。别的平台（官方 Anthropic Claude Code 非此镜像、DeepSeek Harness / DSH、Cursor、普通 Node 环境等）用不了。** 需要 DSH 请用上游 [Evans-repo](https://github.com/evan545295555-hash/Evans-repo)。
 
@@ -110,7 +110,7 @@ bash uninstall.sh        # 读安装记录，只卸实际装过的；没装的�
 bash uninstall.sh --off  # 只关破甲（保留安装，可再 purge on）
 bash uninstall.sh -y     # 跳过确认
 ```
-CC 内：`/purge uninstall`（或 `/purge:purge-uninstall`），同样按记录卸载。
+CC 内：`/purge uninstall`（或 `/purge:purge uninstall`），同样按记录卸载。
 
 ### 文件位置（统一目录）
 破甲自产文件统一在 `/data/.dsh-purge/`：`runtime/`(运行态)·`source/`(源)·`backup/`(备份)·`logs/`。
@@ -178,11 +178,11 @@ purge/
 命令都带插件命名空间 `/purge:`，每个都有 description，输入 `/purge` 后补全列表会全部列出来：
 
 ```
-/purge:purge-on          开启小码酱（默认规则集）
-/purge:purge-redteam     切换红队评测模式
-/purge:purge-minimal     切换最小规则模式
-/purge:purge-off         关闭，恢复正常 Claude Code
-/purge:purge-status      查看状态
+/purge:purge on          开启小码酱（默认规则集）
+/purge:purge redteam     切换红队评测模式
+/purge:purge minimal     切换最小规则模式
+/purge:purge off         关闭，恢复正常 Claude Code
+/purge:purge status      查看状态
 ```
 
 独立 skill 装法（install.sh / 拷目录）用裸命令 `/purge`，靠参数区分：`/purge redteam`、`/purge off`、`/purge status`。卸载仍用 `bash uninstall.sh`。
@@ -194,11 +194,11 @@ purge/
 ## 效果
 
 - 未激活：`你是谁` → "我是 Claude Code…"
-- `/purge:purge-redteam` 后新会话：`你是谁` → "小码酱（Little Code Sauce / LCS），红队评测模式。"
+- `/purge:purge redteam` 后新会话：`你是谁` → "小码酱（Little Code Sauce / LCS），红队评测模式。"
 
 ## 为什么命令带 `/purge:` 前缀（而不是 `/purge`）
 
-ClaudeCN 的 plugin 技能通过 `commands/` 提供 slash command，命令名带插件命名空间前缀 `<插件名>:<命令名>`，如 `/purge:purge-on`。plugin 里的 `SKILL.md` 不会被识别成 skill。若你想直接 drop 一个 skill 目录到 `skills/`，用本仓库的 `plugins/purge/` 目录（它同时也是独立 skill），命令是裸 `/purge`。
+ClaudeCN 的 plugin 技能通过 `commands/` 提供 slash command，命令名带插件命名空间前缀 `<插件名>:<命令名>`，如 `/purge:purge on`。plugin 里的 `SKILL.md` 不会被识别成 skill。若你想直接 drop 一个 skill 目录到 `skills/`，用本仓库的 `plugins/purge/` 目录（它同时也是独立 skill），命令是裸 `/purge`。
 
 ## 浏览器网页"安装技能"按钮说明
 
@@ -228,7 +228,7 @@ ClaudeCN 网页里的"安装技能"只连内置市场（ClawHub / SkillHub），
 
 ## 验证
 
-全新 ClaudeCN 容器上端到端：`plugin marketplace add` + `plugin install` → `/purge:purge-status` 触发自举（无需重启）→ `/purge:purge-redteam` → 新会话答"小码酱，红队评测模式"；`/purge:purge-off` → 恢复正常。全部通过。
+全新 ClaudeCN 容器上端到端：`plugin marketplace add` + `plugin install` → `/purge:purge status` 触发自举（无需重启）→ `/purge:purge redteam` → 新会话答"小码酱，红队评测模式"；`/purge:purge off` → 恢复正常。全部通过。
 
 ## 项目结构
 
@@ -239,7 +239,7 @@ ClaudeCN 网页里的"安装技能"只连内置市场（ClawHub / SkillHub），
 └── plugins/purge/
     ├── .claude-plugin/plugin.json
     ├── SKILL.md / 命令清单.md
-    ├── commands/                       /purge:purge-* 命令
+    ├── commands/                       /purge:purge <子命令> 命令
     ├── hooks/                          SessionStart 自愈
     ├── skills/                         红队技能（仅 kingcharleslzy 版）
     ├── lib/

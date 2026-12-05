@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 小码酱 · Purge 文本控制面板（CC / ClaudeCN）— 1.1.93 适配版
-# Claude Code 是 TUI，没有 DSH 左侧栏整页 UI，本脚本用 /purge:purge-panel 输出同等信息。
-# 只读，不改激活状态；切换请用 /purge:purge-<档>。
+# Claude Code 是 TUI，没有 DSH 左侧栏整页 UI，本脚本用 /purge:purge panel 输出同等信息。
+# 只读，不改激活状态；切换请用 /purge:purge <档>。
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/purge-root.sh" 2>/dev/null || { PURGE_ROOT=/data/.dsh-purge; PURGE_RUNTIME="$PURGE_ROOT/runtime"; }
@@ -45,16 +45,16 @@ echo "────────────────────────�
 echo "  档位（● = 当前）"
 for r in default max redteam minimal stealth novel; do row "$r" "$cur"; done
 echo "───────────────────────────────────────────────"
-echo "  命令"
-echo "    /purge:purge-panel     显示本面板"
-echo "    /purge:purge-on        默认档"
-echo "    /purge:purge-max       最硬档"
-echo "    /purge:purge-redteam   红队指挥"
-echo "    /purge:purge-minimal   极简档"
-echo "    /purge:purge-stealth   隐身档"
-echo "    /purge:purge-novel     创作档"
-echo "    /purge:purge-off       关闭（恢复正常 CC）"
-echo "    /purge:purge-status    查看模式"
+echo "  命令（写法：/purge:purge <子命令>，技能装法也可 /purge <子命令>）"
+echo "    /purge:purge panel     显示本面板"
+echo "    /purge:purge on        默认档"
+echo "    /purge:purge max       最硬档"
+echo "    /purge:purge redteam   红队指挥"
+echo "    /purge:purge minimal   极简档"
+echo "    /purge:purge stealth   隐身档"
+echo "    /purge:purge novel     创作档"
+echo "    /purge:purge off       关闭（恢复正常 CC）"
+echo "    /purge:purge status    查看模式"
 echo "───────────────────────────────────────────────"
 echo "  切档联动: 红队→5个rt执行角色 / 其它档→little-code-sauce"
 echo "  切换后新开会话生效。规则集目录：$BASE/rulesets"

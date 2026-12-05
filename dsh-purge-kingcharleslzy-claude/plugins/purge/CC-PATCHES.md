@@ -4,7 +4,7 @@
 
 ## 可执行落地
 
-`/purge:purge-patches` 命令（或 `bash lib/cc-patches.sh`）把 B/C 类真正写成 CC 配置：
+`/purge:purge patches` 命令（或 `bash lib/cc-patches.sh`）把 B/C 类真正写成 CC 配置：
 
 ```sh
 bash lib/cc-patches.sh status   # 只读查看当前落地状态（默认）
@@ -13,7 +13,7 @@ bash lib/cc-patches.sh revert   # 删除生成物
 ```
 
 - `apply` 生成的 `settings.json` 对应 B 类**剩余 2 条**（17 观察放行 / 48 shell delete-move 去谨慎）；`purge-launch.sh` 是破甲启动模板。原 B 类另 14 条（沙箱 deny→allow、审批 never、升级无条件授信、fs 围栏取消等）上游 **1.7.24 已整体退役**，边界交回宿主/CC 自身配置——CC 侧本就靠 settings + `--dangerously-skip-permissions`，无需再映射。写到 `CC_PROJECT_DIR`（默认当前目录）。
-- A 类 30 条由随包的 7 套规则集承担（`/purge:purge-on` 等注入），无需补丁脚本动作。
+- A 类 30 条由随包的 7 套规则集承担（`/purge:purge on` 等注入），无需补丁脚本动作。
 - D 类 25 条是 CC 原生已具备的能力，E 类 12 条是 DSH 桌面/宿主专属（CC 无对应物）——见下方逐条表，均无需动作。
 
 ## 分类统计

@@ -25,14 +25,14 @@ allowed-tools: Bash
 - `/purge uninstall` — 卸载破甲（按安装记录自动卸，装什么卸什么）
 - `/purge status` — 查看当前模式
 
-（插件命令 `/purge:purge-*` 同义；切换后新开会话生效。）
+（插件命令 `/purge:purge <子命令>` 同义；切换后新开会话生效。）
 
 ## 怎么打开命令（用户看）
 
 在聊天框**输入 `/`**，会弹出可用命令列表；找到 `purge` 相关命令即可选择。两种写法等价：
 
 - **参数式**：`/purge <参数>`（如 `/purge redteam`）——本文件上方那条命令直接吃参数。
-- **插件命令**：`/purge:purge-<参数>`（如 `/purge:purge-redteam`）——插件 commands 目录注册的命令。
+- **插件命令**：`/purge:purge <参数>`（如 `/purge:purge redteam`）——插件 commands 目录注册的命令。
 
 可选参数：
 - `on` — 默认档
