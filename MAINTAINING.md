@@ -1,7 +1,7 @@
 # 维护手册（MAINTAINING）
 
 给以后改这个项目的人（包括未来的自己）。核心一句话：
-**代码只有一份在 `common/`，内容各版各管；改代码 → sync + check，改内容 → 单独改。**
+**三个版本各自独立维护，不自动同步；改哪版就改哪版，提交前跑 `tools/check.sh`。**
 
 ---
 
@@ -14,61 +14,53 @@ cc-adapters/                       ← 仓库根（marketplace + 一键入口 + 
 ├── bump-version.sh                改版本号（自动写 CHANGELOG）
 ├── CHANGELOG.md                   变更记录
 ├── README.md / MAINTAINING.md
-├── common/                        ★ 三版公共代码的唯一源码（13 个文件）
-│   ├── install.sh / uninstall.sh
-│   ├── lib/{install-core.sh, purge, purge-root.conf, agent-link.js, ...}
-│   ├── lib/ui/{hook.sh, menu.js, tools.txt}
-│   └── commands/purge.md
 ├── tools/
-│   ├── sync-common.sh             common → 三版（--check 只查漂移）
-│   ├── check.sh                   shell/JS/JSON/三版一致性 一键自检
+│   ├── check.sh                   语法/JSON/版本一致性/逻辑测试 一键自检
+│   ├── test-logic.sh              purge 行为测试（各版能力差异）
 │   └── install-hooks.sh           启用 pre-commit 钩子
 ├── .githooks/pre-commit           提交前跑 check.sh
-└── dsh-purge-{kingcharleslzy,share,evans}-claude/   ← 三个版本
+└── dsh-purge-{kingcharleslzy,share,evans}-claude/   ← 三个版本（各自独立）
     ├── VERSION                    版本号（唯一真源，一行）
     ├── variant.json               元数据（id/short/版本描述/档位数/是否有补丁技能）
-    ├── plugins/purge/             插件本体（代码来自 common + 本版内容）
+    ├── plugins/purge/             插件本体（代码 + 本版内容，改哪版改哪版）
     └── README.md / 适配说明.md
 ```
 
 ---
 
-## 2. 代码 vs 内容（最重要）
+## 2. 各版独立维护（最重要）
 
-### 代码：三版必须一致，源自 `common/`
+**三个版本不自动同步。** 改哪个版本就改哪个版本的 `plugins/purge/`。
 
-`install.sh`、`uninstall.sh`、`lib/install-core.sh`、`lib/purge`、
-`lib/purge-root.conf`、`lib/agent-link.js`、`lib/preload_add.ts`、`lib/repatch-cli.js`、
-`lib/autostart.d/10-dsh-purge.sh`、`lib/ui/{hook.sh,menu.js,tools.txt}`、`commands/purge.md`
+- 想让三版都有同一个功能：改完一版，**手动**把文件复制到另外两版（或用 diff 对照）
+- 内容（档位/技能/版本号/文档）本来就不同，各管各的
+- 系统不会再自动覆盖任何版本的文件
 
-> **改法**：只改 `common/` 里的文件 → `bash tools/sync-common.sh` → 三版自动更新。
+> 历史教训：曾经做过 `common/` 单源自动同步，结果把 share/evans 覆盖出
+> `unrestricted`、`patches` 等它们没有的能力。现在改为各版独立，宁可手动也不误伤。
 
-### 内容：各版本本来就不同，同步绝不碰
+### 三版当前的能力差异（靠「文件存在与否」自动判断，不是 if 版本名）
 
-| 文件/目录 | kingcharleslzy | share | evans |
-|---|---|---|---|
-| `VERSION` | 1.7.26-cc | 1.1.93-cc | 1.1.72-cc |
-| `variant.json` | 功能最全 | 轻量 | 轻量 |
-| `lib/rulesets/` | 7 档（含 unrestricted） | 6 档 | 6 档 |
-| `skills/` | 23 个红队技能 | 无 | 无 |
-| `lib/cc-patches.sh` / `CC-PATCHES.md` | 有（74 补丁） | 无 | 无 |
-| `lib/redteam/` | 有 | 无 | 无 |
-| `SKILL.md` / `README.md` / `lib/panel.sh` | 各写各的 | 各写各的 | 各写各的 |
+| 能力 | 判断依据 | kc | share | evans |
+|---|---|---|---|---|
+| 某档位是否存在 | `lib/rulesets/<name>.md` | 7 档 | 6 档 | 6 档 |
+| 补丁系统 | `lib/cc-patches.sh` | 有 | 无 | 无 |
+| 红队技能 | `skills/` 目录 | 23 | 0 | 0 |
+| 版本号 | `VERSION` | 1.7.26-cc | 1.1.93-cc | 1.1.72-cc |
 
-> **改法**：只改对应那一版，**不要**跑 sync。
-
----
+新增功能时，把差异做成「文件存在与否」的判断，别写 `if 版本名`。
 
 ## 3. 常用维护流程
 
 ### 改功能 / 修 bug（代码）
 
 ```sh
-vim common/lib/purge            # 或 common/lib/ui/menu.js 等
-bash tools/sync-common.sh       # 同步到三版
-bash tools/check.sh             # 自检
-git add -A && git commit -m "..."   # 钩子会再跑一次 check
+vim dsh-purge-<版本>/plugins/purge/lib/purge     # 改哪版改哪版
+bash tools/check.sh                              # 自检
+git add -A && git commit -m "..."                # 钩子会再跑一次 check
 ```
+
+要三版同步：改完一版后手动复制到另外两版，再跑 `tools/check.sh`。
 
 ### 加一个档位（0 代码）
 
@@ -78,7 +70,7 @@ git add -A && git commit -m "..."   # 钩子会再跑一次 check
 
 ### 加一个命令（面板 + help 自动引用，一处）
 
-编辑 `common/lib/purge`：
+编辑对应版本的 `plugins/purge/lib/purge`：
 
 ```bash
 PURGE_CMDS='panel|打开面板
@@ -89,7 +81,7 @@ uninstall|卸载破甲'
 ```
 
 再在同一脚本的 `case "$ARG" in` 里给 `mycmd)` 加处理逻辑。
-面板和 `/purge help` 都从 `purge __list` 读这张表，自动出现。然后 `sync-common.sh`。
+面板和 `/purge help` 都从 `purge __list` 读这张表，自动出现。保存即可（面板下次打开自动引用）。
 
 ### 加一个版本
 
@@ -113,8 +105,6 @@ bash bump-version.sh <版简称> <新版本号> "本次改了什么"
 
 | 命令 | 作用 |
 |---|---|
-| `bash tools/sync-common.sh` | common → 三版 |
-| `bash tools/sync-common.sh --check` | 只查三版是否与 common 一致 |
 | `bash tools/check.sh` | shell 语法 + JS 语法 + JSON + 三版一致性 |
 | `bash tools/install-hooks.sh` | 启用 pre-commit（一次性） |
 | `bash bump-version.sh` | 列版本 / 改版本（带 CHANGELOG） |
@@ -135,30 +125,22 @@ bash bump-version.sh <版简称> <新版本号> "本次改了什么"
 
 ## 6. 提交前检查清单
 
-- [ ] 改了代码 → 跑过 `tools/sync-common.sh`
 - [ ] 跑过 `tools/check.sh` 全绿
 - [ ] 版本变了 → 用 `bump-version.sh`（自动 CHANGELOG）
-- [ ] 只改内容 → 确认没误同步别的版本
+- [ ] 需要三版都有 → 手动复制到另外两版（不自动同步）
 - [ ] 三版 `VERSION` / `variant.json` 与 `plugin.json` 一致
 
 ---
 
-## 7. 版本差异怎么处理（别用复制解决）
+## 7. 版本差异怎么处理
 
-三版确实**功能不一样**（档位数、技能、补丁系统）。但**不要**为此维护三份代码，
-而是在公共代码里做「能力检测」，让同一份代码在三版都表现正确：
+差异**用能力检测表达**（文件存在与否），不要 `if 版本名`，也不要靠自动同步：
 
-| 差异 | 处理方式 |
+| 差异 | 处理 |
 |---|---|
-| 档位数量不同 | `lib/purge` 用动态检测：`[ -f "$BASE/rulesets/$ARG.md" ]` 才当档位。<br>share/evans 没有 `unrestricted.md` → `purge unrestricted` 自动报「未知子命令」，不会误激活 |
-| 补丁系统只有 kc 有 | `patches)` 分支先查 `cc-patches.sh` 是否存在；没有就提示「本版本不含补丁系统」 |
-| 技能数量不同 | 面板档位/技能从目录读，不硬编码 |
-| 版本号不同 | 各版 `VERSION` 文件，脚本运行时读 |
-| 版本描述不同 | 各版 `variant.json` 的 `desc` |
+| 档位数量不同 | `[ -f "$BASE/rulesets/$ARG.md" ]` 才当档位；没有就报「未知子命令」 |
+| 补丁系统只有 kc 有 | `patches)` 先查 `cc-patches.sh`，没有就提示「本版本不含补丁系统」 |
+| 技能数量不同 | 从 `skills/` 目录读，不硬编码 |
+| 版本号/描述不同 | 各版 `VERSION` + `variant.json` |
 
-**新增功能时的原则**：把差异做成「文件存在与否」的判断，而不是 if 版本名。
-这样以后加第四个版本，只要放/不放对应文件，公共代码不用动。
-
-> ⚠️ 历史教训：曾经用 `sync-common.sh` 把 kc 的 `lib/purge` 直接覆盖到
-> share/evans，导致它们多出 `unrestricted` 和 `patches` 分支（其实没有对应文件）。
-> 已改为能力检测。**同步前先确认该文件是否真的应该三版一致**。
+新增第四版：放/不放对应文件即可，公共代码不用改。

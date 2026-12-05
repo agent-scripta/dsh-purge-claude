@@ -68,60 +68,27 @@ bash uninstall.sh    # 按安装记录自动卸载（装什么卸什么）；--o
 - CC 本体（ClaudeCN 容器）由镜像/容器管理，本仓库只管**破甲插件层**。
 - **团队**：用 CC 内置 agent 即可正常创建（插件无 `agents/` 目录时）；团队成员也带破甲（注入），无需自定义 agent。
 
-## 三版维护边界（代码 vs 内容）
+## 三版维护方式（各版独立）
 
-三个版本**功能代码共用一份，内容各管各的**。改之前先看这张表：
+三个版本**各自独立维护，不自动同步**——避免像以前那样自动同步把某版覆盖出多余功能。
 
-### ① 代码：三版必须一致 → 由脚本同步
+| 你要改什么 | 改哪里 |
+|---|---|
+| 功能 / 逻辑 / 面板 / 命令 | 对应版本自己的 `plugins/purge/`（要三版都有就手动复制） |
+| 档位 / 技能 / 版本号 / 文档 | 那一版自己（本来就不一样） |
+| 加档位 | 丢 `lib/rulesets/xxx.md` |
+| 加命令 | 该版 `lib/purge` 的 `PURGE_CMDS` + case（面板自动引用） |
+| 改版本号 | `bash bump-version.sh <版> <新号> "说明"` |
 
-`install.sh` / `uninstall.sh` / `lib/install-core.sh` / `lib/purge` /
-`lib/ui/{menu.js,hook.sh,tools.txt}` / `lib/purge-root.conf` /
-`lib/agent-link.js` / `lib/preload_add.ts` / `lib/repatch-cli.js` /
-`lib/autostart.d/10-dsh-purge.sh` / `commands/purge.md`
-
-改法：**只改 `common/`（唯一源码）**，然后
-
-```sh
-bash tools/sync-common.sh          # 同步到 share / evans
-bash tools/sync-common.sh --check  # 只检查是否漂移
-```
-
-### ② 内容：各版本本来就不同 → 同步绝不碰
-
-| 文件 / 目录 | kingcharleslzy | share | evans |
-|---|---|---|---|
-| `VERSION` | 1.7.26-cc | 1.1.93-cc | 1.1.72-cc |
-| `variant.json` | 功能最全 | 轻量 | 轻量 |
-| `lib/rulesets/` | 7 档（含 unrestricted） | 6 档 | 6 档 |
-| `skills/` | 23 个红队技能 | 无 | 无 |
-| `lib/cc-patches.sh` + `CC-PATCHES.md` | 有（74 补丁） | 无 | 无 |
-| `lib/redteam/` | 有 | 无 | 无 |
-| `SKILL.md` / `README.md` / `lib/panel.sh` | 各写各的 | 各写各的 | 各写各的 |
-
-改法：**只改对应那一版**，不要同步。
-
-### ③ 提交前自检（可自动化）
+### 提交前自检（可自动化）
 
 ```sh
-bash tools/check.sh            # shell 语法 + JS 语法 + JSON + 三版一致性
-bash tools/install-hooks.sh    # 一次性：启用 pre-commit 钩子，之后提交自动跑 check
+bash tools/check.sh            # 语法 + JSON + 版本一致性 + 逻辑行为测试
+bash tools/install-hooks.sh    # 一次性：启用 pre-commit，之后提交自动跑 check
 ```
 
-### ④ 版本记录
-
-```sh
-bash bump-version.sh share 1.1.94-cc "修复 xxx"   # 改版本号 + 自动写 CHANGELOG 顶部
-```
-
-### 决策速查
-
-| 你要改什么 | 改哪里 | 要同步吗 |
-|---|---|---|
-| 功能/逻辑/面板/命令 | `common/` | ✅ 跑 sync-common.sh |
-| 某版档位、技能、版本号、文档 | 那一版自己 | ❌ 不要 |
-| 加一个档位 | 丢 `lib/rulesets/xxx.md` | ❌ 不要 |
-| 加一个命令 | `lib/purge` 的 `PURGE_CMDS` + case | ✅ 跑 sync-common.sh |
-| 改版本号 | `bash bump-version.sh <版> <新号>` | ❌ 自动只改该版 |
+> 三版当前代码内容相同（能力靠「文件存在与否」自动判断：没有 `unrestricted.md`
+> 就没有该档，没有 `cc-patches.sh` 就提示不含补丁）。以后要差异化，直接改某一版即可。
 
 ## 项目结构
 

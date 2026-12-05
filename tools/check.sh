@@ -27,8 +27,32 @@ while IFS= read -r f; do
 done < <(find . -path ./.git -prune -o \( -name 'variant.json' -o -name 'plugin.json' -o -name 'marketplace.json' \) -print)
 ok "json 检查完毕"
 
-say "== 4. 三版公共文件一致性 =="
-bash tools/sync-common.sh --check || fail=$((fail+1))
+
+say "== 4. 版本一致性 =="
+for d in dsh-purge-*/; do
+  [ -f "$d/VERSION" ] || continue
+  v="$(tr -d ' \r\n\t' < "$d/VERSION")"
+  pv="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$d/plugins/purge/.claude-plugin/plugin.json" 2>/dev/null | head -1)"
+  if [ -z "$v" ]; then bad "$d VERSION 为空"
+  elif [ "$v" != "$pv" ]; then bad "$d VERSION($v) != plugin.json($pv)"
+  else ok "$(basename "$d") 版本一致: $v"; fi
+  # variant.json 必填字段
+  if [ -f "$d/variant.json" ]; then
+    id="$(sed -n 's/.*"id": *"\([^"]*\)".*/\1/p' "$d/variant.json" | head -1)"
+    [ "$id" = "$(basename "$d")" ] || bad "$d variant.json id($id) 与目录名不一致"
+    [ -n "$(sed -n 's/.*"desc": *"\([^"]*\)".*/\1/p' "$d/variant.json" | head -1)" ] || bad "$d variant.json 缺 desc"
+  else
+    bad "$d 缺 variant.json"
+  fi
+done
+
+say "== 5. 逻辑行为测试 =="
+if bash tools/test-logic.sh >/tmp/purge-test-logic.log 2>&1; then
+  ok "逻辑测试通过（$(grep -c '✓' /tmp/purge-test-logic.log) 项）"
+else
+  bad "逻辑测试失败，详见 /tmp/purge-test-logic.log"
+  sed -n '1,20p' /tmp/purge-test-logic.log | sed 's/^/    /'
+fi
 
 say ""
 if [ "$fail" = "0" ]; then say "✓ 全部通过"; exit 0; else say "✗ 有 $fail 项问题"; exit 1; fi
