@@ -1,7 +1,7 @@
-/* PURGE_FLOAT · dsh-purge 面板：入口在「+」菜单，内容在 + 弹框内部展开（子页，带返回） */
+/* PURGE_UI_MENU · dsh-purge 面板：入口在「+」菜单，内容在 + 弹框内部展开（子页，带返回） */
 (function () {
-  if (window.__PURGE_FLOAT_READY__) return;
-  window.__PURGE_FLOAT_READY__ = true;
+  if (window.__PURGE_UI_MENU__) return;
+  window.__PURGE_UI_MENU__ = true;
 
   var DATA = window.__PURGE_STATUS__ || { version: '?', variant: '?', date: '?', tier: '?', active: 0, tiers: '' };
 

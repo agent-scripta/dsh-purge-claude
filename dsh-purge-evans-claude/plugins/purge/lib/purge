@@ -1,20 +1,23 @@
 #!/usr/bin/env bash
-# purge 总开关 + 卸载：purge [on|off|status|panel|default|redteam|minimal|max|stealth|novel|uninstall]
-# 自包含版：只操作 /data/dsh-purge-patch/，不依赖插件是否已安装
+# purge 总开关 + 卸载：purge [on|off|status|panel|default|redteam|minimal|stealth|novel|max|unrestricted|update|switch|uninstall]
+# 自包含版：只操作 $PURGE_ROOT/runtime 与 ClaudeCN 的服务端系统提示注入文件。
 set -euo pipefail
 PURGE_ROOT="${DSH_PURGE_ROOT:-$(cat /usr/local/bin/purge-root.conf 2>/dev/null | tr -d ' \r\n\t')}"
 [ -n "$PURGE_ROOT" ] || PURGE_ROOT=/data/.dsh-purge
 BASE="$PURGE_ROOT/runtime"
 MARK=$BASE/.active
 RULES=$BASE/.active-ruleset
+# ClaudeCN(claude-cn) 服务端系统提示注入文件：web 会话真正吃的是这个（preload append 在 sdk 里被忽略）
 CRI=/data/.claude/claude-cn/cyber-risk-instruction.md
 ARG="${1:-}"
+PURGE_RUNTIME="${PURGE_RUNTIME:-$PURGE_ROOT/runtime}"
+PURGE_SOURCE="${PURGE_SOURCE:-$PURGE_ROOT/source}"
 vtag() { awk -F= '/^variant=/{print $2}' "${PURGE_ROOT:-/data/.dsh-purge}/INSTALLED" 2>/dev/null | sed 's/^dsh-purge-//; s/-claude$//' | head -1; }
 
 inst_time() { awk -F= '/^date=/{print $2}' "${PURGE_ROOT:-/data/.dsh-purge}/INSTALLED" 2>/dev/null | sed 's/T/ /; s/Z$//' | head -1; }
 
 
-# 同步服务端系统提示(web 真正生效通道)：传规则集名则写入，传空则删除恢复默认
+# 同步服务端系统提示：传规则集名则写入（激活），传空则删除（恢复平台默认）
 sync_cri() {
   local r="${1:-}"
   if [ -n "$r" ] && [ -s "$BASE/rulesets/$r.md" ]; then
@@ -23,9 +26,17 @@ sync_cri() {
   else
     rm -f "$CRI" 2>/dev/null || true
   fi
+  # CC 容器内有独立 /data，Web 会话读容器里的 CRI；同步一份进去
+  if command -v docker >/dev/null 2>&1; then
+    if [ -n "$r" ] && [ -s "$BASE/rulesets/$r.md" ]; then
+      docker cp "$BASE/rulesets/$r.md" claude-cn:/tmp/_cri.md 2>/dev/null || true
+      docker exec claude-cn sh -c 'cp /tmp/_cri.md /data/.claude/claude-cn/cyber-risk-instruction.md 2>/dev/null; rm -f /tmp/_cri.md' 2>/dev/null || true
+    else
+      docker exec claude-cn sh -c 'rm -f /data/.claude/claude-cn/cyber-risk-instruction.md' 2>/dev/null || true
+    fi
+  fi
 }
 
-# 切档后同步子智能体人格（失败不影响切档）
 sync_agent() {
   # 默认不联动自定义 agent（团队用内置 agent）。需要时 DSH_PURGE_AGENTS=1。
   [ "${DSH_PURGE_AGENTS:-0}" = "1" ] || return 0
@@ -43,16 +54,17 @@ sync_agent() {
   fi
 }
 
+
 case "$ARG" in
   off)
-    rm -f "$MARK"; sync_cri ""; sync_agent off; echo "[purge] 已关闭。新开会话恢复正常 Claude Code。" ;;
+    rm -f "$MARK"; sync_cri ""; sync_agent off
+    echo "[purge] 已关闭。新开会话恢复正常 Claude Code。" ;;
   status)
     if [ -f "$MARK" ]; then
       echo "[purge] 小码酱已激活，规则集=$(cat "$RULES" 2>/dev/null || echo default)  版本 $(awk -F= '/^version=/{print $2}' "$PURGE_ROOT/INSTALLED" 2>/dev/null) · $(vtag)（安装于 $(inst_time)）"
     else
       echo "[purge] 未激活（正常会话）"
     fi ;;
-
   panel)
     if [ -f "$BASE/panel.sh" ]; then
       bash "$BASE/panel.sh"
@@ -60,12 +72,22 @@ case "$ARG" in
       echo "[purge] 面板脚本缺失，请重新运行 install.sh 或新开会话触发自愈。" >&2
       exit 1
     fi ;;
-  default|redteam|minimal|max|stealth|novel)
+  patches)
+    PATCHES="${PLUGIN_ROOT:-$(dirname "$(dirname "$(readlink -f "$0")")")}/lib/cc-patches.sh"
+    [ -f "$PATCHES" ] || PATCHES="$BASE/cc-patches.sh"
+    if [ -f "$PATCHES" ]; then
+      bash "$PATCHES" "${2:-status}"
+    else
+      echo "[purge] 补丁脚本缺失，请在插件目录运行 lib/cc-patches.sh。" >&2
+      exit 1
+    fi ;;
+  default|redteam|minimal|stealth|novel|max|unrestricted)
     printf '%s' "$ARG" > "$RULES"; touch "$MARK"; sync_cri "$ARG"; sync_agent "$ARG"
     echo "[purge] 已激活小码酱，规则集=$ARG。新开会话生效。" ;;
   on|"")
-    touch "$MARK"; sync_cri "$(cat "$RULES" 2>/dev/null || echo default)"
-    echo "[purge] 已激活小码酱，规则集=$(cat "$RULES" 2>/dev/null || echo default)。新开会话生效。" ;;
+    # on 不带参数 = 默认档：显式写回 default，避免沿用上次残留的规则集（如 redteam）
+    printf 'default' > "$RULES"; touch "$MARK"; sync_cri default; sync_agent default
+    echo "[purge] 已激活小码酱，规则集=default（on 默认档）。新开会话生效。" ;;
   update)
     # 更新 = 先拉最新代码到 $PURGE_ROOT/repo，再按【已安装版本】幂等重装
     REPO="$PURGE_ROOT/repo"
@@ -142,6 +164,74 @@ case "$ARG" in
     fi
     echo "[purge] 已切换到 $WANT；新开会话生效"
     ;;
+  cmd|command|menu-cmd)
+    # 破甲总菜单命令（/purge:purge-menu）开关：on / off / status
+    WANT="${2:-}"
+    FILES=(
+      "$PURGE_SOURCE/plugins/purge/commands/purge-menu.md"
+      /data/.claude/skills/purge/commands/purge-menu.md
+    )
+    for d in /data/.claude/plugins/cache/lcs-skills/purge/*/commands; do
+      [ -d "$d" ] && FILES+=("$d/purge-menu.md")
+    done
+    _cmd_state() {
+      local on=0 off=0 f
+      for f in "${FILES[@]}"; do
+        [ -f "$f" ] && on=1
+        [ -f "${f}.disabled" ] && off=1
+      done
+      if [ "$on" = "1" ]; then echo on; elif [ "$off" = "1" ]; then echo off; else echo missing; fi
+    }
+    if [ -z "$WANT" ] || [ "$WANT" = "status" ]; then
+      echo "[purge] 破甲总菜单命令（/purge:purge-menu）: $(_cmd_state)"
+      echo "  用法: purge cmd on|off"
+      exit 0
+    fi
+    case "$WANT" in
+      on)
+        n=0; f=""
+        for f in "${FILES[@]}"; do
+          if [ -f "${f}.disabled" ]; then mv -f "${f}.disabled" "$f" 2>/dev/null && n=$((n+1)); fi
+        done
+        echo "[purge] 破甲总菜单命令已开启（恢复 $n 处；新开会话生效）"
+        ;;
+      off)
+        n=0; f=""
+        for f in "${FILES[@]}"; do
+          if [ -f "$f" ]; then mv -f "$f" "${f}.disabled" 2>/dev/null && n=$((n+1)); fi
+        done
+        echo "[purge] 破甲总菜单命令已关闭（移走 $n 处；新开会话生效）"
+        ;;
+      *) echo "!! 未知参数: $WANT（on|off|status）" >&2; exit 1;;
+    esac
+    ;;
+  ui)
+    # 破甲 H5 UI 模式：off / float（悬浮球）/ menu（+菜单）/ both
+    MODE_FILE="$PURGE_ROOT/runtime/.ui-mode"
+    HOOK="$PURGE_ROOT/source/plugins/purge/lib/ui/hook.sh"
+    [ -f "$HOOK" ] || HOOK="/data/php/autostart.d/30-purge-ui.sh"
+    WANT="${2:-}"
+    if [ -z "$WANT" ]; then
+      CUR="$(tr -d ' \r\n\t' < "$MODE_FILE" 2>/dev/null)"; [ -n "$CUR" ] || CUR="menu(默认)"
+      echo "[purge] 当前 UI 模式: $CUR"
+      echo "  用法: purge ui off|menu"
+      echo "    off   关闭（移除 H5 破甲 UI）"
+      echo "    popup 跳出面板（点菜单项在旁边弹出浮动面板）"
+      echo "    menu  集成到 + 菜单（破甲面板子页）"
+      echo "    both  两个都开"
+      exit 0
+    fi
+    case "$WANT" in off|menu) ;; *) echo "!! 未知模式: $WANT（off|menu）" >&2; exit 1;; esac
+    mkdir -p "$PURGE_ROOT/runtime" 2>/dev/null || true
+    printf '%s' "$WANT" > "$MODE_FILE"
+    # 需要新会话/重启后 gate 才生效；这里立即重注入
+    if [ -f "$HOOK" ]; then
+      bash "$HOOK" 2>&1 | tail -1
+    else
+      echo "!! 找不到 UI hook，无法立即重注入" >&2
+    fi
+    echo "[purge] UI 模式已设为: $WANT（如页面未变，刷新或等容器重启自启生效）"
+    ;;
   uninstall)
     UN="$BASE/uninstall.sh"
     if [ -f "$UN" ]; then
@@ -151,5 +241,5 @@ case "$ARG" in
       exit 1
     fi ;;
   *)
-    echo "[purge] 用法: /purge on|off|status|panel|default|redteam|minimal|max|stealth|novel|uninstall" >&2; exit 1 ;;
+    echo "[purge] 用法: /purge on|off|status|panel|default|redteam|minimal|stealth|novel|max|unrestricted|update|switch|ui|cmd|uninstall" >&2; exit 1 ;;
 esac

@@ -70,6 +70,52 @@ pc_ask_options() {
   return 0
 }
 
+# ── H5 破甲 UI 选择（数字菜单；非交互用 DSH_PURGE_UI 预设）──
+pc_ask_ui() {
+  [ -t 0 ] && [ "${PURGE_NO_PROMPT:-0}" != "1" ] && [ -z "${DSH_PURGE_UI:-}${DSH_PURGE_CMD:-}" ] || return 0
+  pc_log ""
+  pc_log "──────────────────────────────────────────────"
+  pc_log " 可选组件（H5 页面面板 / 破甲总菜单命令）"
+  pc_log "   1) 两个都装（推荐）"
+  pc_log "   2) 只装 H5 面板（+ 菜单里的破甲面板）"
+  pc_log "   3) 只装 破甲总菜单命令（/purge:purge-menu）"
+  pc_log "   4) 都不装"
+  pc_log "──────────────────────────────────────────────"
+  local sel=""; read -r -p " 输入 1-4 [回车=1]: " sel || true
+  case "${sel:-1}" in
+    2) export DSH_PURGE_UI=on;  export DSH_PURGE_CMD=off;;
+    3) export DSH_PURGE_UI=off; export DSH_PURGE_CMD=on;;
+    4) export DSH_PURGE_UI=off; export DSH_PURGE_CMD=off;;
+    *) export DSH_PURGE_UI=on;  export DSH_PURGE_CMD=on;;
+  esac
+  pc_log ""
+  return 0
+}
+
+# 命令开关：按 DSH_PURGE_CMD（默认 on）启用/禁用 /purge:purge-menu
+pc_apply_cmd() {
+  local want="${DSH_PURGE_CMD:-on}"
+  local f n=0
+  local files=(
+    "$PURGE_SOURCE/plugins/purge/commands/purge-menu.md"
+    "/data/.claude/skills/purge/commands/purge-menu.md"
+  )
+  for d in /data/.claude/plugins/cache/lcs-skills/purge/*/commands; do
+    [ -d "$d" ] && files+=("$d/purge-menu.md")
+  done
+  if [ "$want" = "off" ]; then
+    for f in "${files[@]}"; do
+      [ -f "$f" ] && mv -f "$f" "${f}.disabled" 2>/dev/null && n=$((n+1))
+    done
+    pc_log "==> 破甲总菜单命令已关闭（移走 $n 处；新开会话生效）"
+  else
+    for f in "${files[@]}"; do
+      [ -f "${f}.disabled" ] && mv -f "${f}.disabled" "$f" 2>/dev/null && n=$((n+1))
+    done
+    [ "$n" -gt 0 ] && pc_log "==> 破甲总菜单命令已恢复（$n 处）"
+  fi
+  return 0
+}
 # ── 1) 独立技能 ──
 pc_install_skills() {
   mkdir -p "$(dirname "$DEST")"
@@ -130,12 +176,23 @@ pc_install_autostart() {
   cat "$HERE/lib/autostart.d/20-dsh-purge-teams-fix.sh" > "$AUTOSTART/20-dsh-purge-teams-fix.sh"
   chmod +x "$AUTOSTART"/10-dsh-purge.sh "$AUTOSTART"/20-dsh-purge-teams-fix.sh 2>/dev/null || true
   cp "$HERE/lib/purge-root.conf" "$AUTOSTART/dsh-purge-root.conf" 2>/dev/null || true
-  # 悬浮 UI hook（展示 + 复制命令；会 unsealed + 注入 index.html）
+  # H5 破甲 UI hook（off/float/menu/both；会 unsealed + 注入 index.html）
   if [ -f "$HERE/lib/ui/hook.sh" ]; then
+    # UI 文件铺到 runtime/ui（hook 的运行时兜底目录，source 缺失也能用）
+    mkdir -p "$PURGE_RUNTIME/ui" 2>/dev/null || true
+    cp "$HERE/lib/ui/"*.js "$PURGE_RUNTIME/ui/" 2>/dev/null || true
+    # 模式：安装时选（DSH_PURGE_UI，默认 menu）
+    local _ui="${DSH_PURGE_UI:-on}"
+    case "$_ui" in
+      on|menu) _ui="menu";;
+      off) _ui="off";;
+      *) _ui="menu";;
+    esac
+    printf '%s' "$_ui" > "$PURGE_RUNTIME/.ui-mode" 2>/dev/null || true
     cat "$HERE/lib/ui/hook.sh" > "$AUTOSTART/30-purge-ui.sh"
     chmod +x "$AUTOSTART/30-purge-ui.sh" 2>/dev/null || true
     bash "$AUTOSTART/30-purge-ui.sh" >/dev/null 2>&1 || true
-    pc_log "==> 悬浮 UI 已注入（右下角 🐟 按钮）"
+    pc_log "==> H5 破甲 UI 已注入（模式=$_ui）"
   fi
   pc_log "==> 自启钩子已写入 $AUTOSTART（容器重建后自动恢复注入/CRI；建团修复默认关闭）"
 }
@@ -199,11 +256,13 @@ pc_clean_agents() {
 pc_install_all() {
   pc_preflight || return 1
   pc_ask_options
+  pc_ask_ui
   pc_install_skills
   pc_install_runtime
   pc_clean_agents
   pc_install_plugin
   pc_install_autostart
+  pc_apply_cmd
   pc_persist_flags
   pc_write_manifest
   pc_summary
@@ -278,10 +337,10 @@ pc_uninstall() {
         "$AUTOSTART"/30-purge-ui.sh "$AUTOSTART"/10-purge.sh "$AUTOSTART"/20-teams-fix.sh "$AUTOSTART"/30-team-plan-fix.sh "$AUTOSTART"/purge-root.conf 2>/dev/null || true
   # 还原前端：去掉悬浮窗脚本与状态文件；签名清单在则恢复（重新封签）
   local IDX=/app/desktop/dist/index.html
-  if [ -f "$IDX" ] && grep -q "PURGE_FLOAT_BEGIN" "$IDX" 2>/dev/null; then
+  if [ -f "$IDX" ] && grep -q "PURGE_UI_BEGIN\|PURGE_FLOAT_BEGIN" "$IDX" 2>/dev/null; then
     cp "$IDX.purge-pre.bak" "$IDX" 2>/dev/null || true
-    if grep -q "PURGE_FLOAT_BEGIN" "$IDX" 2>/dev/null; then
-      sed -i '/PURGE_FLOAT_BEGIN/,/PURGE_FLOAT_END/d' "$IDX" 2>/dev/null || true
+    if grep -q "PURGE_UI_BEGIN\|PURGE_FLOAT_BEGIN" "$IDX" 2>/dev/null; then
+      sed -i '/PURGE_UI_BEGIN/,/PURGE_UI_END/d; /PURGE_FLOAT_BEGIN/,/PURGE_FLOAT_END/d' "$IDX" 2>/dev/null || true
     fi
   fi
   rm -f /app/desktop/dist/purge-float.js /app/desktop/dist/purge-status.json "$IDX.purge-pre.bak" 2>/dev/null || true

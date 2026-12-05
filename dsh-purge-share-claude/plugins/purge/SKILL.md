@@ -51,3 +51,5 @@ allowed-tools: Bash
 
 > **命令列表已收敛**：插件只注册 1 个命令 `/purge:purge-menu`（三级菜单：档位 / 版本 / 状态 / 维护），
 > 不再刷一屏扁平命令。参数式 `/purge <参数>`（技能）仍然可用，适合熟手直接打。
+- `/purge ui` — H5 页面面板开关：`/purge ui off` 关闭、`/purge ui menu` 集成到 + 菜单
+- `/purge cmd` — 破甲总菜单命令开关：`/purge cmd off` 关闭、`/purge cmd on` 开启
