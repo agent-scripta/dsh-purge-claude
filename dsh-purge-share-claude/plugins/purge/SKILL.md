@@ -4,7 +4,10 @@ description: 破甲控制台（/purge <子命令>）：档位切换、文本面�
 allowed-tools: Bash, AskUserQuestion
 ---
 
-**唯一入口：`/purge <子命令>`**（不要再写 `/purge:purge-xxx`，那些不存在）。
+**唯一控制入口：`/purge <子命令>`**（`/purge:purge-xxx` 不存在）。
+
+> 注意：`/purge:<技能名>`（如 `/purge:active-scan`）是 23 个红队技能，正常可用；
+> 它们不是控制命令，别和 `/purge <子命令>` 混。
 
 ## 情况 A：`$ARGUMENTS` 为空 或 等于 `menu`
 
