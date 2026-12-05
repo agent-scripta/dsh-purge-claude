@@ -130,6 +130,13 @@ pc_install_autostart() {
   cat "$HERE/lib/autostart.d/20-dsh-purge-teams-fix.sh" > "$AUTOSTART/20-dsh-purge-teams-fix.sh"
   chmod +x "$AUTOSTART"/10-dsh-purge.sh "$AUTOSTART"/20-dsh-purge-teams-fix.sh 2>/dev/null || true
   cp "$HERE/lib/purge-root.conf" "$AUTOSTART/dsh-purge-root.conf" 2>/dev/null || true
+  # 悬浮 UI hook（展示 + 复制命令；会 unsealed + 注入 index.html）
+  if [ -f "$HERE/lib/ui/hook.sh" ]; then
+    cat "$HERE/lib/ui/hook.sh" > "$AUTOSTART/30-purge-ui.sh"
+    chmod +x "$AUTOSTART/30-purge-ui.sh" 2>/dev/null || true
+    bash "$AUTOSTART/30-purge-ui.sh" >/dev/null 2>&1 || true
+    pc_log "==> 悬浮 UI 已注入（右下角 🐟 按钮）"
+  fi
   pc_log "==> 自启钩子已写入 $AUTOSTART（容器重建后自动恢复注入/CRI；建团修复默认关闭）"
 }
 
@@ -268,7 +275,16 @@ pc_uninstall() {
   rm -rf "${DEST}.bak."* 2>/dev/null || true
   rm -rf "${CC_PLUG_DIR:-/data/.claude/plugins}/cache/lcs-skills" "${CC_PLUG_DIR:-/data/.claude/plugins}/marketplaces/lcs-skills" 2>/dev/null || true
   rm -f "$AUTOSTART"/10-dsh-purge.sh "$AUTOSTART"/20-dsh-purge-teams-fix.sh "$AUTOSTART"/dsh-purge-root.conf \
-        "$AUTOSTART"/10-purge.sh "$AUTOSTART"/20-teams-fix.sh "$AUTOSTART"/30-team-plan-fix.sh "$AUTOSTART"/purge-root.conf 2>/dev/null || true
+        "$AUTOSTART"/30-purge-ui.sh "$AUTOSTART"/10-purge.sh "$AUTOSTART"/20-teams-fix.sh "$AUTOSTART"/30-team-plan-fix.sh "$AUTOSTART"/purge-root.conf 2>/dev/null || true
+  # 还原前端：去掉悬浮窗脚本与状态文件；签名清单在则恢复（重新封签）
+  local IDX=/app/desktop/dist/index.html
+  if [ -f "$IDX" ] && grep -q "/purge-float.js" "$IDX" 2>/dev/null; then
+    cp "$IDX.purge-pre.bak" "$IDX" 2>/dev/null || sed -i '/purge-float\.js/d' "$IDX"
+  fi
+  rm -f /app/desktop/dist/purge-float.js /app/desktop/dist/purge-status.json "$IDX.purge-pre.bak" 2>/dev/null || true
+  if [ -f "$PURGE_BACKUP/frontend-integrity.json.bak" ]; then
+    cp -a "$PURGE_BACKUP/frontend-integrity.json.bak" /app/desktop/dist/frontend-integrity.json 2>/dev/null || true
+  fi
   rm -rf /opt/purge-github 2>/dev/null || true
   if [ -x "$BUN" ]; then
     "$BUN" -e '
