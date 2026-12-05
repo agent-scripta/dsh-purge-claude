@@ -68,10 +68,10 @@
     };
     tiers.forEach(function (t) {
       var label = TIER_CN[t] || t;
-      panel.appendChild(cmd('/purge ' + t, label + '  (' + t + ')'));
+      panel.appendChild(cmd('/purge ' + t, label + '  /purge ' + t));
     });
     var s2 = document.createElement('div'); s2.className = 'pf-sec'; s2.textContent = '工具'; panel.appendChild(s2);
-    [['/purge panel', '打开面板'], ['/purge status', '查看状态'], ['/purge update', '更新破甲'], ['/purge switch', '列出版本'], ['/purge uninstall', '卸载破甲']].forEach(function (x) { panel.appendChild(cmd(x[0], x[1])); });
+    [['/purge panel', '打开面板'], ['/purge status', '查看状态'], ['/purge update', '更新破甲'], ['/purge switch', '列出版本'], ['/purge uninstall', '卸载破甲']].forEach(function (x) { panel.appendChild(cmd(x[0], x[1] + '  ' + x[0])); });
   }
   render();
 
