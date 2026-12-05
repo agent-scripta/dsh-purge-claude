@@ -126,3 +126,5 @@ bash /data/php/autostart.d/30-purge-ui.sh
 - **工具命令**：`lib/purge` 的 `PURGE_CMDS`（每行 `id|中文名`）。
   文本面板读 `purge __tools`，H5 面板读 `purge __list`，同一份注册表。
 - 加一个可用档位 = 往 `lib/rulesets/` 丢 `xxx.md`（说明再加一行到 tiers.txt）。
+- **交互菜单**（`/purge:menu`）不写死档位：它先跑 `purge __tiers` 取实时列表再生成选项，
+  所以三处（文本面板 / H5 面板 / 交互菜单）都从同一份数据来。

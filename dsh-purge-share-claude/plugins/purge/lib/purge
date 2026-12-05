@@ -70,6 +70,16 @@ if [ -n "$ARG" ] && [ -f "$BASE/rulesets/$ARG.md" ]; then
 fi
 
 case "$ARG" in
+  __tiers)
+    # 供交互菜单读取：输出当前可用档位 id|中文说明（来自 rulesets + tiers.txt）
+    for _f in "$BASE"/rulesets/*.md; do
+      [ -f "$_f" ] || continue
+      _id="$(basename "$_f" .md)"
+      _d="$(awk -F'|' -v k="$_id" '$1==k{print $2; exit}' "$BASE/ui/tiers.txt" 2>/dev/null)"
+      [ -n "$_d" ] || _d="$_id"
+      printf '%s|%s\n' "$_id" "$_d"
+    done
+    exit 0 ;;
   __tools)
     # 供文本面板读取：输出 PURGE_CMDS 原样（id|中文名 每行一条）
     echo "$PURGE_CMDS"; exit 0 ;;
