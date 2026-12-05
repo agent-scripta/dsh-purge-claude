@@ -99,6 +99,7 @@ case "$ARG" in
            echo "[purge] 文本面板已关闭（移走 $_n 处；新开会话生效）" ;;
       *) echo "!! 未知参数: $WANT（on|off|status）" >&2; exit 1 ;;
     esac
+    [ -f /data/php/autostart.d/30-purge-ui.sh ] && bash /data/php/autostart.d/30-purge-ui.sh >/dev/null 2>&1 || true
     ;;
   menu-switch|menu-toggle)
     # 交互菜单（/purge:menu 技能）开关：on / off / status
@@ -129,6 +130,7 @@ case "$ARG" in
            echo "[purge] 交互菜单已关闭（移走 $_n 处；新开会话生效）" ;;
       *) echo "!! 未知参数: $WANT（on|off|status）" >&2; exit 1 ;;
     esac
+    [ -f /data/php/autostart.d/30-purge-ui.sh ] && bash /data/php/autostart.d/30-purge-ui.sh >/dev/null 2>&1 || true
     ;;
   __tiers)
     # 供交互菜单读取：输出当前可用档位 id|中文说明（来自 rulesets + tiers.txt）
@@ -141,11 +143,26 @@ case "$ARG" in
     done
     exit 0 ;;
   __tools)
-    # 供文本面板读取：输出 PURGE_CMDS 原样（id|中文名 每行一条）
-    echo "$PURGE_CMDS"; exit 0 ;;
+    # 供文本面板读取：输出 PURGE_CMDS（跳过已被关闭的技能）
+    while IFS='|' read -r _c _l; do
+      [ -z "$_c" ] && continue
+      _sk_src="$PURGE_SOURCE/plugins/purge/skills/$_c"
+      _sk_ins="/data/.claude/skills/purge/skills/$_c"
+      { [ -d "$_sk_src.disabled" ] || [ -d "$_sk_ins.disabled" ]; } && continue
+      printf '%s|%s\n' "$_c" "$_l"
+    done <<< "$PURGE_CMDS"; exit 0 ;;
   __list)
-    # 输出命令注册表的 JSON（面板/hook 引用同一来源，勿手改面板）
-    _o=""; while IFS='|' read -r _c _l; do [ -z "$_c" ] && continue; [ -n "$_o" ] && _o="$_o,"; _o="$_o{\"c\":\"$_c\",\"l\":\"$_l\"}"; done <<< "$PURGE_CMDS"; printf '[%s]\n' "$_o"; exit 0 ;;
+    # 输出命令注册表的 JSON（跳过已被关闭的技能）
+    _o=""
+    while IFS='|' read -r _c _l; do
+      [ -z "$_c" ] && continue
+      _sk_src="$PURGE_SOURCE/plugins/purge/skills/$_c"
+      _sk_ins="/data/.claude/skills/purge/skills/$_c"
+      { [ -d "$_sk_src.disabled" ] || [ -d "$_sk_ins.disabled" ]; } && continue
+      [ -n "$_o" ] && _o="$_o,"
+      _o="$_o{\"c\":\"$_c\",\"l\":\"$_l\"}"
+    done <<< "$PURGE_CMDS"
+    printf '[%s]\n' "$_o"; exit 0 ;;
   help|--help|-h|"")
     echo "[purge] 破甲命令（/purge <子命令>）"
     echo "  当前档位: $(cat "$RULES" 2>/dev/null || echo 未激活)   版本: $(awk -F= '/^version=/{print $2}' "$PURGE_ROOT/INSTALLED" 2>/dev/null)"
