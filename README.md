@@ -79,7 +79,7 @@ bash uninstall.sh    # 按安装记录自动卸载（装什么卸什么）；--o
 `lib/agent-link.js` / `lib/preload_add.ts` / `lib/repatch-cli.js` /
 `lib/autostart.d/10-dsh-purge.sh` / `commands/purge.md`
 
-改法：**只改 kingcharleslzy 版**，然后
+改法：**只改 `common/`（唯一源码）**，然后
 
 ```sh
 bash tools/sync-common.sh          # 同步到 share / evans
@@ -100,17 +100,24 @@ bash tools/sync-common.sh --check  # 只检查是否漂移
 
 改法：**只改对应那一版**，不要同步。
 
-### ③ 提交前自检
+### ③ 提交前自检（可自动化）
 
 ```sh
-bash tools/check.sh     # shell 语法 + JS 语法 + JSON 合法性 + 三版一致性
+bash tools/check.sh            # shell 语法 + JS 语法 + JSON + 三版一致性
+bash tools/install-hooks.sh    # 一次性：启用 pre-commit 钩子，之后提交自动跑 check
+```
+
+### ④ 版本记录
+
+```sh
+bash bump-version.sh share 1.1.94-cc "修复 xxx"   # 改版本号 + 自动写 CHANGELOG 顶部
 ```
 
 ### 决策速查
 
 | 你要改什么 | 改哪里 | 要同步吗 |
 |---|---|---|
-| 功能/逻辑/面板/命令 | kingcharleslzy 的代码 | ✅ 跑 sync-common.sh |
+| 功能/逻辑/面板/命令 | `common/` | ✅ 跑 sync-common.sh |
 | 某版档位、技能、版本号、文档 | 那一版自己 | ❌ 不要 |
 | 加一个档位 | 丢 `lib/rulesets/xxx.md` | ❌ 不要 |
 | 加一个命令 | `lib/purge` 的 `PURGE_CMDS` + case | ✅ 跑 sync-common.sh |

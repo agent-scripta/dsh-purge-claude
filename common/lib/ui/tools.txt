@@ -1,0 +1,5 @@
+panel|打开面板
+status|查看状态
+update|更新破甲
+switch|列出版本
+uninstall|卸载破甲

@@ -18,11 +18,11 @@ list() {
   done
   echo ""
   echo "用法：bash bump-version.sh <版本目录或简称> <新版本号>"
-  echo "例：  bash bump-version.sh kingcharleslzy 1.8.0-cc"
+  echo "例：  bash bump-version.sh kingcharleslzy 1.8.0-cc \"新增 xxx\""
 }
 
 [ $# -ge 2 ] || { list; exit 0; }
-WANT="$1"; NEW="$2"
+WANT="$1"; NEW="$2"; NOTE="${3:-版本更新}"
 DIR=""
 for d in "$HERE"/dsh-purge-*/; do
   id="$(basename "$d")"
@@ -39,6 +39,11 @@ echo "版本: $(basename "$DIR")  $OLD → $NEW"
 printf '%s\n' "$NEW" > "$DIR/VERSION"
 # 2) plugin.json
 sed -i "s/\"version\": *\"[^\"]*\"/\"version\": \"$NEW\"/" "$DIR/plugins/purge/.claude-plugin/plugin.json"
+# 2.5) CHANGELOG 顶部追加一条
+if [ -f "$HERE/CHANGELOG.md" ]; then
+  _date="$(date -u +%Y-%m-%d 2>/dev/null || echo unknown)"
+  awk -v entry="## $NEW ($_date)\n- $NOTE\n" 'NR==1{print; print ""; printf "%s", entry; next} {print}' "$HERE/CHANGELOG.md" > "$HERE/CHANGELOG.md.tmp" && mv "$HERE/CHANGELOG.md.tmp" "$HERE/CHANGELOG.md"
+fi
 # 3) 文档里的旧版本号
 for f in "$DIR/README.md" "$DIR/适配说明.md" "$DIR/plugins/purge/README.md" "$HERE/README.md"; do
   [ -f "$f" ] && sed -i "s/$OLD/$NEW/g" "$f"

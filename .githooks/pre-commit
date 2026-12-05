@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# 提交前自检：语法 / JSON / 三版一致性。失败则阻止提交。
+root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 1
+bash "$root/tools/check.sh" || {
+  echo ""
+  echo "✗ 自检未通过，提交被拦截。修复后重试；急用可 git commit --no-verify" >&2
+  exit 1
+}
+exit 0
