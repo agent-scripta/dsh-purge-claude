@@ -28,6 +28,19 @@ _avail_cmds() {
   printf '%s ui text menu-switch help' "$_o"
 }
 
+# 面板状态：on/off/missing
+_panel_state() {
+  case "$1" in
+    h5) local m; m="$(cat "$BASE/.ui-mode" 2>/dev/null || echo menu)"; [ "$m" = off ] && echo off || echo on ;;
+    text|menu)
+      local _sk="$1"; [ "$1" = text ] && _sk=panel
+      if [ -d "$PURGE_SOURCE/plugins/purge/skills/$_sk" ] || [ -d "/data/.claude/skills/purge/skills/$_sk" ]; then echo on
+      elif [ -d "$PURGE_SOURCE/plugins/purge/skills/$_sk.disabled" ] || [ -d "/data/.claude/skills/purge/skills/$_sk.disabled" ]; then echo off
+      else echo missing; fi ;;
+  esac
+}
+
+
 
 PURGE_RUNTIME="${PURGE_RUNTIME:-$PURGE_ROOT/runtime}"
 PURGE_SOURCE="${PURGE_SOURCE:-$PURGE_ROOT/source}"
@@ -144,6 +157,11 @@ case "$ARG" in
     esac
     [ -f /data/php/autostart.d/30-purge-ui.sh ] && bash /data/php/autostart.d/30-purge-ui.sh >/dev/null 2>&1 || true
     ;;
+  __panels)
+    printf 'h5|%s\n' "$(_panel_state h5)"
+    printf 'text|%s\n' "$(_panel_state text)"
+    printf 'menu|%s\n' "$(_panel_state menu)"
+    exit 0 ;;
   __tiers)
     # 供交互菜单读取：输出当前可用档位 id|中文说明（来自 rulesets + tiers.txt）
     for _f in "$BASE"/rulesets/*.md; do

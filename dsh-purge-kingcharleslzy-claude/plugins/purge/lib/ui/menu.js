@@ -134,6 +134,17 @@
       var c = '/purge:' + t.c;
       sub.appendChild(mkCmd(c, (t.l || t.c) + '  ' + c));
     });
+    // 面板开关（固定三个，带当前状态 + 切换命令）
+    var s3 = document.createElement('div'); s3.className = 'pf-sec'; s3.textContent = '面板开关';
+    sub.appendChild(s3);
+    var PANELS = [['h5', 'H5 面板', 'ui'], ['text', '文本面板', 'text'], ['menu', '交互菜单', 'menu-switch']];
+    PANELS.forEach(function (pl) {
+      var st = (DATA.panels && DATA.panels[pl[0]]) || 'missing';
+      var act = (st === 'on') ? 'off' : 'on';
+      var stateTxt = (st === 'on') ? '开' : (st === 'off' ? '关' : '未装');
+      var c = '/purge:' + pl[2] + ' ' + act;
+      sub.appendChild(mkCmd(c, pl[1] + '：' + stateTxt + '  \u2192  ' + c));
+    });
     return sub;
   }
 

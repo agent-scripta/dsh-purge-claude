@@ -54,7 +54,19 @@ if [ -f "$UIDIR/tiers.txt" ]; then
   _td="$(awk -F'|' 'NF>=2{printf "%s\"%s\":\"%s\"",(n++?",":""),$1,$2}' "$UIDIR/tiers.txt" 2>/dev/null)"
   [ -n "$_td" ] && TIER_JSON="{$_td}"
 fi
-STATUS_JSON="{\"version\":\"$VER\",\"variant\":\"$VARIANT_SHORT\",\"date\":\"$DATEV\",\"tier\":\"$TIER\",\"active\":$ACTIVE,\"tiers\":\"$TIERS\",\"tools\":$TOOLS_JSON,\"tierDesc\":$TIER_JSON}"
+# 面板开关状态（h5/text/menu）
+_pstate() {
+  case "$1" in
+    h5) local m; m="$(cat "$ROOT/runtime/.ui-mode" 2>/dev/null || echo menu)"; [ "$m" = off ] && echo off || echo on ;;
+    text|menu)
+      local _sk="$1"; [ "$1" = text ] && _sk=panel
+      if [ -d "$ROOT/source/plugins/purge/skills/$_sk" ] || [ -d "/data/.claude/skills/purge/skills/$_sk" ]; then echo on
+      elif [ -d "$ROOT/source/plugins/purge/skills/$_sk.disabled" ] || [ -d "/data/.claude/skills/purge/skills/$_sk.disabled" ]; then echo off
+      else echo missing; fi ;;
+  esac
+}
+PANELS_JSON="{\"h5\":\"$(_pstate h5)\",\"text\":\"$(_pstate text)\",\"menu\":\"$(_pstate menu)\"}"
+STATUS_JSON="{\"version\":\"$VER\",\"variant\":\"$VARIANT_SHORT\",\"date\":\"$DATEV\",\"tier\":\"$TIER\",\"active\":$ACTIVE,\"tiers\":\"$TIERS\",\"tools\":$TOOLS_JSON,\"tierDesc\":$TIER_JSON,\"panels\":$PANELS_JSON}"
 printf '%s\n' "$STATUS_JSON" > "$DIST/purge-status.json"
 
 # 4) 组合脚本
